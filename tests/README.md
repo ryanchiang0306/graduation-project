@@ -13,6 +13,11 @@ pytest -q
 - `test_qmath_measure.py` — 投影測量:機率歸一、塌縮後重測結果相同
 - `test_substrate_no_peek.py` — 確認沒有任何端點能讀態向量
 - `test_substrate_collapse.py` — `measure` 一定塌縮
+- `test_resources_validate.py` — 資源註冊的 5 條驗證都會擋下來(契約 §1.6)
+- `test_channel_no_alice_leak.py` — 封包含 Alice 側 handle 時必須拋 `ContractViolation`(契約 §2)
+- `test_mac_vectors.py` — **固定測試向量**:寫死幾組訊息 + 金鑰 + 預期 hex(契約 §3.2)
+  前端要有同一組向量的測試,**兩邊算出來必須完全一樣**
+- `test_run_lifecycle.py` — 沒收到 `run.ack` 不准開始傳輸;重播的 `seq` 會被丟棄(契約 §3.3、§7)
 
 ### 每個協定(各自寫)
 
