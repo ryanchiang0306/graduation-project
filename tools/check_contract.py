@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""檢查契約硬規則。CI 會跑這支,違規就讓建置失敗。
+"""以靜態字樣檢查部分契約規則。CI 發現命中項目時會讓建置失敗。
 
 規則來源:docs/10-contract.md §6、docs/20-ui-guide.md §1
 資料夾還不存在時會自動跳過,所以空 repo 也能過。
+涵蓋部分 hex 色碼、reduced 呼叫、跨協定 import 與態向量命名。
+不檢查事件 schema、執行時權限或所有繞過方式；通過不代表完整契約已驗證。
 
 用法:  python tools/check_contract.py
 """

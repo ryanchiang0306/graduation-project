@@ -1,10 +1,10 @@
 # 契約:封包 / 事件 / 協定介面
 
-> 狀態:**草案 v0.3** — 架構已定案(2026-11-29),細節待階段 1 結束時凍結
+> 狀態:**草案 v0.4** — 2026-11-29 校正，待 ryanchiang、LJLiu review；細節待階段 1 結束時凍結，尚未實作
 > 架構決定:**採用 Substrate 版**。理由見 [`40-decisions.md`](40-decisions.md) ADR-001。
 > **凍結後任何改動都必須兩人同意並開 PR。** 這份檔案是兩人程式能對接的唯一依據。
 
-本文件所有欄位名稱、事件名稱、列舉值一律使用 **snake_case 英文**,不得本地化。
+欄位名稱使用 **snake_case 英文**；事件與訊息種類使用本文列出的點分名稱（例如 `run.started`），不得自行改名或本地化。
 UI 顯示文字另見 `docs/20-ui-guide.md`。
 
 ---
@@ -14,34 +14,43 @@ UI 顯示文字另見 `docs/20-ui-guide.md`。
 | 原則 | 說明 |
 |---|---|
 | 版本欄位 | 每個訊息都帶 `v`(整數)。目前 `v = 1` |
-| 時間 | `ts_ns`,Unix epoch 奈秒(整數) |
+| 時間 | `ts_ns`，Unix epoch 奈秒的**十進位字串**，避免超過 JavaScript 安全整數；例如 `"1795941900000000000"` |
 | 複數 | 一律表示成 `[re, im]` 兩個 float。**不准用字串** |
 | 矩陣 | row-major 的二維陣列,元素是複數 → `{"dim":4,"data":[[[re,im],...],...]}` |
 | handle | qubit 的字串識別碼。規則見 §1.6 |
 | **比率** | **不得用 float。** 一律 `{"num":3,"den":128}`(見下方「為什麼不准用 float」) |
 | 位元 | 整數 `0` 或 `1`,不是 `true`/`false`、不是 `"0"` |
-| 必填 | **所有欄位都必填。** 沒有值就填 `null`,不准省略欄位 |
+| 必填 | 本文型別列出的欄位必填；**只有宣告可為 null 的欄位**才可填 `null`。非 null 欄位缺值必須拒絕，不能任意補 null；`extra` 預設 `{}` |
 | 未知欄位 | 收到不認識的欄位要**忽略**,不得報錯(方便往後擴充) |
 
 ### 為什麼不准用 float
 
 古典通道訊息要算 HMAC(§3.2),而 HMAC 算的是序列化後的 bytes。
-Python 的 `repr(0.1+0.2)` 和 JavaScript 的 `JSON.stringify(0.1+0.2)` 不保證一樣,
-一不一樣就驗章失敗。所以:
+例如 Python JSON 將浮點數 `1.0` 輸出為 `1.0`，JavaScript 則輸出為 `1`；bytes 不同會導致驗章失敗。所以:
 
 - **錯誤率、效率這類比率** → `{"num":..., "den":...}` 兩個整數
-- **振幅、矩陣元素** → 允許 float,但**只出現在不簽章的訊息裡**(量子封包、事件串流)
+- **振幅、矩陣元素、測量機率** → 允許有限 float，出現在 Substrate API、量子封包或事件串流；不放入已認證古典訊息。禁止 NaN、Infinity
 - 要顯示百分比 → 前端自己算 `num/den`,不要放進訊息
+
+JSON 的一般整數限於 `-(2^53-1)` 至 `2^53-1`，不得傳浮點型別或 `-0` 到 MAC 訊息。更大的計數與時間使用十進位字串。Ratio 的 `den > 0`、`0 <= num <= den`；沒有樣本時不產生比率，依 §7 中止。
+
+### 信任邊界
+
+這是受信任模擬器下的教學模型。Alice／Bob 的後端持有各自紀錄；Substrate 持有聯合態；Channel 協調傳輸。Eve 手機只使用 tap，不能直接呼叫 Substrate、讀私有事件或取得 `CLASSICAL_MAC_KEY`。不得把 MAC 金鑰打包進前端或共用的 `.env` 輸出。
+
+Substrate 必須依受認證的服務身分、active run、handle 所有權與傳輸階段授權操作；`run_id` 與可猜測 handle **不是授權憑證**。傳輸中的 Bob 側 handle 由 Channel 在 tap 期間操作，交付後才轉給 Bob；Alice 只能操作自己保留的部分。具體憑證發放與私有服務連線方式須在階段 1 定稿，未完成前不能宣稱 demo 的權限模型已生效。
+
+此模型不抵抗主機管理者、模擬器記憶體或私有服務連線被攻陷；一般 LAN 封包也沒有未知量子態的不可複製性。公開密度矩陣與部分攻擊模擬不足以證明完整 QKD 安全。
 
 ---
 
 ## 1. Substrate API(量子基質)
 
-Substrate 是唯一持有聯合態的地方。它只接受**物理上合法**的請求。
+Substrate 是唯一持有聯合態的地方。它只接受**物理上合法且已授權**的請求；本節為待實作的規格。
 
 - 跑在 **PC1**,預設 port `9000`。是一個 Python 模組,不是額外一台機器
-- Alice / Bob / Eve 都只拿到 **handle(字串編號)**,拿不到態向量
-- **沒有任何端點可以讀態向量。** 想知道內容只能 `measure`,而 `measure` 一定塌縮
+- Alice／Bob 的服務與 Channel 只拿到 **handle（字串編號）**，拿不到執行中的態向量；Eve 手機僅透過 tap 由 Channel 代為操作
+- **沒有任何端點可以讀取執行中聯合態向量或複製未知態。** 測量依 Born rule 抽樣並更新狀態；對本徵態的測量不一定改變狀態
 - Substrate 扮演的是**物理定律**,不是通訊的參與者。Demo 時要向觀眾明講這點
 
 Base URL:`http://<SUBSTRATE_HOST>:<SUBSTRATE_PORT>`
@@ -53,7 +62,7 @@ Base URL:`http://<SUBSTRATE_HOST>:<SUBSTRATE_PORT>`
 { "v":1, "run_id":"r-20261129T084500Z-a3f91c", "round":17, "resource":"cluster4" }
 
 // response
-{ "v":1, "handles":["q17.a1","q17.a2","q17.b1","q17.b2"], "n_qubits":4,
+{ "v":1, "run_id":"r-20261129T084500Z-a3f91c", "handles":["q17.a1","q17.a2","q17.b1","q17.b2"], "n_qubits":4,
   "alice_handles":["q17.a1","q17.a2"], "bob_handles":["q17.b1","q17.b2"] }
 ```
 
@@ -64,59 +73,65 @@ protocol 不用自己猜。
 
 ```json
 // request
-{ "v":1, "handles":["q17.b1","q17.b2"],
-  "matrix": [[[0.7071,0],[0.7071,0],[0,0],[0,0]], "...4x4..."],
-  "label":"H⊗I" }
+{ "v":1, "run_id":"r-20261129T084500Z-a3f91c", "handles":["q17.b1"],
+  "matrix": { "dim":2, "data":[[[0.7071067811865476,0],[0.7071067811865476,0]],[[0.7071067811865476,0],[-0.7071067811865476,0]]] },
+  "label":"H" }
 
 // response
-{ "v":1, "ok":true }
+{ "v":1, "run_id":"r-20261129T084500Z-a3f91c", "ok":true }
 ```
 
 規則:
 
-- `matrix` 的維度必須是 `2^len(handles)`,否則回 `400`
-- Substrate 會檢查矩陣是否**么正(unitary)**,不是就回 `400`
+- `matrix.dim` 必須是 `2^len(handles)`，`data` 必須是同大小方陣；元素必須有限，否則回 `400`
+- Substrate 檢查 `max(abs(U†U-I)) <= 1e-12`，不是么正矩陣就回 `400`
 - `label` 只給 UI 顯示用,不影響運算
+- handles 不得重複；套閘的張量順序依 request 中的 handles 順序，基底採 big-endian（第一顆對應最高位）。未知／跨 run handle 拒絕，越權回 `403`
 
-### 1.3 `POST /measure` — 投影測量(會塌縮!)
+### 1.3 `POST /measure` — 投影測量與狀態更新
 
 ```json
 // request
-{ "v":1, "handles":["q17.b1","q17.b2"], "basis":"Z" }
+{ "v":1, "run_id":"r-20261129T084500Z-a3f91c", "handles":["q17.b1","q17.b2"], "basis":"Z" }
 
 // response
-{ "v":1, "outcome":[1,0], "probability":0.25, "collapsed":true }
+{ "v":1, "run_id":"r-20261129T084500Z-a3f91c", "outcome":[1,0], "probability":0.25, "collapsed":true }
 ```
 
 規則:
 
 - `basis` ∈ `"Z"` | `"X"`
-- **呼叫後聯合態一定塌縮。** 沒有「偷看不塌縮」的 API
-- 同一組 handle 重複測量會回同一結果(已塌縮)
+- 使用對應基底的投影算符依 Born rule 抽樣，並正規化測後聯合態；`collapsed: true` 表示已執行投影更新，不保證向量與測前不同
+- 同一組 handle 在**相同基底且沒有中間操作**時重測會回同一結果。換基底或先套閘可能改變結果
+- X 基底 outcome `0`／`1` 分別對應 `|+⟩`／`|-⟩`；測後仍是 X 本徵態，不能直接當作 Z 基底 `|0⟩`／`|1⟩`
+- 回傳機率是該次條件測量機率，只供有權的服務使用；Eve tap 不回傳它
 
 ### 1.4 `POST /prepare` — 重新製備(給 Eve 重送用)
 
 ```json
 // request
-{ "v":1, "handles":["q17.b1","q17.b2"], "state":[[1,0],[0,0],[0,0],[0,0]] }
+{ "v":1, "run_id":"r-20261129T084500Z-a3f91c", "handles":["q17.b1","q17.b2"], "state":[[1,0],[0,0],[0,0],[0,0]] }
 
 // response
-{ "v":1, "ok":true }
+{ "v":1, "run_id":"r-20261129T084500Z-a3f91c", "ok":true }
 ```
 
-只能對**已塌縮**的 handle 呼叫。對還在糾纏中的 handle 呼叫要回 `409`。
+僅供 Channel 的 Eve 重送操作，選定 handles 必須已完整以逐顆 Z／X 投影測量、與其餘系統分離，否則回 `409`。新態須為長度 `2^len(handles)` 的有限複數向量且歸一（容差 `1e-12`）；重置這些子系統不得改變其餘系統的條件態。`as_measured` 使用相同測量基底的本徵態，`random` 則在該基底均勻選位元後製備。
 
 ### 1.5 `GET /reduced` — 約化密度矩陣(**教學用,禁止給協定邏輯用**)
 
 ```json
-// response
-{ "v":1, "handles":["q17.b1","q17.b2"],
-  "rho":[[[0.25,0],"..."],"..."], "purity":0.25 }
+// GET /reduced?v=1&run_id=r-20261129T084500Z-a3f91c&round=17&resource=cluster4
+// response：以下 I₄/4 僅示範待驗證的協定 A 公開初始資源
+{ "v":1, "run_id":"r-20261129T084500Z-a3f91c", "handles":["q17.b1","q17.b2"],
+  "rho": { "dim":4, "data":[[[0.25,0],[0,0],[0,0],[0,0]],[[0,0],[0.25,0],[0,0],[0,0]],[[0,0],[0,0],[0.25,0],[0,0]],[[0,0],[0,0],[0,0],[0.25,0]]] }, "purity":0.25 }
 ```
 
 > ⚠️ **這是 UI 教學端點。** 真實世界沒辦法從單一份拷貝量出 ρ。
-> 任何協定實作呼叫這個端點 = 作弊,CI 會檢查並讓建置失敗。
-> 它存在的唯一理由:在畫面上顯示 `ρ_B = I/4`,讓觀眾看到「傳輸中的 qubit 單看就是全隨機」。
+> 協定邏輯與 Eve 不得呼叫；靜態工具只能找常見呼叫字樣，必須另有執行時權限檢查。
+> 只回傳公開資源定義的 Bob 側初始約化態，不能接受任意 Alice／聯合 handles，也不回傳執行中測量結果所條件化的密度矩陣。它不是偷看執行中聯合態的端點。
+
+量子封包的 `public_rho` 由受信任資源層建立公開初始快照，不能由協定呼叫 `/reduced` 取得，也不因 Eve／Bob 測量更新成含私有結果的條件態。
 
 ### 1.6 資源註冊與 handle 規則
 
@@ -134,7 +149,7 @@ class ResourceSpec:
     qubit_names: tuple[str, ...]     # ("a1", "a2", "b1", "b2") — 順序 = 張量積順序
     alice_qubits: tuple[str, ...]    # ("a1", "a2")
     bob_qubits:   tuple[str, ...]    # ("b1", "b2")
-    build: Callable[[], np.ndarray]  # 回傳 2^n 維 complex128 向量
+    build: Callable[[], np.ndarray]  # 初始態工廠；Substrate 呼叫，回傳 2^n 維 complex128 向量
     description: str                 # 給 UI 顯示,例 "四量子位元 cluster state"
 
 def register(spec: ResourceSpec) -> None: ...
@@ -143,13 +158,15 @@ def get(name: str) -> ResourceSpec: ...
 
 註冊時 Substrate 會驗證,不符就拋錯**不讓程式啟動**:
 
-1. `build()` 回傳的向量長度 = `2 ** len(qubit_names)`
+1. `build()` 回傳一維有限向量，長度 = `2 ** len(qubit_names)`；名稱及兩側清單都不得重複
 2. `‖ψ‖ = 1`(容差 `1e-12`)
 3. dtype 是 `complex128`
 4. `alice_qubits ∪ bob_qubits == qubit_names`,且**交集為空**
 5. `name` 沒被註冊過(**不准覆寫別人的資源**)
 
 註冊位置:各協定 package 的 `__init__.py`。**不准改別人註冊的資源。**
+
+`build()` 可建立公開的初始向量，僅將工廠交給 Substrate；這是初始化例外，協定執行流程仍不得持有或取回聯合態。註冊時與每次配置時都須驗證實際回傳向量；同一 `(run_id, round)` 只允許配置一次。
 
 協定 A 的註冊範例:
 
@@ -179,9 +196,7 @@ handle = "q" + str(round) + "." + qubit_name
 
 **由 `ResourceSpec` 決定,不准靠名稱開頭猜。**
 
-之前的規則是「名稱以 `a` 開頭就是 Alice 側」—— 這個規則已廢除,因為組員取名 `alice1`
-或 `qa` 就破功。改成由資源宣告,`POST /alloc` 的回應直接給 `alice_handles` 與
-`bob_handles`。
+兩側歸屬由 ryanchiang、LJLiu 各自的資源宣告決定，不由 `a`／`b` 前綴猜測；`POST /alloc` 的回應直接給 `alice_handles` 與 `bob_handles`。
 
 ---
 
@@ -193,28 +208,32 @@ Alice → Channel → Bob,WebSocket,單向。
 {
   "v": 1,
   "type": "qpacket",
-  "run_id": "r-20261128-001",
+  "run_id": "r-20261129T084500Z-a3f91c",
   "protocol": "cluster_dual_chain",
+  "resource": "cluster4",
   "round": 17,
   "handles": ["q17.b1", "q17.b2"],
   "gates_applied": [
-    { "label": "prepare cluster4", "matrix_ref": "cluster4" }
+    { "label": "prepare cluster4", "matrix": null }
   ],
-  "public_rho": { "dim": 4, "data": [[[0.25,0],"..."],"..."] },
-  "ts_ns": 1764300000000000000
+  "public_rho": { "dim":4, "data":[[[0.25,0],[0,0],[0,0],[0,0]],[[0,0],[0.25,0],[0,0],[0,0]],[[0,0],[0,0],[0.25,0],[0,0]],[[0,0],[0,0],[0,0],[0.25,0]]] },
+  "ts_ns": "1795941900000000000"
 }
 ```
 
 | 欄位 | 說明 |
 |---|---|
 | `handles` | 這輪真的被送出去的 qubit。**不得包含 Alice 留著的 handle** |
-| `gates_applied` | 這輪已套用的閘,給 UI 畫矩陣用 |
-| `public_rho` | 約化密度矩陣,給 UI 顯示。協定邏輯不得讀 |
+| `resource` | 已註冊資源名稱，必須與本 run 的 protocol spec 及該 round 的配置一致 |
+| `gates_applied` | `GateRef[]`，只列已公開的資源製備資料，不能夾帶依私有位元決定的操作 |
+| `public_rho` | 公開資源的 Bob 側初始約化態快照；協定邏輯不得讀，不能替換為測量後條件態 |
 | `ts_ns` | 送出時間 |
 
 **執行時強制檢查(不是 CI grep):** `core/channel` 在送出封包前比對
 `ResourceSpec.bob_qubits`,`handles` 裡出現任何不屬於 Bob 側的 qubit 就
 **拋例外並中止整個 run**。
+
+還須拒絕重複／遺漏 handles、未知資源、重複輪次、錯誤 run，以及與 Substrate 配置紀錄不符的資源；以下片段僅示範「不洩漏 Alice handle」這一項。
 
 ```python
 # core/channel/send.py
@@ -242,9 +261,9 @@ Alice ↔ Bob,雙向,帶 MAC。Eve 可讀、不可改。
   "run_id": "r-20261129T084500Z-a3f91c",
   "seq": 42,
   "from": "alice",
-  "ts_ns": 1764300000000000000,
-  "payload": { "kind": "announce.chains", "...": "..." },
-  "mac": "hmac-sha256:9f2a1c..."
+  "ts_ns": "1795941900000000000",
+  "payload": { "kind": "run.abort", "reason": "operator_reset" },
+  "mac": "hmac-sha256:<64 位小寫 hex，此處為格式示意>"
 }
 ```
 
@@ -262,6 +281,8 @@ Alice ↔ Bob,雙向,帶 MAC。Eve 可讀、不可改。
 
 **payload 裡不准出現 float**(§0)。這是為了讓 Python 和 JavaScript 序列化結果位元級相同。
 
+簽章與驗章前都先驗證 schema 與正規化輸入：物件 key 限 ASCII snake_case，值只允許 null、boolean、安全範圍整數、合法 Unicode 字串、陣列與普通物件；拒絕重複 key、孤立 surrogate、undefined、BigInt、NaN／Infinity。下列函式只展示已驗證資料的序列化與簽章，不取代輸入驗證。
+
 Python:
 
 ```python
@@ -270,7 +291,7 @@ import hmac, hashlib, json
 def canonical(msg: dict) -> bytes:
     body = {k: v for k, v in msg.items() if k != "mac"}
     return json.dumps(
-        body, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
     ).encode("utf-8")
 
 def sign(msg: dict, key: bytes) -> str:
@@ -281,7 +302,7 @@ def verify(msg: dict, key: bytes) -> bool:
     return hmac.compare_digest(msg.get("mac", ""), sign(msg, key))
 ```
 
-TypeScript(前端若要驗章):
+TypeScript（交叉驗證與測試用；不可把共用 MAC 金鑰交給 Eve 或 Stage 前端）：
 
 ```ts
 // JSON.stringify 不會排序 key,必須自己來
@@ -305,9 +326,11 @@ function canonical(msg: Record<string, unknown>): string {
 
 - `seq` 由**發送方**維護,每個 run 從 `1` 開始,每發一則 **+1**
 - 收到 `seq <= 該發送方的上一個 seq` → **丟棄**(重播)
-- 收到 `run_id` 不是當前 active run → **丟棄**
+- 先驗證結構與 MAC，再更新 sequence／run 狀態；不可信訊息不得先改動本地計數
+- 收到 `run_id` 不是當前 active run → **丟棄**，但經認證的 Alice `run.params` 可依 §7 啟動新 run
 - 驗章失敗 → **丟棄並中止 run**,發 `run.abort`,`reason = "mac_verify_failed"`
-- 丟棄的訊息不回應、不回報給對方(避免變成預言機)
+- 重播／非 active run 的訊息靜默丟棄；驗章失敗的 active run 以獨立、有效簽章的 `run.abort` 通知對方，不回傳收到的錯誤內容
+- 出現 sequence 缺口時先停止後續處理，重連補齊或依 §7 中止，不得跳過缺失的協定步驟
 
 ### 3.4 payload.kind
 
@@ -339,7 +362,7 @@ function canonical(msg: Record<string, unknown>): string {
 ### 4.1 Channel → Eve:本輪有封包經過
 
 ```json
-{ "v":1, "type":"tap.offer", "run_id":"...", "round":17,
+{ "v":1, "type":"tap.offer", "run_id":"r-20261129T084500Z-a3f91c", "round":17,
   "n_qubits":2, "deadline_ms":3000, "control":true }
 ```
 
@@ -348,74 +371,82 @@ function canonical(msg: Record<string, unknown>): string {
 ### 4.2 Eve → Channel:決定
 
 ```json
-{ "v":1, "type":"tap.decision", "run_id":"...", "round":17,
+{ "v":1, "type":"tap.decision", "run_id":"r-20261129T084500Z-a3f91c", "round":17,
   "action":"measure_resend", "basis":"Z", "resend":"as_measured" }
 ```
 
 | `action` | 說明 |
 |---|---|
 | `pass` | 放行,不動它 |
-| `measure_resend` | 用 `basis` 測量(**會塌縮**),再按 `resend` 重新製備丟回去 |
+| `measure_resend` | 用 `basis` 執行投影測量並更新狀態，再按 `resend` 重新製備重送 |
 | `block` | 丟掉封包(會造成雙方輪次對不上 → 中止) |
 
 `resend` ∈ `"as_measured"`(照測到的結果重送) | `"random"`(隨機重送)。
 
+`pass`／`block` 時 `basis`、`resend` 必須為 `null`；`measure_resend` 時兩者必須有有效值。決定只在當前 run／round、截止前、持有控制權的連線上接受一次；逾時視為 `pass`，遲到或重播決定丟棄。
+
+沒有已連線的控制者時直接放行；若控制者在 offer 期間斷線，該輪依既定 deadline 逾時放行。下一位控制者只接收仍有效的新 offer，不可重作已決定的輪次。
+
 ### 4.3 Channel → Eve:結果回饋
 
 ```json
-{ "v":1, "type":"tap.result", "round":17,
+{ "v":1, "type":"tap.result", "run_id":"r-20261129T084500Z-a3f91c", "round":17,
   "outcome":[1,0], "eve_guess_correct":null,
-  "note":"已塌縮。你造成的擾動會進入錯誤率統計。" }
+  "note":"已執行投影測量並重送；測試階段將統計錯誤率。" }
 ```
 
-> `eve_guess_correct` 在測試階段結束後才會由 Channel 回填,避免提前洩漏。
+> `eve_guess_correct` 僅能依已公開的測試結果回填；對未公開 KEY 位元始終為 `null`。最終金鑰與私有原始位元不得回傳。放行／丟棄時 `outcome` 為 `null`，`note` 依實際動作產生，不顯示「已塌縮」。
 
 ### 4.4 控制權規則
 
 - 同一個 run 只有 **一支**手機有 `control: true`
-- 第一支連進來的拿到控制權
-- 控制權持有者斷線 > 10 秒 → 自動移交給隊列中下一支
+- 第一支連進來的拿到控制權；新 run 依仍連線的到達順序重新分配
+- 控制權持有者斷線超過 `EVE_CONTROL_TIMEOUT_SEC`（預設 10 秒）→ 移交給隊列中下一支；決定截止時間由 `EVE_DECISION_TIMEOUT_MS` 決定
 - 其他手機進唯讀模式,畫面上要明確標示「觀眾模式」
 
 ---
 
 ## 5. 事件串流(UI 唯一資料來源)
 
-**這是讓兩個協定 UI 自動統一的關鍵。** 兩個協定都吐同一份事件,UI 不需要知道自己在跑哪個協定。
+**兩個協定使用同一套事件 schema。** 共用 UI 依規格渲染，私有資料由伺服器依訂閱者身分過濾，不能把完整內部事件直接廣播。
 
-WebSocket,Channel → 所有前端(Alice / Bob / Eve / Stage)。
+WebSocket，Channel → Alice／Bob 各自受認證的私有訂閱，以及 Eve／Stage 的公開訂閱。同一名稱可有遮蔽欄位，但只有宣告 nullable 的欄位可以遮蔽為 `null`。
+
+- Alice／Bob 只取得各自的私有測量與鏈紀錄，另加協定已公開的內容；不能把對方 raw key 傳給自己來解碼或驗證
+- 公開訂閱的 `round.measured`、`chain.updated` 中，私有欄位填 `null`；公布鏈分配後只能公開鏈別，不能補發私有 KEY 結果。CHECK／KEY 抽樣只能公布已納入測試並從候選金鑰移除的位元
+- Eve／Stage 不接收私有 control bit、依它決定的矩陣、未公開鏈別、raw key、最終金鑰或最終金鑰雜湊。重播與 `extra` 同樣要過濾；教學重播需另用不產生可用金鑰的資料
 
 ```json
 {
   "v": 1,
   "seq": 1024,
-  "run_id": "r-20261128-001",
+  "run_id": "r-20261129T084500Z-a3f91c",
   "protocol": "cluster_dual_chain",
   "event": "round.measured",
   "round": 17,
   "actor": "bob",
-  "ts_ns": 1764300000000000000,
-  "data": { "...": "每個 event 自己的欄位" }
+  "ts_ns": "1795941900000000000",
+  "data": { "chain":null, "control_bit":null, "matrix":null, "outcome":null, "bits":null, "extra":{} }
 }
 ```
 
-### 事件清單(凍結)
+### 事件清單（修訂草案，待凍結）
 
 | event | actor | `data` 內容 |
 |---|---|---|
-| `run.started` | system | `params`(N、門檻、protocol spec) |
+| `run.started` | system | `params`、`spec` |
 | `round.prepared` | alice | `resource`、`handles`、`matrix`(製備閘) |
 | `packet.sent` | alice | `handles`、`public_rho`、`gates_applied` |
 | `packet.tapped` | eve | `action`、`basis`、`outcome`、`resend` |
 | `round.measured` | alice \| bob | `chain`、`control_bit`、`matrix`、`outcome`、`bits` |
 | `chain.updated` | alice \| bob | `chain`、`from`、`to` |
 | `announce.published` | alice \| bob | `kind`、`summary` |
-| `test.result` | alice \| bob | `test`(`check`\|`key_sample`)、`error_rate`、`threshold`、`passed` |
+| `test.result` | alice \| bob | `test`(`check`\|`key_sample`)、`errors`、`samples`、`rate`、`threshold`、`passed` |
 | `postprocess.step` | alice \| bob | `step`(`reconcile`\|`verify`\|`amplify`)、`detail` |
-| `key.final` | system | `length`、`fingerprint`、`matched` |
+| `key.final` | system | `length`、`matched`；公開事件不含金鑰指紋 |
 | `run.aborted` | system | `reason`、`at_round` |
 
-### `data` 型別定義(凍結)
+### `data` 型別定義（修訂草案，待凍結）
 
 後端用 Python dataclass、前端用 TS interface,**兩邊欄位名稱與型別必須一致**。
 以 TS 為準:
@@ -439,8 +470,8 @@ interface EventEnvelope<E extends string, D> {
   event: E;
   round: number | null;        // 非輪次事件填 null
   actor: Actor;
-  ts_ns: number;
-  data: D;
+  ts_ns: string;              // Unix epoch 奈秒十進位字串
+  data: D & { extra: Record<string, unknown> };
 }
 
 // ---- 各事件的 data ----
@@ -458,7 +489,7 @@ interface RoundPrepared {
   handles: string[];
   alice_handles: string[];
   bob_handles: string[];
-  matrix: GateRef;             // 製備用的閘(或 null,若直接寫入態)
+  matrix: GateRef;             // 無單一製備閘時保留 label，內層 matrix 為 null
 }
 
 interface PacketSent {
@@ -476,14 +507,14 @@ interface PacketTapped {
 }
 
 interface RoundMeasured {
-  chain: string;               // "KEY" | "CHECK" | 協定自訂
-  control_bit: Bit;
-  matrix: GateRef;             // 這輪實際套用的閘
-  outcome: Bit[];              // 原始測量結果
-  bits: Bit[];                 // 映射後的位元(Alice 側會與 outcome 不同)
+  chain: string | null;        // 未公開且非所屬角色時為 null
+  control_bit: Bit | null;
+  matrix: GateRef | null;      // 私有操作不得由矩陣間接洩漏
+  outcome: Bit[] | null;
+  bits: Bit[] | null;
 }
 
-interface ChainUpdated { chain: string; from: Bit; to: Bit }
+interface ChainUpdated { chain: string | null; from: Bit | null; to: Bit | null }
 
 interface AnnouncePublished { kind: string; summary: string }
 
@@ -504,14 +535,13 @@ interface PostprocessStep {
 
 interface KeyFinal {
   length: number;
-  fingerprint: string;         // SHA-256 前 16 hex,不是金鑰本身
   matched: boolean;
 }
 
 interface RunAborted { reason: string; at_round: number | null }
 ```
 
-> `fingerprint` 刻意只放指紋 —— **最終金鑰不准進事件串流**,因為 Eve 的手機也訂閱這條串流。
+> 公開最終金鑰的固定 SHA-256 指紋仍會洩漏資訊，短金鑰可被枚舉；因此公開 `key.final` 只顯示經已定案驗證流程得到的 `matched` 與長度。驗證 tag 的洩漏量須納入後處理安全界限。
 
 協定專屬欄位放在 `data` 的 `extra` 子物件裡:
 
@@ -523,11 +553,11 @@ interface WithExtra { extra: Record<string, unknown> }
 
 規則:
 
-- `seq` **嚴格遞增**,從 `1` 開始,前端用它排序與補漏
-- 前端斷線重連 → 帶 `?from_seq=N` 補發
+- `seq` 對每個 run／授權訂閱串流**嚴格遞增**，從 `1` 開始；不同角色的序號不得混用
+- 前端斷線重連 → 帶 `?run_id=<id>&from_seq=N`，以相同權限補發 `seq > N` 的事件；不可跨角色或跨 run 補發。歷史已清除時要求重設畫面，不能混接新 run
 - **協定不得新增事件類型。** 有新資訊放進 `data.extra`
-- 所有欄位**必填**,沒值填 `null`
-- 事件串流**不簽章**(所以允許 float),但也**不得含機密**
+- 所有宣告欄位必填，僅 nullable 欄位可為 `null`；`extra` 無資料填 `{}`
+- 事件不使用古典通道 HMAC；私有訂閱仍須驗證身分與連線權限，公開訂閱不得含私密資料
 
 ---
 
@@ -576,17 +606,21 @@ class LQKDProtocol(Protocol):
 
     # ---- 後處理 ----
     def build_raw_strings(self, ctx: RunContext) -> tuple[Bits, Bits]: ...
-    def postprocess(self, ctx: RunContext, x: Bits, y: Bits) -> FinalKey: ...
+    def postprocess(self, ctx: RunContext, local_bits: Bits) -> FinalKey: ...
 ```
 
 硬規則:
 
 1. 協定**只能**透過 `ctx.substrate` 碰量子態,不得自己存態向量
 2. 協定**不得**呼叫 `GET /reduced`
-3. 協定**不得**新增事件類型,只能往 `data` 塞欄位
+3. 協定**不得**新增事件類型，專屬欄位放 `data.extra` 並遵守可見性規則
 4. 協定**不得** import 另一個協定的 package
 5. 每個協定都要附一份 `tests/test_<id>_ideal.py`:理想無噪聲下,雙方金鑰必須 100% 一致
 6. 每個協定都要附一份 `tests/test_<id>_intercept.py`:Eve 全程攔截時,錯誤率必須落在論文預測範圍內
+
+`build_raw_strings()` 只供受限的測試整合器比較兩個獨立參與者的本地輸出，不作為線上通訊 API。實際兩台電腦的 `postprocess()` 各自只持有 `local_bits`，不得將 Alice／Bob 的兩串 raw key 一起送到同一端；以已認證訊息交換 syndrome、驗證 tag 與公開種子。
+
+上述是方法簽名草案；`RunContext`、`RoundResource`、`Announcement`、`BobRecord`、`Bits`、`FinalKey` 等共用型別，以及後處理演算法、參數、洩漏量、安全界限與跨方完成確認尚未定義完整。階段 1 必須補齊，未補齊前不能宣稱契約已足以獨立實作完整最終金鑰流程。
 
 ---
 
@@ -599,7 +633,7 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 例:r-20261129T084500Z-a3f91c
 ```
 
-時間是 **UTC**。後面 6 位 hex 用密碼學隨機數,避免同一秒開兩個 run 撞號。
+時間是 **UTC**。後面 6 位 hex 用密碼學隨機數降低碰撞；Alice 必須檢查已使用 ID 並在碰撞時重新產生，不能把 24-bit 隨機尾碼視為保證唯一或授權憑證。
 
 ### 誰能開 run
 
@@ -620,12 +654,13 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 ### 規則
 
 - **同時只有一個 active run。** Alice 要開新的,必須先對舊的發 `run.abort`
-- Bob / Eve 收到 `run_id` 不是 active run 的訊息 → 丟棄(§3.3)
-- `run.params` 進來時:
-  - Channel 把事件 `seq` 重設為 `1`
+- Bob 收到經認證的 Alice `run.params` 可接受未使用的新 ID，前提是沒有其他 active run；Eve 只依 Channel 通知切換，不能發起。其餘非 active run 訊息丟棄
+- Alice 驗證 `run.ack` 的 MAC、發送者、run_id 與參數接受狀態後才開始傳輸；逾時／斷線中止，不無限等待
+- **只有經認證並接受的新 `run.params`** 才可初始化：
+  - Channel 為新 run 的各授權串流從 `seq = 1` 開始；重播 params 不重設序號
   - Substrate **釋放上一個 run 的所有 handle**
   - Eve 的控制權重新分配(第一支連上的拿到)
-- **中止過的 run_id 不准重用**
+- **完成或中止過的 run_id 都不准重用**；重新啟動也須保留足夠的已用 ID 紀錄以拒絕舊 params 重播，儲存方式待階段 1 定稿
 - Run 結束後 Substrate 要清掉該 run 的態,不然記憶體會一直長
 
 ### 中止原因(`run.abort` 的 `reason`)
@@ -642,12 +677,17 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | `no_positive_key_length` | alice | 安全界限算出來 l ≤ 0 |
 | `contract_violation` | system | 程式違反契約(例如封包含 Alice 側 handle) |
 | `operator_reset` | alice | 現場按了重設 |
+| `transport_timeout` | 任一方 | 等待 ack、封包、必要訊息或補發逾時／連線中斷 |
+
+`system` 條件由 Channel 內部觸發，轉成 `run.aborted` 事件，並請 Alice 發送已認證 `run.abort`；不能偽造 `from: system` 的古典訊息。各逾時值與重連政策須在階段 1 定稿。
 
 ---
 
 ## 8. 環境變數
 
 見 `.env.example`。所有 host/port 一律從環境變數讀,**不准寫死**。
+
+環境中的門檻字串須以十進位精確解析為 Ratio（例如 `0.125` → `{num:1,den:8}`），不可先轉二進位 float 再簽章。環境檔是開發範例，部署時只把 Alice／Bob 需要的 MAC 金鑰交給兩端私有服務。
 
 ---
 
@@ -658,3 +698,4 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | 2026-11-28 | v0.1 | 初版草案 | — |
 | 2026-11-29 | v0.2 | 架構定案採用 Substrate 版(ADR-001) | ryanchiang |
 | 2026-11-29 | v0.3 | 補上會讓兩人程式對不上的缺口:<br>§0 禁用 float、必填規則<br>§1.6 資源註冊介面與 handle 規則<br>§2 Alice handle 檢查改成執行時強制<br>§3.2 MAC 算法(正規化 + 程式碼 + 測試向量)<br>§3.3 重播與順序<br>§5 事件 `data` 型別定義<br>§7 Run 生命週期與中止原因 | ryanchiang |
+| 2026-11-29 | v0.4 | 校正奈秒字串、run_id／矩陣格式、測量語意、資源欄位、MAC 輸入限制；補角色權限、公開事件遮蔽、移除公開指紋、run 啟動例外與本地後處理；明列未定稿型別及安全參數 | 待 ryanchiang、LJLiu review |
