@@ -5,7 +5,7 @@
 ## 這是什麼專題
 
 兩台電腦在內網模擬**輕量級量子金鑰分配(LQKD)協定**,觀眾用手機掃 QR code 扮演竊聽者 Eve,
-現場驗證「竊聽一定會被抓到」。逢甲大學資工系畢業專題,兩人一組。
+現場驗證「竊聽一定會被抓到」。逢甲大學資工系畢業專題,兩人一組(ryanchiang、LJL)。兩人都已在 repo 有寫入權。
 
 | 機器 | 角色 |
 |---|---|
@@ -58,9 +58,13 @@
 |---|---|
 | `core/`、`web/src/ui/`、`docs/10-contract.md`、`docs/20-ui-guide.md` | **共用,改動要對方 review** |
 | `protocols/cluster_dual_chain/`、`web/src/protocols/cluster_dual_chain/` | ryanchiang |
-| `protocols/<協定B>/`、`web/src/protocols/<協定B>/` | 組員 |
+| `protocols/<協定B>/`、`web/src/protocols/<協定B>/` | 組員(LJL) |
+| `references/`、`posters/` | 共用資料夾,各自加自己的東西,記得在 README 的表格登記 |
 
 **不准改對方的協定資料夾。**
+
+`references/` 放參考文獻筆記與連結(論文原文仍放雲端,只留連結)。
+`posters/` 放海報原始檔與 PDF。
 
 ### 協定實作
 
@@ -109,7 +113,6 @@
 | 項目 | 卡住誰 |
 |---|---|
 | **協定 B 選哪個** | 組員 + 指導教授。候選:Yang 2022 Bell-state 鏈 / Lin & Liao 2025 單光子鏈 / BB84 |
-| 組員 GitHub 帳號(要發 collaborator 邀請) | ryanchiang |
 | 口試 / demo 日期 | 指導教授 |
 
 ### 契約已知還沒補的洞

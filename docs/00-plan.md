@@ -154,8 +154,7 @@
 | # | 項目 | 卡住誰 |
 |---|---|---|
 | 1 | **協定 B 選哪個** | 組員 + 指導教授 |
-| 2 | 組員 GitHub 帳號(要發 collaborator 邀請) | ryanchiang |
-| 3 | 口試 / demo 日期 | 指導教授 |
+| 2 | 口試 / demo 日期 | 指導教授 |
 
 已定案的架構決策見 [`40-decisions.md`](40-decisions.md)。
 
