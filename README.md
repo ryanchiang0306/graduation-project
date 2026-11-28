@@ -52,6 +52,14 @@ Python 3.12 + NumPy + FastAPI(後端) / Vite + React + TypeScript + Tailwind(前
 | [docs/40-decisions.md](docs/40-decisions.md) | 架構決策紀錄(為什麼這樣做) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | **協作規則 — 開工前先讀** |
 
+## 參考文件
+
+放在 [`references/`](references/README.md)，整理參考文獻、閱讀筆記、來源連結與可收錄的參考文件。
+
+## 專題海報
+
+放在 [`posters/`](posters/README.md)，集中保存我們的海報原始檔、預覽圖與印刷版。
+
 ## 開發環境
 
 ```powershell
