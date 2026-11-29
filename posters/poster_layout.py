@@ -1,4 +1,4 @@
-"""Reference-inspired v2 poster layout, using original blue/copper colors."""
+"""V3 poster: equal treatment of the case-table and dual-chain protocols."""
 
 
 def draw(p):
@@ -29,41 +29,53 @@ def draw(p):
         '藉由量測關聯及逐回合操作銜接建立候選金鑰，並以理想電路、攻擊模型與資源計數分析協定特性。',
     ],size=21,leading=31,max_width=1050)
 
-    # Main flow: one complete KEY/CHECK protocol, not a generic architecture.
+    # Two equally sized workflows; each has its own decoding and checks.
     p.label(60,468,'協定流程',154)
-    p.text(236,477,'KEY／CHECK 雙控制鏈：依前次結果決定下次操作',20,muted,True)
-    p.box(55,541,108,52,['開始'],pale,21)
-    p.box(200,531,190,73,['Alice 製備叢集態','保留 2 顆、傳送 2 顆'],pale,19)
-    p.box(430,531,190,73,['Bob 隨機選擇','KEY 或 CHECK 鏈'],pale,19)
-    p.box(660,531,190,73,['I／H 操作、Z 量測','更新該鏈控制位'],pale,19)
-    p.decision(1000,568,176,102,['尚有','回合？'],20)
-    for a,b in [(163,200),(390,430),(620,660),(850,912)]:p.arrow(a,568,b,568,ink,2.1)
-    p.line(1000,517,1000,513,ink,2.1)
-    p.line(1000,513,295,513,ink,2.1)
-    p.arrow(295,513,295,531,ink,2.1)
-    p.text(894,487,'是：下一回合',17,blue,True)
-    p.arrow(1000,619,1000,670,ink,2.1)
-    p.text(1016,642,'否',18,ink,True)
+    p.text(236,477,'共同資源：四量子位元叢集態；不同核心：案例表判讀／逐鏈銜接',19,muted,True)
+    p.line(594,527,594,850,rule,1.2,dash=True)
+    p.pill(65,520,495,'協定一｜案例表協定（非鏈式）',blue,pale,23)
+    p.pill(630,520,510,'協定二｜KEY／CHECK 雙控制鏈',blue,pale,23)
 
-    p.box(875,670,240,108,['Bob 公開初始／檢查資訊','Alice 重建兩條鏈','依各回合操作解碼'],pale,18)
-    p.decision(740,730,170,102,['CHECK','一致？'],19)
-    p.box(425,692,190,76,['公開半數 KEY','進行第二次檢查'],pale,20)
-    p.decision(290,730,170,102,['抽樣','一致？'],20)
-    p.box(55,692,125,76,['保留候選','金鑰'],pale,20)
-    p.arrow(875,730,825,730,ink,2.1)
-    p.arrow(655,730,615,730,ink,2.1)
-    p.text(625,700,'是',17,blue,True)
-    p.arrow(425,730,375,730,ink,2.1)
-    p.arrow(205,730,180,730,ink,2.1)
-    p.text(184,699,'是',17,blue,True)
-    p.box(493,800,175,42,['中止本次協定'],warm,20)
-    p.line(740,781,740,821,copper,2)
-    p.arrow(740,821,668,821,copper,2)
-    p.text(753,786,'否',17,copper,True)
-    p.line(290,781,290,821,copper,2)
-    p.arrow(290,821,493,821,copper,2)
-    p.text(304,786,'否',17,copper,True)
-    p.text(600,861,'候選金鑰仍須經資訊協調、金鑰確認與隱私放大；通過有限抽樣不等於最終安全保證。',18,muted,align='center')
+    p.box(80,578,210,62,['Alice 製備叢集態','保留 S3/S4、傳 S1/S2'],pale,18)
+    p.box(335,578,210,62,['Bob 隨機 I／H 操作','Z 量測並記錄結果'],pale,18)
+    p.arrow(290,609,335,609,ink,2)
+    p.arrow(440,640,440,674,ink,2)
+    p.text(457,647,'全部量測後',14,muted)
+    p.box(335,674,210,62,['Bob 公開各回合','I／H 操作紀錄'],pale,19)
+    p.box(80,674,210,62,['Alice 依案例表','操作、量測與解碼'],pale,19)
+    p.arrow(335,705,290,705,ink,2)
+    p.arrow(185,736,185,753,ink,2)
+    p.decision(185,797,180,88,['抽樣解碼結果','一致？'],18)
+    p.box(350,757,195,38,['保留候選金鑰'],pale,19)
+    p.box(350,817,195,38,['中止本次協定'],warm,19)
+    p.line(275,797,307,797,ink,2)
+    p.line(307,797,307,776,blue,2)
+    p.arrow(307,776,350,776,blue,2)
+    p.text(310,753,'是',16,blue,True)
+    p.line(307,797,307,836,copper,2)
+    p.arrow(307,836,350,836,copper,2)
+    p.text(310,813,'否',16,copper,True)
+
+    p.box(640,578,210,62,['Alice 每回合製備新態','保留 2 顆、傳送 2 顆'],pale,18)
+    p.box(895,578,230,62,['Bob 逐回合選 KEY/CHECK','I／H、Z 量測並更新該鏈'],pale,17)
+    p.arrow(850,609,895,609,ink,2)
+    p.arrow(1010,640,1010,674,ink,2)
+    p.text(1027,647,'全部回合後',14,muted)
+    p.box(895,674,230,62,['Bob 公開初始操作','及 CHECK 位置、值'],pale,18)
+    p.box(640,674,210,62,['Alice 重建兩條鏈','依各回合操作解碼'],pale,19)
+    p.arrow(895,705,850,705,ink,2)
+    p.arrow(745,736,745,753,ink,2)
+    p.decision(745,797,210,88,['CHECK、KEY 抽樣','依序通過？'],17)
+    p.box(915,757,210,38,['保留候選金鑰'],pale,19)
+    p.box(915,817,210,38,['中止本次協定'],warm,19)
+    p.line(850,797,879,797,ink,2)
+    p.line(879,797,879,776,blue,2)
+    p.arrow(879,776,915,776,blue,2)
+    p.text(880,753,'是',16,blue,True)
+    p.line(879,797,879,836,copper,2)
+    p.arrow(879,836,915,836,copper,2)
+    p.text(880,813,'否',16,copper,True)
+    p.text(600,869,'兩者檢查後均須再做資訊協調、金鑰確認與隱私放大；雙控制鏈先檢查 CHECK，再抽驗半數 KEY。',17,muted,align='center')
     p.line(60,902,1140,902,rule,1.5,dash=True)
     p.line(594,936,594,1618,rule,1.4,dash=True)
 
@@ -75,11 +87,11 @@ def draw(p):
             'Alice 製備叢集態並保留兩顆量子位元；',
             '另外兩顆單向傳給 Bob，接收後即可量測。',
         ]),
-        (1131,'案例表：依公開操作紀錄解碼',[
+        (1131,'協定一：依公開操作紀錄解碼',[
             'Alice 依 Bob 公開的操作紀錄選擇量測，',
             '再利用案例表與古典轉換重建對應位元。',
         ]),
-        (1265,'雙控制鏈：分流與逐回合銜接',[
+        (1265,'協定二：分流與逐回合銜接',[
             'KEY 用於候選金鑰，CHECK 用於安全檢查；',
             '各鏈依自己的前次結果更新下次 I／H 操作。',
         ]),
@@ -97,19 +109,26 @@ def draw(p):
     for x,w,s in [(74,104,'Python'),(192,104,'Qiskit'),(310,104,'NumPy'),(428,126,'Matplotlib')]:
         p.pill(x,1587,w,s,blue,pale,19)
 
-    # Right: three numbered figure groups, with honest theoretical captions.
+    # Right: theoretical decoding evidence for BOTH protocols, then efficiency.
     p.label(626,931,'理論分析',154)
-    p.text(643,988,'1  叢集態的量測分布',22,blue,True)
-    p.text(1138,993,'Z 基底',16,muted,align='right')
-    base=1122
-    for x,s in zip([698,818,938,1058],['0000','0110','1001','1111']):
-        p.rect(x-29,base-78,58,78,blue,radius=3)
-        p.text(x,base-106,'25%',19,blue,True,'center')
-        p.text(x,base+7,s,18,ink,True,'center')
-    p.line(651,base,1110,base,rule,1)
-    p.text(885,1164,'▲ 圖 1  理論機率；m1 = m4，m2 = m3。',17,copper,True,'center')
+    p.text(643,988,'1  協定一：案例表解碼',22,blue,True)
+    p.rect(640,1023,502,25,pale,radius=3)
+    p.text(677,1026,'Bob',16,ink,True,'center')
+    p.text(777,1026,'Alice／量測',15,ink,True,'center')
+    p.text(982,1026,'理論量測關聯',15,ink,True,'center')
+    cases=[('II','II；Z',['m1 = m4','m2 = m3']),
+           ('HI','IH；Z',['m2 = m3','m1 XOR m4 = m2']),
+           ('IH','HI；Z',['m1 = m4','m2 XOR m3 = m1']),
+           ('HH','HI；Bell',['Bell 標籤','對應 (m1, m2)'])]
+    for i,(bob,alice,relations) in enumerate(cases):
+        y=1050+i*32
+        if i%2==0:p.rect(640,y-1,502,32,'#F6F8FA')
+        p.text(677,y+4,bob,17,ink,True,'center')
+        p.text(777,y+4,alice,16,ink,align='center')
+        for j,s in enumerate(relations):p.text(982,y+j*16,s,14,ink,align='center')
+    p.text(640,1185,'m1、m2 屬 Bob；m3、m4 屬 Alice；I/H 依粒子次序。',14,muted)
 
-    p.text(643,1206,'2  鏈式解碼與下回合操作',22,blue,True)
+    p.text(643,1206,'2  協定二：鏈式解碼與下回合操作',22,blue,True)
     mappings=[('IHHI',[('00','00','IHHI'),('01','10','HIIH'),('10','11','IHHI'),('11','01','HIIH')]),
               ('HIIH',[('00','00','IHHI'),('01','11','IHHI'),('10','01','HIIH'),('11','10','HIIH')])]
     for x,(operation,rows) in zip([640,900],mappings):
@@ -124,7 +143,8 @@ def draw(p):
             p.text(x+30,y,a,17,ink,align='center')
             p.text(x+101,y,b,17,ink,align='center')
             p.text(x+190,y,nxt,17,ink,align='center')
-    p.text(885,1410,'▲ 表 1  共同碼兩位相同 → IHHI；不同 → HIIH。',17,copper,True,'center')
+    p.text(885,1410,'▲ 共同碼兩位相同 → IHHI；不同 → HIIH。',17,copper,True,'center')
+    p.text(640,1432,'IHHI／HIIH 依 qA1、qA2、qB1、qB2 的粒子順序。',14,muted)
 
     p.text(643,1451,'3  抽樣條件與資源效率',22,blue,True)
     p.rect(640,1490,502,27,pale,radius=3)
@@ -143,4 +163,4 @@ def draw(p):
     p.text(640,1628,'理想計數；尚未扣除資訊協調與隱私放大。',15,muted)
     p.line(60,1653,1140,1653,rule,1)
     p.text(60,1666,'資料來源：專題書面報告第 3~5 章。圖表為理論整理；完整實測統計尚待補齊。',15,muted)
-    p.text(1140,1666,'2026.11  /  v2',15,muted,align='right')
+    p.text(1140,1666,'2026.11  /  v3',15,muted,align='right')
