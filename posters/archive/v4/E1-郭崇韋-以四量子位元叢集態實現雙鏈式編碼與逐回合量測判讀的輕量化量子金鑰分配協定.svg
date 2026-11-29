@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="594mm" height="841mm" viewBox="0 0 1200 1700">
+<title>以四量子位元叢集態實現雙鏈式編碼與逐回合量測判讀的輕量化量子金鑰分配協定</title>
+<desc>依專題書面報告整理的 A1 海報；圖表為理論值，並非實測成果。</desc>
+<rect x="0" y="0" width="1200" height="1700" rx="0" fill="#FFFFFF" stroke="none"/>
+<rect x="65" y="45" width="48" height="5" rx="0" fill="#087F8C" stroke="none"/>
+<text x="65.000" y="88" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#557080">逢甲大學 資訊工程學系</text>
+<text x="914.014" y="88" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#557080">115 學年度專題研究  /  E1</text>
+<text x="65.000" y="159" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="43" font-weight="700" fill="#142F43">以四量子位元叢集態實現雙鏈式編碼</text>
+<text x="65.000" y="215" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="43" font-weight="700" fill="#142F43">與逐回合量測判讀的輕量化量子金鑰分配協定</text>
+<text x="67.000" y="254" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="15" font-weight="400" fill="#557080">Lightweight Quantum Key Distribution Protocols Using Four-Qubit Cluster States</text>
+<text x="67.000" y="274" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="15" font-weight="400" fill="#557080">for Dual-Chain Encoding and Round Decoding of Measurement Results</text>
+<text x="65.000" y="327" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="700" fill="#142F43">學生｜劉隆進、江建瑩</text>
+<text x="919.750" y="327" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="700" fill="#142F43">指導教授｜郭崇韋 老師</text>
+<text x="65.000" y="436" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="59" font-weight="700" fill="#087F8C">讓量子通訊的接收端，更輕量。</text>
+<text x="68.000" y="490" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="27" font-weight="400" fill="#142F43">用四量子位元叢集態，探索兩種金鑰分配設計。</text>
+<text x="65.000" y="626" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="91" font-weight="700" fill="#087F8C">4</text>
+<text x="138.000" y="586" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="29" font-weight="700" fill="#142F43">量子位元</text>
+<text x="138.000" y="617" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="400" fill="#557080">兩種協定的共同資源</text>
+<rect x="398" y="536" width="294" height="116" rx="0" fill="#F6F8FA" stroke="none"/>
+<text x="421.000" y="579" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="29" font-weight="700" fill="#142F43">Alice</text>
+<text x="421.000" y="616" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="22" font-weight="400" fill="#142F43">製備、暫存與解碼</text>
+<circle cx="618" cy="562" r="5" fill="#087F8C" stroke="#087F8C"/>
+<circle cx="638" cy="562" r="5" fill="#087F8C" stroke="#087F8C"/>
+<circle cx="618" cy="582" r="5" fill="#FFFFFF" stroke="#087F8C"/>
+<circle cx="638" cy="582" r="5" fill="#FFFFFF" stroke="#087F8C"/>
+<line x1="716" y1="585" x2="805" y2="585" stroke="#087F8C" stroke-width="2.6"/>
+<line x1="805" y1="585" x2="796.1300507722071" y2="589.6177917554148" stroke="#087F8C" stroke-width="2.6"/>
+<line x1="805" y1="585" x2="796.1300507722071" y2="580.3822082445852" stroke="#087F8C" stroke-width="2.6"/>
+<text x="742.000" y="568" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#087F8C">單向</text>
+<text x="725.323" y="628" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#557080">傳送 2 顆</text>
+<rect x="830" y="536" width="305" height="116" rx="0" fill="#F1F7F8" stroke="none"/>
+<text x="853.000" y="579" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="29" font-weight="700" fill="#087F8C">Bob</text>
+<text x="853.000" y="617" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="23" font-weight="400" fill="#142F43">I／H 操作 ＋ Z 量測</text>
+<text x="65.000" y="719" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#BF704B">01</text>
+<text x="65.000" y="765" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="29" font-weight="700" fill="#142F43">接收端更精簡</text>
+<text x="65.000" y="806" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="400" fill="#557080">Bob 不需製備量子態，</text>
+<text x="65.000" y="839" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="400" fill="#557080">也不需反射或重排粒子；</text>
+<text x="65.000" y="872" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="400" fill="#557080">以 I/H 與 Z 量測參與。</text>
+<text x="435.000" y="719" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#BF704B">02</text>
+<text x="435.000" y="765" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="29" font-weight="700" fill="#142F43">單向傳輸</text>
+<text x="435.000" y="806" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="400" fill="#557080">量子位元由 Alice 送往 Bob，</text>
+<text x="435.000" y="839" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="400" fill="#557080">不需往返傳送，讓量子傳輸</text>
+<text x="435.000" y="872" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="400" fill="#557080">的路徑安排更直接。</text>
+<text x="805.000" y="719" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#BF704B">03</text>
+<text x="805.000" y="765" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="29" font-weight="700" fill="#142F43">複雜工作集中處理</text>
+<text x="805.000" y="806" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="400" fill="#557080">製備、暫存與解碼交給 Alice，</text>
+<text x="805.000" y="839" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="400" fill="#557080">將量子設備能力的主要需求</text>
+<text x="805.000" y="872" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="400" fill="#557080">集中在能力較強的一端。</text>
+<line x1="65" y1="913" x2="1135" y2="913" stroke="#D7E3E8" stroke-width="1.2"/>
+<text x="65.000" y="981" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="34" font-weight="700" fill="#142F43">同一個資源，兩種設計</text>
+<rect x="65" y="1010" width="510" height="277" rx="0" fill="#F6F8FA" stroke="none"/>
+<rect x="625" y="1010" width="510" height="277" rx="0" fill="#F1F7F8" stroke="none"/>
+<rect x="65" y="1010" width="510" height="4" rx="0" fill="#5A7290" stroke="none"/>
+<rect x="625" y="1010" width="510" height="4" rx="0" fill="#087F8C" stroke="none"/>
+<text x="90.000" y="1068" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="36" font-weight="700" fill="#5A7290">01</text>
+<text x="168.000" y="1069" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="30" font-weight="700" fill="#142F43">案例表協定</text>
+<text x="650.000" y="1068" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="36" font-weight="700" fill="#087F8C">02</text>
+<text x="728.000" y="1069" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="30" font-weight="700" fill="#142F43">雙控制鏈協定</text>
+<text x="90.000" y="1123" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="23" font-weight="700" fill="#142F43">把量測關聯，整理成可判讀的規則。</text>
+<text x="650.000" y="1123" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="23" font-weight="700" fill="#142F43">把上一回合的結果，接到下一回合。</text>
+<text x="90.000" y="1171" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="700" fill="#5A7290">操作紀錄 → 案例判讀 → 抽樣檢查</text>
+<text x="650.000" y="1170" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="700" fill="#087F8C">KEY/CHECK 分流 → 各鏈更新 → 檢查</text>
+<text x="90.000" y="1223" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="400" fill="#557080">特色：解碼規則清楚，便於逐情境核對。</text>
+<text x="90.000" y="1254" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="400" fill="#557080">Alice 的部分情境需使用 Bell 量測。</text>
+<text x="650.000" y="1223" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="400" fill="#557080">特色：分開管理金鑰與檢查回合。</text>
+<text x="650.000" y="1254" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="400" fill="#557080">用 I/H、Z 量測與古典轉換銜接解碼。</text>
+<text x="65.000" y="1373" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="32" font-weight="700" fill="#142F43">研究價值與前沿議題</text>
+<text x="65.000" y="1432" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="33" font-weight="700" fill="#087F8C">量子通訊的前沿，也包含「降低使用門檻」。</text>
+<text x="67.000" y="1484" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="23" font-weight="400" fill="#142F43">輕量化金鑰分配與鏈式編碼，持續探索受限操作下的量子通訊設計。</text>
+<text x="67.000" y="1519" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="23" font-weight="400" fill="#142F43">本研究以四量子位元叢集態，比較兩種解碼架構與資源分工。</text>
+<text x="67.000" y="1566" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="400" fill="#557080">研究定位｜協定設計與理想條件分析；後續須納入雜訊、有限金鑰及硬體驗證。</text>
+<line x1="65" y1="1628" x2="1135" y2="1628" stroke="#D7E3E8" stroke-width="1.2"/>
+<text x="1054.514" y="1664" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#557080">E1 / 2026.11</text>
+</svg>
