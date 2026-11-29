@@ -57,13 +57,13 @@ class Poster:
                     '<desc>依專題書面報告整理的 A1 海報；圖表為理論值，並非實測成果。</desc>']
         self.texts = []
 
-    def rect(self, x, y, w, h, fill=PAPER, stroke=None, radius=0):
+    def rect(self, x, y, w, h, fill=PAPER, stroke=None, radius=0, stroke_width=1):
         p = self.pdf
         p.setFillColor(print_color(fill))
         p.setStrokeColor(print_color(stroke or fill))
-        p.setLineWidth(1)
+        p.setLineWidth(stroke_width)
         p.roundRect(x, H-y-h, w, h, radius, fill=1, stroke=bool(stroke))
-        self.svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" fill="{fill}" stroke="{stroke or "none"}"/>')
+        self.svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" fill="{fill}" stroke="{stroke or "none"}" stroke-width="{stroke_width}"/>')
 
     def line(self, x1, y1, x2, y2, color=RULE, width=1.2, dash=False):
         p = self.pdf
@@ -73,23 +73,24 @@ class Poster:
         p.setDash([])
         self.svg.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" stroke-width="{width}"'+(' stroke-dasharray="5 5"' if dash else '')+'/>')
 
-    def circle(self, x, y, r, fill=TEAL, stroke=None):
+    def circle(self, x, y, r, fill=TEAL, stroke=None, stroke_width=1):
         p = self.pdf
         p.setFillColor(print_color(fill)); p.setStrokeColor(print_color(stroke or fill))
+        p.setLineWidth(stroke_width)
         p.circle(x, H-y, r, fill=1, stroke=bool(stroke))
-        self.svg.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{stroke or "none"}"/>')
+        self.svg.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{stroke or "none"}" stroke-width="{stroke_width}"/>')
 
-    def polygon(self, points, fill=PALE, stroke=None):
+    def polygon(self, points, fill=PALE, stroke=None, stroke_width=1):
         path=self.pdf.beginPath()
         path.moveTo(points[0][0],H-points[0][1])
         for x,y in points[1:]: path.lineTo(x,H-y)
         path.close()
         self.pdf.setFillColor(print_color(fill))
         self.pdf.setStrokeColor(print_color(stroke or fill))
-        self.pdf.setLineWidth(1)
+        self.pdf.setLineWidth(stroke_width)
         self.pdf.drawPath(path,fill=1,stroke=bool(stroke))
         pts=' '.join(f'{x},{y}' for x,y in points)
-        self.svg.append(f'<polygon points="{pts}" fill="{fill}" stroke="{stroke or "none"}"/>')
+        self.svg.append(f'<polygon points="{pts}" fill="{fill}" stroke="{stroke or "none"}" stroke-width="{stroke_width}"/>')
 
     def wave(self):
         path=self.pdf.beginPath();path.moveTo(0,H-241)

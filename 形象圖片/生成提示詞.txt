@@ -1,0 +1,17 @@
+生成方式：內建 image_gen 工具
+用途：專題成果代表圖（概念形象圖）
+交付規格：JPG、1024×768、10 MB 以下
+檔名依專案現有資料：E1／郭崇韋／完整專題名稱
+後製：僅等比例縮放至指定尺寸並轉存 JPG。
+
+Use case: stylized-concept
+Asset type: university graduation research project representative cover image, landscape 4:3, exactly 1024x768 pixels.
+Primary request: Create one polished, striking conceptual image representing lightweight quantum key distribution using four-qubit cluster states and dual-chain encoding. This is illustrative scientific cover art, not a literal laboratory photograph, not a poster or an interface.
+Scene: A dark, deep midnight-blue studio-like digital space, subtle fine constellation points, sophisticated clean academic technology aesthetic.
+Subject and composition: Four exquisitely luminous quantum nodes form a clear central connected cluster, suspended in space, each a small translucent glass sphere with an inner light. Two elegant parallel flowing strands of light, one cyan-blue and one warm amber-gold, weave through the composition from a compact sender laptop on the left toward a compact receiver laptop on the right, visually suggesting dual-chain encoding and quantum communication. The laptops are understated, contemporary and rendered in three-quarter perspective, resting on a minimal dark surface. An abstract small crystalline key/security motif near the center below the four nodes reinforces key distribution without overpowering the quantum nodes. Leave breathing room, highly readable at small thumbnail size, balanced strong central focal point, all objects within generous margins.
+Style/medium: Premium cinematic 3D scientific editorial illustration, refined glass and metal materials, crisp edges, soft volumetric glow, controlled highlights. Restrained cyan and amber on navy. Beautiful and sophisticated, no clutter, no excessive particles, no people.
+Text: Only these two lines, in precise Traditional Chinese, placed clearly across the top in elegant modern sans-serif with excellent legibility:
+"量子金鑰分配"
+"四量子位元叢集態 × 雙鏈式編碼"
+The main title is larger white text, second line smaller soft cyan. Do not render the very long full project title or advisor/group information on the image; those are filename metadata.
+Constraints: Produce a finished full-bleed landscape 4:3 image. No surrounding frame, no form elements, no school logos, no watermarks, no fake charts, no fabricated experimental statistics, no claims of proven security. This is a project concept image. Opaque background.
