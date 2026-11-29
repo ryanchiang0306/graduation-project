@@ -37,86 +37,99 @@
 <text x="82.000" y="448" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="400" fill="#183B56">藉由量測關聯及逐回合操作銜接建立候選金鑰，並以理想電路、攻擊模型與資源計數分析協定特性。</text>
 <rect x="60" y="468" width="154" height="38" rx="19" fill="#477D96" stroke="none"/>
 <text x="91.000" y="495" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">協定流程</text>
-<text x="236.000" y="497" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="700" fill="#526F82">KEY／CHECK 雙控制鏈：依前次結果決定下次操作</text>
-<rect x="55" y="541" width="108" height="52" rx="7" fill="#EDF4F8" stroke="none"/>
-<text x="88.000" y="575.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="700" fill="#183B56">開始</text>
-<rect x="200" y="531" width="190" height="73" rx="7" fill="#EDF4F8" stroke="none"/>
-<text x="222.827" y="562.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">Alice 製備叢集態</text>
-<text x="207.682" y="588.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">保留 2 顆、傳送 2 顆</text>
-<rect x="430" y="531" width="190" height="73" rx="7" fill="#EDF4F8" stroke="none"/>
-<text x="466.251" y="562.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">Bob 隨機選擇</text>
-<text x="449.807" y="588.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">KEY 或 CHECK 鏈</text>
-<rect x="660" y="531" width="190" height="73" rx="7" fill="#EDF4F8" stroke="none"/>
-<text x="676.871" y="562.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">I／H 操作、Z 量測</text>
-<text x="688.500" y="588.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">更新該鏈控制位</text>
-<polygon points="1000,517.0 1088.0,568 1000,619.0 912.0,568" fill="#FFF0E7" stroke="#CADCE7"/>
-<text x="980.000" y="562.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="700" fill="#183B56">尚有</text>
-<text x="970.000" y="587.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="700" fill="#183B56">回合？</text>
-<line x1="163" y1="568" x2="200" y2="568" stroke="#183B56" stroke-width="2.1"/>
-<line x1="200" y1="568" x2="191.13005077220717" y2="572.6177917554148" stroke="#183B56" stroke-width="2.1"/>
-<line x1="200" y1="568" x2="191.13005077220717" y2="563.3822082445852" stroke="#183B56" stroke-width="2.1"/>
-<line x1="390" y1="568" x2="430" y2="568" stroke="#183B56" stroke-width="2.1"/>
-<line x1="430" y1="568" x2="421.13005077220714" y2="572.6177917554148" stroke="#183B56" stroke-width="2.1"/>
-<line x1="430" y1="568" x2="421.13005077220714" y2="563.3822082445852" stroke="#183B56" stroke-width="2.1"/>
-<line x1="620" y1="568" x2="660" y2="568" stroke="#183B56" stroke-width="2.1"/>
-<line x1="660" y1="568" x2="651.1300507722071" y2="572.6177917554148" stroke="#183B56" stroke-width="2.1"/>
-<line x1="660" y1="568" x2="651.1300507722071" y2="563.3822082445852" stroke="#183B56" stroke-width="2.1"/>
-<line x1="850" y1="568" x2="912" y2="568" stroke="#183B56" stroke-width="2.1"/>
-<line x1="912" y1="568" x2="903.1300507722071" y2="572.6177917554148" stroke="#183B56" stroke-width="2.1"/>
-<line x1="912" y1="568" x2="903.1300507722071" y2="563.3822082445852" stroke="#183B56" stroke-width="2.1"/>
-<line x1="1000" y1="517" x2="1000" y2="513" stroke="#183B56" stroke-width="2.1"/>
-<line x1="1000" y1="513" x2="295" y2="513" stroke="#183B56" stroke-width="2.1"/>
-<line x1="295" y1="513" x2="295" y2="531" stroke="#183B56" stroke-width="2.1"/>
-<line x1="295" y1="531" x2="290.3822082445852" y2="522.1300507722071" stroke="#183B56" stroke-width="2.1"/>
-<line x1="295" y1="531" x2="299.6177917554148" y2="522.1300507722071" stroke="#183B56" stroke-width="2.1"/>
-<text x="894.000" y="504" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#316D92">是：下一回合</text>
-<line x1="1000" y1="619" x2="1000" y2="670" stroke="#183B56" stroke-width="2.1"/>
-<line x1="1000" y1="670" x2="995.3822082445852" y2="661.1300507722071" stroke="#183B56" stroke-width="2.1"/>
-<line x1="1000" y1="670" x2="1004.6177917554148" y2="661.1300507722071" stroke="#183B56" stroke-width="2.1"/>
-<text x="1016.000" y="660" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">否</text>
-<rect x="875" y="670" width="240" height="108" rx="7" fill="#EDF4F8" stroke="none"/>
-<text x="894.343" y="706.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">Bob 公開初始／檢查資訊</text>
-<text x="926.625" y="731.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">Alice 重建兩條鏈</text>
-<text x="923.000" y="756.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">依各回合操作解碼</text>
-<polygon points="740,679.0 825.0,730 740,781.0 655.0,730" fill="#FFF0E7" stroke="#CADCE7"/>
-<text x="708.285" y="724.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">CHECK</text>
-<text x="711.500" y="748.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">一致？</text>
-<rect x="425" y="692" width="190" height="76" rx="7" fill="#EDF4F8" stroke="none"/>
-<text x="459.233" y="724.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="700" fill="#183B56">公開半數 KEY</text>
-<text x="450.000" y="751.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="700" fill="#183B56">進行第二次檢查</text>
-<polygon points="290,679.0 375.0,730 290,781.0 205.0,730" fill="#FFF0E7" stroke="#CADCE7"/>
-<text x="270.000" y="724.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="700" fill="#183B56">抽樣</text>
-<text x="260.000" y="749.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="700" fill="#183B56">一致？</text>
-<rect x="55" y="692" width="125" height="76" rx="7" fill="#EDF4F8" stroke="none"/>
-<text x="77.500" y="724.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="700" fill="#183B56">保留候選</text>
-<text x="97.500" y="751.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="700" fill="#183B56">金鑰</text>
-<line x1="875" y1="730" x2="825" y2="730" stroke="#183B56" stroke-width="2.1"/>
-<line x1="825" y1="730" x2="833.8699492277929" y2="725.3822082445852" stroke="#183B56" stroke-width="2.1"/>
-<line x1="825" y1="730" x2="833.8699492277929" y2="734.6177917554148" stroke="#183B56" stroke-width="2.1"/>
-<line x1="655" y1="730" x2="615" y2="730" stroke="#183B56" stroke-width="2.1"/>
-<line x1="615" y1="730" x2="623.8699492277929" y2="725.3822082445852" stroke="#183B56" stroke-width="2.1"/>
-<line x1="615" y1="730" x2="623.8699492277929" y2="734.6177917554148" stroke="#183B56" stroke-width="2.1"/>
-<text x="625.000" y="717" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#316D92">是</text>
-<line x1="425" y1="730" x2="375" y2="730" stroke="#183B56" stroke-width="2.1"/>
-<line x1="375" y1="730" x2="383.86994922779286" y2="725.3822082445852" stroke="#183B56" stroke-width="2.1"/>
-<line x1="375" y1="730" x2="383.86994922779286" y2="734.6177917554148" stroke="#183B56" stroke-width="2.1"/>
-<line x1="205" y1="730" x2="180" y2="730" stroke="#183B56" stroke-width="2.1"/>
-<line x1="180" y1="730" x2="188.86994922779283" y2="725.3822082445852" stroke="#183B56" stroke-width="2.1"/>
-<line x1="180" y1="730" x2="188.86994922779283" y2="734.6177917554148" stroke="#183B56" stroke-width="2.1"/>
-<text x="184.000" y="716" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#316D92">是</text>
-<rect x="493" y="800" width="175" height="42" rx="7" fill="#FFF0E7" stroke="none"/>
-<text x="520.500" y="829.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="700" fill="#183B56">中止本次協定</text>
-<line x1="740" y1="781" x2="740" y2="821" stroke="#B97560" stroke-width="2"/>
-<line x1="740" y1="821" x2="668" y2="821" stroke="#B97560" stroke-width="2"/>
-<line x1="668" y1="821" x2="676.8699492277929" y2="816.3822082445852" stroke="#B97560" stroke-width="2"/>
-<line x1="668" y1="821" x2="676.8699492277929" y2="825.6177917554148" stroke="#B97560" stroke-width="2"/>
-<text x="753.000" y="803" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#B97560">否</text>
-<line x1="290" y1="781" x2="290" y2="821" stroke="#B97560" stroke-width="2"/>
-<line x1="290" y1="821" x2="493" y2="821" stroke="#B97560" stroke-width="2"/>
-<line x1="493" y1="821" x2="484.13005077220714" y2="825.6177917554148" stroke="#B97560" stroke-width="2"/>
-<line x1="493" y1="821" x2="484.13005077220714" y2="816.3822082445852" stroke="#B97560" stroke-width="2"/>
-<text x="304.000" y="803" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#B97560">否</text>
-<text x="258.000" y="879" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="400" fill="#526F82">候選金鑰仍須經資訊協調、金鑰確認與隱私放大；通過有限抽樣不等於最終安全保證。</text>
+<text x="236.000" y="496" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#526F82">共同資源：四量子位元叢集態；不同核心：案例表判讀／逐鏈銜接</text>
+<line x1="594" y1="527" x2="594" y2="850" stroke="#CADCE7" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="65" y="520" width="495" height="33" rx="8" fill="#EDF4F8" stroke="none"/>
+<text x="151.500" y="546" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="23" font-weight="700" fill="#316D92">協定一｜案例表協定（非鏈式）</text>
+<rect x="630" y="520" width="510" height="33" rx="8" fill="#EDF4F8" stroke="none"/>
+<text x="719.227" y="546" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="23" font-weight="700" fill="#316D92">協定二｜KEY／CHECK 雙控制鏈</text>
+<rect x="80" y="578" width="210" height="62" rx="7" fill="#EDF4F8" stroke="none"/>
+<text x="116.625" y="603.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">Alice 製備叢集態</text>
+<text x="94.068" y="628.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">保留 S3/S4、傳 S1/S2</text>
+<rect x="335" y="578" width="210" height="62" rx="7" fill="#EDF4F8" stroke="none"/>
+<text x="360.991" y="603.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">Bob 隨機 I／H 操作</text>
+<text x="369.085" y="628.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">Z 量測並記錄結果</text>
+<line x1="290" y1="609" x2="335" y2="609" stroke="#183B56" stroke-width="2"/>
+<line x1="335" y1="609" x2="326.13005077220714" y2="613.6177917554148" stroke="#183B56" stroke-width="2"/>
+<line x1="335" y1="609" x2="326.13005077220714" y2="604.3822082445852" stroke="#183B56" stroke-width="2"/>
+<line x1="440" y1="640" x2="440" y2="674" stroke="#183B56" stroke-width="2"/>
+<line x1="440" y1="674" x2="435.3822082445852" y2="665.1300507722071" stroke="#183B56" stroke-width="2"/>
+<line x1="440" y1="674" x2="444.6177917554148" y2="665.1300507722071" stroke="#183B56" stroke-width="2"/>
+<text x="457.000" y="661" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#526F82">全部量測後</text>
+<rect x="335" y="674" width="210" height="62" rx="7" fill="#EDF4F8" stroke="none"/>
+<text x="371.751" y="699.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">Bob 公開各回合</text>
+<text x="379.725" y="725.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">I／H 操作紀錄</text>
+<rect x="80" y="674" width="210" height="62" rx="7" fill="#EDF4F8" stroke="none"/>
+<text x="122.327" y="699.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">Alice 依案例表</text>
+<text x="109.000" y="725.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">操作、量測與解碼</text>
+<line x1="335" y1="705" x2="290" y2="705" stroke="#183B56" stroke-width="2"/>
+<line x1="290" y1="705" x2="298.86994922779286" y2="700.3822082445852" stroke="#183B56" stroke-width="2"/>
+<line x1="290" y1="705" x2="298.86994922779286" y2="709.6177917554148" stroke="#183B56" stroke-width="2"/>
+<line x1="185" y1="736" x2="185" y2="753" stroke="#183B56" stroke-width="2"/>
+<line x1="185" y1="753" x2="180.38220824458517" y2="744.1300507722071" stroke="#183B56" stroke-width="2"/>
+<line x1="185" y1="753" x2="189.61779175541483" y2="744.1300507722071" stroke="#183B56" stroke-width="2"/>
+<polygon points="185,753.0 275.0,797 185,841.0 95.0,797" fill="#FFF0E7" stroke="#CADCE7"/>
+<text x="131.000" y="791.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">抽樣解碼結果</text>
+<text x="158.000" y="814.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">一致？</text>
+<rect x="350" y="757" width="195" height="38" rx="7" fill="#EDF4F8" stroke="none"/>
+<text x="390.500" y="783.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">保留候選金鑰</text>
+<rect x="350" y="817" width="195" height="38" rx="7" fill="#FFF0E7" stroke="none"/>
+<text x="390.500" y="843.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">中止本次協定</text>
+<line x1="275" y1="797" x2="307" y2="797" stroke="#183B56" stroke-width="2"/>
+<line x1="307" y1="797" x2="307" y2="776" stroke="#316D92" stroke-width="2"/>
+<line x1="307" y1="776" x2="350" y2="776" stroke="#316D92" stroke-width="2"/>
+<line x1="350" y1="776" x2="341.13005077220714" y2="780.6177917554148" stroke="#316D92" stroke-width="2"/>
+<line x1="350" y1="776" x2="341.13005077220714" y2="771.3822082445852" stroke="#316D92" stroke-width="2"/>
+<text x="310.000" y="769" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="16" font-weight="700" fill="#316D92">是</text>
+<line x1="307" y1="797" x2="307" y2="836" stroke="#B97560" stroke-width="2"/>
+<line x1="307" y1="836" x2="350" y2="836" stroke="#B97560" stroke-width="2"/>
+<line x1="350" y1="836" x2="341.13005077220714" y2="840.6177917554148" stroke="#B97560" stroke-width="2"/>
+<line x1="350" y1="836" x2="341.13005077220714" y2="831.3822082445852" stroke="#B97560" stroke-width="2"/>
+<text x="310.000" y="829" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="16" font-weight="700" fill="#B97560">否</text>
+<rect x="640" y="578" width="210" height="62" rx="7" fill="#EDF4F8" stroke="none"/>
+<text x="658.625" y="603.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">Alice 每回合製備新態</text>
+<text x="662.277" y="628.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">保留 2 顆、傳送 2 顆</text>
+<rect x="895" y="578" width="230" height="62" rx="7" fill="#EDF4F8" stroke="none"/>
+<text x="907.656" y="603.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#183B56">Bob 逐回合選 KEY/CHECK</text>
+<text x="916.720" y="627.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#183B56">I／H、Z 量測並更新該鏈</text>
+<line x1="850" y1="609" x2="895" y2="609" stroke="#183B56" stroke-width="2"/>
+<line x1="895" y1="609" x2="886.1300507722071" y2="613.6177917554148" stroke="#183B56" stroke-width="2"/>
+<line x1="895" y1="609" x2="886.1300507722071" y2="604.3822082445852" stroke="#183B56" stroke-width="2"/>
+<line x1="1010" y1="640" x2="1010" y2="674" stroke="#183B56" stroke-width="2"/>
+<line x1="1010" y1="674" x2="1005.3822082445852" y2="665.1300507722071" stroke="#183B56" stroke-width="2"/>
+<line x1="1010" y1="674" x2="1014.6177917554148" y2="665.1300507722071" stroke="#183B56" stroke-width="2"/>
+<text x="1027.000" y="661" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#526F82">全部回合後</text>
+<rect x="895" y="674" width="230" height="62" rx="7" fill="#EDF4F8" stroke="none"/>
+<text x="936.343" y="699.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">Bob 公開初始操作</text>
+<text x="930.455" y="724.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">及 CHECK 位置、值</text>
+<rect x="640" y="674" width="210" height="62" rx="7" fill="#EDF4F8" stroke="none"/>
+<text x="672.827" y="699.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">Alice 重建兩條鏈</text>
+<text x="669.000" y="725.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">依各回合操作解碼</text>
+<line x1="895" y1="705" x2="850" y2="705" stroke="#183B56" stroke-width="2"/>
+<line x1="850" y1="705" x2="858.8699492277929" y2="700.3822082445852" stroke="#183B56" stroke-width="2"/>
+<line x1="850" y1="705" x2="858.8699492277929" y2="709.6177917554148" stroke="#183B56" stroke-width="2"/>
+<line x1="745" y1="736" x2="745" y2="753" stroke="#183B56" stroke-width="2"/>
+<line x1="745" y1="753" x2="740.3822082445852" y2="744.1300507722071" stroke="#183B56" stroke-width="2"/>
+<line x1="745" y1="753" x2="749.6177917554148" y2="744.1300507722071" stroke="#183B56" stroke-width="2"/>
+<polygon points="745,753.0 850.0,797 745,841.0 640.0,797" fill="#FFF0E7" stroke="#CADCE7"/>
+<text x="673.472" y="791.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#183B56">CHECK、KEY 抽樣</text>
+<text x="702.500" y="813.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#183B56">依序通過？</text>
+<rect x="915" y="757" width="210" height="38" rx="7" fill="#EDF4F8" stroke="none"/>
+<text x="963.000" y="783.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">保留候選金鑰</text>
+<rect x="915" y="817" width="210" height="38" rx="7" fill="#FFF0E7" stroke="none"/>
+<text x="963.000" y="843.5" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#183B56">中止本次協定</text>
+<line x1="850" y1="797" x2="879" y2="797" stroke="#183B56" stroke-width="2"/>
+<line x1="879" y1="797" x2="879" y2="776" stroke="#316D92" stroke-width="2"/>
+<line x1="879" y1="776" x2="915" y2="776" stroke="#316D92" stroke-width="2"/>
+<line x1="915" y1="776" x2="906.1300507722071" y2="780.6177917554148" stroke="#316D92" stroke-width="2"/>
+<line x1="915" y1="776" x2="906.1300507722071" y2="771.3822082445852" stroke="#316D92" stroke-width="2"/>
+<text x="880.000" y="769" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="16" font-weight="700" fill="#316D92">是</text>
+<line x1="879" y1="797" x2="879" y2="836" stroke="#B97560" stroke-width="2"/>
+<line x1="879" y1="836" x2="915" y2="836" stroke="#B97560" stroke-width="2"/>
+<line x1="915" y1="836" x2="906.1300507722071" y2="840.6177917554148" stroke="#B97560" stroke-width="2"/>
+<line x1="915" y1="836" x2="906.1300507722071" y2="831.3822082445852" stroke="#B97560" stroke-width="2"/>
+<text x="880.000" y="829" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="16" font-weight="700" fill="#B97560">否</text>
+<text x="230.047" y="886" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#526F82">兩者檢查後均須再做資訊協調、金鑰確認與隱私放大；雙控制鏈先檢查 CHECK，再抽驗半數 KEY。</text>
 <line x1="60" y1="902" x2="1140" y2="902" stroke="#CADCE7" stroke-width="1.5" stroke-dasharray="5 5"/>
 <line x1="594" y1="936" x2="594" y2="1618" stroke="#CADCE7" stroke-width="1.4" stroke-dasharray="5 5"/>
 <rect x="60" y="931" width="154" height="38" rx="19" fill="#477D96" stroke="none"/>
@@ -127,11 +140,11 @@
 <text x="108.000" y="1056" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="400" fill="#183B56">Alice 製備叢集態並保留兩顆量子位元；</text>
 <text x="108.000" y="1087" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="400" fill="#183B56">另外兩顆單向傳給 Bob，接收後即可量測。</text>
 <circle cx="80" cy="1145" r="6" fill="#FFFFFF" stroke="#7E9DAF"/>
-<text x="108.000" y="1154" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="23" font-weight="700" fill="#316D92">案例表：依公開操作紀錄解碼</text>
+<text x="108.000" y="1154" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="23" font-weight="700" fill="#316D92">協定一：依公開操作紀錄解碼</text>
 <text x="108.000" y="1190" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="400" fill="#183B56">Alice 依 Bob 公開的操作紀錄選擇量測，</text>
 <text x="108.000" y="1221" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="400" fill="#183B56">再利用案例表與古典轉換重建對應位元。</text>
 <circle cx="80" cy="1279" r="6" fill="#FFFFFF" stroke="#7E9DAF"/>
-<text x="108.000" y="1288" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="23" font-weight="700" fill="#316D92">雙控制鏈：分流與逐回合銜接</text>
+<text x="108.000" y="1288" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="23" font-weight="700" fill="#316D92">協定二：分流與逐回合銜接</text>
 <text x="108.000" y="1324" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="400" fill="#183B56">KEY 用於候選金鑰，CHECK 用於安全檢查；</text>
 <text x="108.000" y="1355" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="400" fill="#183B56">各鏈依自己的前次結果更新下次 I／H 操作。</text>
 <circle cx="80" cy="1413" r="6" fill="#FFFFFF" stroke="#7E9DAF"/>
@@ -151,23 +164,31 @@
 <text x="442.684" y="1609" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#316D92">Matplotlib</text>
 <rect x="626" y="931" width="154" height="38" rx="19" fill="#477D96" stroke="none"/>
 <text x="657.000" y="958" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">理論分析</text>
-<text x="643.000" y="1010" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="22" font-weight="700" fill="#316D92">1  叢集態的量測分布</text>
-<text x="1092.188" y="1009" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="16" font-weight="400" fill="#526F82">Z 基底</text>
-<rect x="669" y="1044" width="58" height="78" rx="3" fill="#316D92" stroke="none"/>
-<text x="678.109" y="1035" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#316D92">25%</text>
-<text x="676.555" y="1147" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">0000</text>
-<rect x="789" y="1044" width="58" height="78" rx="3" fill="#316D92" stroke="none"/>
-<text x="798.109" y="1035" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#316D92">25%</text>
-<text x="796.555" y="1147" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">0110</text>
-<rect x="909" y="1044" width="58" height="78" rx="3" fill="#316D92" stroke="none"/>
-<text x="918.109" y="1035" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#316D92">25%</text>
-<text x="916.555" y="1147" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">1001</text>
-<rect x="1029" y="1044" width="58" height="78" rx="3" fill="#316D92" stroke="none"/>
-<text x="1038.109" y="1035" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="700" fill="#316D92">25%</text>
-<text x="1036.555" y="1147" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#183B56">1111</text>
-<line x1="651" y1="1122" x2="1110" y2="1122" stroke="#CADCE7" stroke-width="1"/>
-<text x="721.238" y="1181" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#B97560">▲ 圖 1  理論機率；m1 = m4，m2 = m3。</text>
-<text x="643.000" y="1228" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="22" font-weight="700" fill="#316D92">2  鏈式解碼與下回合操作</text>
+<text x="643.000" y="1010" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="22" font-weight="700" fill="#316D92">1  協定一：案例表解碼</text>
+<rect x="640" y="1023" width="502" height="25" rx="3" fill="#EDF4F8" stroke="none"/>
+<text x="661.527" y="1042" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="16" font-weight="700" fill="#183B56">Bob</text>
+<text x="736.896" y="1041" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="15" font-weight="700" fill="#183B56">Alice／量測</text>
+<text x="937.000" y="1041" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="15" font-weight="700" fill="#183B56">理論量測關聯</text>
+<rect x="640" y="1049" width="502" height="32" rx="0" fill="#F6F8FA" stroke="none"/>
+<text x="671.787" y="1071" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#183B56">II</text>
+<text x="759.547" y="1070" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="16" font-weight="400" fill="#183B56">II；Z</text>
+<text x="952.257" y="1064" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#183B56">m1 = m4</text>
+<text x="952.257" y="1080" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#183B56">m2 = m3</text>
+<text x="667.695" y="1103" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#183B56">HI</text>
+<text x="755.719" y="1102" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="16" font-weight="400" fill="#183B56">IH；Z</text>
+<text x="952.257" y="1096" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#183B56">m2 = m3</text>
+<text x="923.594" y="1112" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#183B56">m1 XOR m4 = m2</text>
+<rect x="640" y="1113" width="502" height="32" rx="0" fill="#F6F8FA" stroke="none"/>
+<text x="667.695" y="1135" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#183B56">IH</text>
+<text x="755.719" y="1134" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="16" font-weight="400" fill="#183B56">HI；Z</text>
+<text x="952.257" y="1128" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#183B56">m1 = m4</text>
+<text x="923.594" y="1144" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#183B56">m2 XOR m3 = m1</text>
+<text x="663.603" y="1167" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#183B56">HH</text>
+<text x="747.055" y="1166" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="16" font-weight="400" fill="#183B56">HI；Bell</text>
+<text x="954.376" y="1160" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#183B56">Bell 標籤</text>
+<text x="937.313" y="1176" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#183B56">對應 (m1, m2)</text>
+<text x="640.000" y="1199" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#526F82">m1、m2 屬 Bob；m3、m4 屬 Alice；I/H 依粒子次序。</text>
+<text x="643.000" y="1228" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="22" font-weight="700" fill="#316D92">2  協定二：鏈式解碼與下回合操作</text>
 <rect x="640" y="1246" width="242" height="27" rx="3" fill="#EDF4F8" stroke="none"/>
 <text x="714.765" y="1266" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#316D92">本回合 IHHI</text>
 <text x="652.396" y="1295" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="15" font-weight="700" fill="#526F82">Alice</text>
@@ -206,7 +227,8 @@
 <text x="920.147" y="1395" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#183B56">11</text>
 <text x="991.147" y="1395" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#183B56">10</text>
 <text x="1072.203" y="1395" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#183B56">HIIH</text>
-<text x="698.303" y="1427" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#B97560">▲ 表 1  共同碼兩位相同 → IHHI；不同 → HIIH。</text>
+<text x="718.241" y="1427" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="700" fill="#B97560">▲ 共同碼兩位相同 → IHHI；不同 → HIIH。</text>
+<text x="640.000" y="1446" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#526F82">IHHI／HIIH 依 qA1、qA2、qB1、qB2 的粒子順序。</text>
 <text x="643.000" y="1473" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="22" font-weight="700" fill="#316D92">3  抽樣條件與資源效率</text>
 <rect x="640" y="1490" width="502" height="27" rx="3" fill="#EDF4F8" stroke="none"/>
 <text x="655.000" y="1510" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="16" font-weight="700" fill="#183B56">計數階段／抽樣設定</text>
@@ -223,5 +245,5 @@
 <text x="640.000" y="1643" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="15" font-weight="400" fill="#526F82">理想計數；尚未扣除資訊協調與隱私放大。</text>
 <line x1="60" y1="1653" x2="1140" y2="1653" stroke="#CADCE7" stroke-width="1"/>
 <text x="60.000" y="1681" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="15" font-weight="400" fill="#526F82">資料來源：專題書面報告第 3~5 章。圖表為理論整理；完整實測統計尚待補齊。</text>
-<text x="1046.741" y="1681" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="15" font-weight="400" fill="#526F82">2026.11  /  v2</text>
+<text x="1046.741" y="1681" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="15" font-weight="400" fill="#526F82">2026.11  /  v3</text>
 </svg>
