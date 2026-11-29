@@ -1,4 +1,4 @@
 # Preserve fixed snapshots byte-for-byte, including original line endings.
-v6/** -text
-v7/** -text
-v8/** -text
+v6/** -text whitespace=cr-at-eol
+v7/** -text whitespace=cr-at-eol
+v8/** -text whitespace=cr-at-eol
