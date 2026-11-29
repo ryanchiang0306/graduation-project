@@ -1,4 +1,6 @@
-# Preserve fixed snapshots byte-for-byte, including original line endings.
-v6/** -text whitespace=cr-at-eol
-v7/** -text whitespace=cr-at-eol
-v8/** -text whitespace=cr-at-eol
+# Preserve fixed snapshot bytes.
+v6/** -text whitespace=cr-at-eol,-blank-at-eof
+v7/** -text whitespace=cr-at-eol,-blank-at-eof
+v8/** -text whitespace=cr-at-eol,-blank-at-eof
+v9/** -text whitespace=cr-at-eol,-blank-at-eof
+v10/** -text whitespace=cr-at-eol,-blank-at-eof
