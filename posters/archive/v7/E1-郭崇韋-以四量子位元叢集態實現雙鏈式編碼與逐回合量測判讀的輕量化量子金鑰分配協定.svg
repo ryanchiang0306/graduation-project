@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="594mm" height="841mm" viewBox="0 0 1200 1700">
+<title>以四量子位元叢集態實現雙鏈式編碼與逐回合量測判讀的輕量化量子金鑰分配協定</title>
+<desc>依專題書面報告整理的 A1 海報；圖表為理論值，並非實測成果。</desc>
+<rect x="0" y="0" width="1200" height="1700" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<rect x="65" y="45" width="46" height="5" rx="0" fill="#087F8C" stroke="none" stroke-width="1"/>
+<text x="65.000" y="86" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#587383">逢甲大學 資訊工程學系</text>
+<text x="934.645" y="86" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#587383">115 學年度專題研究 / E1</text>
+<text x="65.000" y="152" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="43" font-weight="700" fill="#142F43">以四量子位元叢集態實現雙鏈式編碼</text>
+<text x="65.000" y="208" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="43" font-weight="700" fill="#142F43">與逐回合量測判讀的輕量化量子金鑰分配協定</text>
+<text x="67.000" y="243" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#587383">Lightweight Quantum Key Distribution Protocols Using Four-Qubit Cluster States</text>
+<text x="67.000" y="263" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="14" font-weight="400" fill="#587383">for Dual-Chain Encoding and Round Decoding of Measurement Results</text>
+<text x="65.000" y="312" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="700" fill="#142F43">學生｜劉隆進、江建瑩</text>
+<text x="930.000" y="312" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="700" fill="#142F43">指導教授｜郭崇韋 老師</text>
+<text x="65.000" y="384" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="34" font-weight="700" fill="#142F43">把製備與解碼交給 Alice，兩套協定共用輕量接收端</text>
+<rect x="83.44" y="440.88" width="57.12" height="72.24" rx="5.88" fill="#FFFFFF" stroke="#285E7B" stroke-width="2.94"/>
+<line x1="98.56" y1="458.52" x2="125.44" y2="458.52" stroke="#285E7B" stroke-width="2.1"/>
+<line x1="125.44" y1="458.52" x2="125.44" y2="485.4" stroke="#285E7B" stroke-width="2.1"/>
+<line x1="125.44" y1="485.4" x2="98.56" y2="485.4" stroke="#285E7B" stroke-width="2.1"/>
+<line x1="98.56" y1="485.4" x2="98.56" y2="458.52" stroke="#285E7B" stroke-width="2.1"/>
+<circle cx="98.56" cy="458.52" r="5.04" fill="#FFFFFF" stroke="#285E7B" stroke-width="2.94"/>
+<circle cx="125.44" cy="458.52" r="5.04" fill="#FFFFFF" stroke="#285E7B" stroke-width="2.94"/>
+<circle cx="98.56" cy="485.4" r="5.04" fill="#FFFFFF" stroke="#285E7B" stroke-width="2.94"/>
+<circle cx="125.44" cy="485.4" r="5.04" fill="#FFFFFF" stroke="#285E7B" stroke-width="2.94"/>
+<circle cx="97.72" cy="501.36" r="1.9319999999999997" fill="#285E7B" stroke="#285E7B" stroke-width="0.84"/>
+<circle cx="112.0" cy="501.36" r="1.9319999999999997" fill="#285E7B" stroke="#285E7B" stroke-width="0.84"/>
+<circle cx="126.28" cy="501.36" r="1.9319999999999997" fill="#285E7B" stroke="#285E7B" stroke-width="0.84"/>
+<line x1="75.88" y1="518.16" x2="148.12" y2="518.16" stroke="#285E7B" stroke-width="3.36"/>
+<text x="175.000" y="453" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="26" font-weight="700" fill="#285E7B">Alice｜傳送端</text>
+<text x="175.000" y="492" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="400" fill="#142F43">製備 4 顆，保留 2 顆</text>
+<text x="175.000" y="528" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="400" fill="#587383">暫存並解碼</text>
+<text x="538.995" y="446" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="700" fill="#087F8C">單向傳送 2 顆</text>
+<line x1="450" y1="482" x2="750" y2="482" stroke="#087F8C" stroke-width="3"/>
+<line x1="750" y1="482" x2="741.1300507722071" y2="486.6177917554148" stroke="#087F8C" stroke-width="3"/>
+<line x1="750" y1="482" x2="741.1300507722071" y2="477.3822082445852" stroke="#087F8C" stroke-width="3"/>
+<circle cx="600.0" cy="482.0" r="13.5" fill="#FFFFFF" stroke="#087F8C" stroke-width="1.35"/>
+<line x1="582.0" y1="493.7" x2="618.0" y2="470.3" stroke="#087F8C" stroke-width="1.125"/>
+<circle cx="600.0" cy="482.0" r="2.7" fill="#087F8C" stroke="#087F8C" stroke-width="0.45"/>
+<rect x="788.7" y="455.16" width="54.6" height="43.68" rx="5.46" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.73"/>
+<line x1="799.1419143831008" y1="478.6641586287375" x2="799.8528265111577" y2="476.9825587100876" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="799.8528265111577" y1="476.9825587100876" x2="800.7309668964803" y2="475.381920148798" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="800.7309668964803" y1="475.381920148798" x2="801.7672410751752" y2="473.87881996358357" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="801.7672410751752" y1="473.87881996358357" x2="802.9509168701795" y2="472.4888250166349" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="802.9509168701795" y1="472.4888250166349" x2="804.2697355390882" y2="471.22633079535717" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="804.2697355390882" y1="471.22633079535717" x2="805.7100387318623" y2="470.1044123254555" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="805.7100387318623" y1="470.1044123254555" x2="807.2569099435773" y2="469.1346887593868" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="807.2569099435773" y1="469.1346887593868" x2="808.8943289972575" y2="468.3272030425679" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="808.8943289972575" y1="468.3272030425679" x2="810.6053379568933" y2="467.6903179035768" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="810.6053379568933" y1="467.6903179035768" x2="812.3722167523632" y2="467.230629245526" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="812.3722167523632" y1="467.230629245526" x2="814.1766666974005" y2="466.95289783556916" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="814.1766666974005" y1="466.95289783556916" x2="816.0" y2="466.86" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="816.0" y1="466.86" x2="817.8233333025995" y2="466.95289783556916" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="817.8233333025995" y1="466.95289783556916" x2="819.6277832476368" y2="467.230629245526" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="819.6277832476368" y1="467.230629245526" x2="821.3946620431067" y2="467.6903179035768" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="821.3946620431067" y1="467.6903179035768" x2="823.1056710027425" y2="468.3272030425679" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="823.1056710027425" y1="468.3272030425679" x2="824.7430900564227" y2="469.1346887593868" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="824.7430900564227" y1="469.1346887593868" x2="826.2899612681377" y2="470.1044123254555" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="826.2899612681377" y1="470.1044123254555" x2="827.7302644609118" y2="471.22633079535717" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="827.7302644609118" y1="471.22633079535717" x2="829.0490831298205" y2="472.4888250166349" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="829.0490831298205" y1="472.4888250166349" x2="830.2327589248248" y2="473.87881996358357" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="830.2327589248248" y1="473.87881996358357" x2="831.2690331035197" y2="475.381920148798" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="831.2690331035197" y1="475.381920148798" x2="832.1471734888423" y2="476.9825587100876" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="832.1471734888423" y1="476.9825587100876" x2="832.8580856168992" y2="478.6641586287375" stroke="#087F8C" stroke-width="2.34"/>
+<line x1="816.0" y1="484.8" x2="829.26" y2="468.42" stroke="#087F8C" stroke-width="3.12"/>
+<circle cx="816.0" cy="484.8" r="2.34" fill="#087F8C" stroke="#087F8C" stroke-width="0.78"/>
+<line x1="800.4" y1="506.64" x2="831.6" y2="506.64" stroke="#087F8C" stroke-width="2.73"/>
+<line x1="816.0" y1="498.84" x2="816.0" y2="506.64" stroke="#087F8C" stroke-width="2.73"/>
+<text x="875.000" y="453" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="26" font-weight="700" fill="#087F8C">Bob｜接收端</text>
+<text x="875.000" y="492" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="21" font-weight="400" fill="#142F43">I/H 操作與 Z 量測</text>
+<text x="875.000" y="528" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="400" fill="#587383">免製備、反射與重排</text>
+<text x="65.000" y="624" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="31" font-weight="700" fill="#142F43">一套逐回合查表，一套讓前次結果決定下次操作</text>
+<rect x="65" y="654" width="1070" height="232" rx="10" fill="#F5F8FA" stroke="none" stroke-width="1"/>
+<text x="90.000" y="699" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#285E7B">協定 01</text>
+<text x="90.000" y="740" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="25" font-weight="700" fill="#142F43">案例表協定</text>
+<text x="90.000" y="778" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">各回合獨立解碼</text>
+<text x="90.000" y="852" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="15" font-weight="400" fill="#587383">含 Bell 量測情境</text>
+<line x1="270" y1="680" x2="270" y2="860" stroke="#DCE7EB" stroke-width="1"/>
+<circle cx="380" cy="731" r="49" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<rect x="352.0" y="708.6" width="56.0" height="44.800000000000004" rx="5.6000000000000005" fill="#FFFFFF" stroke="#285E7B" stroke-width="2.8000000000000003"/>
+<line x1="362.7096557775393" y1="732.7068293628078" x2="363.43879642170015" y2="730.9821114975257" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="363.43879642170015" y1="730.9821114975257" x2="364.3394532271592" y2="729.3404309218441" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="364.3394532271592" y1="729.3404309218441" x2="365.4022985386413" y2="727.7987897062395" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="365.4022985386413" y1="727.7987897062395" x2="366.6163249950559" y2="726.3731538632153" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="366.6163249950559" y1="726.3731538632153" x2="367.96895952726993" y2="725.0782879952382" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="367.96895952726993" y1="725.0782879952382" x2="369.4461935711407" y2="723.9276023850825" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="369.4461935711407" y1="723.9276023850825" x2="371.03272814725875" y2="722.9330141121916" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="371.03272814725875" y1="722.9330141121916" x2="372.7121323048795" y2="722.1048236334029" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="372.7121323048795" y1="722.1048236334029" x2="374.4670132891214" y2="721.4516081062326" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="374.4670132891214" y1="721.4516081062326" x2="376.2791966690905" y2="720.9801325595139" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="376.2791966690905" y1="720.9801325595139" x2="378.12991456143646" y2="720.695279831353" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="378.12991456143646" y1="720.695279831353" x2="380.0" y2="720.6" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="380.0" y1="720.6" x2="381.87008543856354" y2="720.695279831353" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="381.87008543856354" y1="720.695279831353" x2="383.7208033309095" y2="720.9801325595139" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="383.7208033309095" y1="720.9801325595139" x2="385.5329867108786" y2="721.4516081062326" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="385.5329867108786" y1="721.4516081062326" x2="387.2878676951205" y2="722.1048236334029" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="387.2878676951205" y1="722.1048236334029" x2="388.96727185274125" y2="722.9330141121916" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="388.96727185274125" y1="722.9330141121916" x2="390.5538064288593" y2="723.9276023850825" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="390.5538064288593" y1="723.9276023850825" x2="392.03104047273007" y2="725.0782879952382" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="392.03104047273007" y1="725.0782879952382" x2="393.3836750049441" y2="726.3731538632153" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="393.3836750049441" y1="726.3731538632153" x2="394.5977014613587" y2="727.7987897062395" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="394.5977014613587" y1="727.7987897062395" x2="395.6605467728408" y2="729.3404309218441" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="395.6605467728408" y1="729.3404309218441" x2="396.5612035782998" y2="730.9821114975257" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="396.5612035782998" y1="730.9821114975257" x2="397.2903442224607" y2="732.7068293628078" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="380.0" y1="739.0" x2="393.6" y2="722.2" stroke="#285E7B" stroke-width="3.2"/>
+<circle cx="380.0" cy="739.0" r="2.4000000000000004" fill="#285E7B" stroke="#285E7B" stroke-width="0.8"/>
+<line x1="364.0" y1="761.4" x2="396.0" y2="761.4" stroke="#285E7B" stroke-width="2.8000000000000003"/>
+<line x1="380.0" y1="753.4" x2="380.0" y2="761.4" stroke="#285E7B" stroke-width="2.8000000000000003"/>
+<text x="317.706" y="815" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="22" font-weight="700" fill="#142F43">I/H + Z 量測</text>
+<text x="364.042" y="848" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">Bob</text>
+<line x1="442" y1="731" x2="538" y2="731" stroke="#285E7B" stroke-width="2"/>
+<line x1="538" y1="731" x2="529.1300507722071" y2="735.6177917554148" stroke="#285E7B" stroke-width="2"/>
+<line x1="538" y1="731" x2="529.1300507722071" y2="726.3822082445852" stroke="#285E7B" stroke-width="2"/>
+<circle cx="600" cy="731" r="49" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<polygon points="579.2,703.0 607.2,703.0 623.2,719.0 623.2,759.0 579.2,759.0" fill="#FFFFFF" stroke="#285E7B" stroke-width="2.8000000000000003"/>
+<line x1="607.2" y1="703.0" x2="607.2" y2="719.0" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<line x1="607.2" y1="719.0" x2="623.2" y2="719.0" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<circle cx="588.8" cy="729.4" r="1.2800000000000002" fill="#285E7B" stroke="#285E7B" stroke-width="0.8"/>
+<line x1="596.0" y1="729.4" x2="613.6" y2="729.4" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<circle cx="588.8" cy="739.8" r="1.2800000000000002" fill="#285E7B" stroke="#285E7B" stroke-width="0.8"/>
+<line x1="596.0" y1="739.8" x2="613.6" y2="739.8" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<circle cx="588.8" cy="750.2" r="1.2800000000000002" fill="#285E7B" stroke="#285E7B" stroke-width="0.8"/>
+<line x1="596.0" y1="750.2" x2="613.6" y2="750.2" stroke="#285E7B" stroke-width="2.4000000000000004"/>
+<text x="534.000" y="815" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="22" font-weight="700" fill="#142F43">公開操作紀錄</text>
+<text x="584.042" y="848" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">Bob</text>
+<line x1="662" y1="731" x2="758" y2="731" stroke="#285E7B" stroke-width="2"/>
+<line x1="758" y1="731" x2="749.1300507722071" y2="735.6177917554148" stroke="#285E7B" stroke-width="2"/>
+<line x1="758" y1="731" x2="749.1300507722071" y2="726.3822082445852" stroke="#285E7B" stroke-width="2"/>
+<circle cx="820" cy="731" r="49" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<rect x="793.6" y="708.6" width="52.800000000000004" height="44.800000000000004" rx="2.4000000000000004" fill="#FFFFFF" stroke="#285E7B" stroke-width="2.8000000000000003"/>
+<line x1="811.2" y1="708.6" x2="811.2" y2="753.4" stroke="#285E7B" stroke-width="2.2399999999999998"/>
+<line x1="828.8" y1="708.6" x2="828.8" y2="753.4" stroke="#285E7B" stroke-width="2.2399999999999998"/>
+<line x1="793.6" y1="723.8" x2="846.4" y2="723.8" stroke="#285E7B" stroke-width="2.2399999999999998"/>
+<line x1="793.6" y1="738.2" x2="846.4" y2="738.2" stroke="#285E7B" stroke-width="2.2399999999999998"/>
+<rect x="829.6" y="709.4" width="16.0" height="13.600000000000001" rx="0" fill="#285E7B" stroke="none" stroke-width="1"/>
+<text x="765.000" y="815" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="22" font-weight="700" fill="#142F43">案例表解碼</text>
+<text x="800.684" y="848" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">Alice</text>
+<line x1="882" y1="731" x2="978" y2="731" stroke="#285E7B" stroke-width="2"/>
+<line x1="978" y1="731" x2="969.1300507722071" y2="735.6177917554148" stroke="#285E7B" stroke-width="2"/>
+<line x1="978" y1="731" x2="969.1300507722071" y2="726.3822082445852" stroke="#285E7B" stroke-width="2"/>
+<circle cx="1040" cy="731" r="49" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<polygon points="1040.0,699.8 1065.6,710.2 1062.4,743.8 1040.0,762.2 1017.6,743.8 1014.4,710.2" fill="#FFFFFF" stroke="#285E7B" stroke-width="2.8000000000000003"/>
+<line x1="1027.2" y1="730.2" x2="1036.8" y2="740.6" stroke="#285E7B" stroke-width="3.2"/>
+<line x1="1036.8" y1="740.6" x2="1055.2" y2="719.8" stroke="#285E7B" stroke-width="3.2"/>
+<text x="996.000" y="815" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="22" font-weight="700" fill="#142F43">抽樣檢查</text>
+<text x="1006.000" y="848" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">雙方核對</text>
+<rect x="65" y="910" width="1070" height="232" rx="10" fill="#F1F7F8" stroke="none" stroke-width="1"/>
+<text x="90.000" y="955" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#087F8C">協定 02</text>
+<text x="90.000" y="996" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="25" font-weight="700" fill="#142F43">雙控制鏈協定</text>
+<text x="90.000" y="1034" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">兩條鏈分別更新</text>
+<text x="90.000" y="1108" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="15" font-weight="400" fill="#587383">金鑰鏈 / 檢查鏈</text>
+<line x1="270" y1="936" x2="270" y2="1116" stroke="#DCE7EB" stroke-width="1"/>
+<circle cx="380" cy="987" r="49" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<line x1="356.8" y1="987.0" x2="376.0" y2="987.0" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<line x1="376.0" y1="987.0" x2="376.0" y2="966.2" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<line x1="376.0" y1="966.2" x2="402.4" y2="966.2" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<line x1="376.0" y1="987.0" x2="376.0" y2="1007.8" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<line x1="376.0" y1="1007.8" x2="402.4" y2="1007.8" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<circle cx="352.8" cy="987.0" r="5.6000000000000005" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<circle cx="405.6" cy="966.2" r="7.2" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<circle cx="405.6" cy="1007.8" r="7.2" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<text x="325.000" y="1071" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="22" font-weight="700" fill="#142F43">選鏈與量測</text>
+<text x="364.042" y="1104" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">Bob</text>
+<line x1="442" y1="987" x2="538" y2="987" stroke="#087F8C" stroke-width="2"/>
+<line x1="538" y1="987" x2="529.1300507722071" y2="991.6177917554148" stroke="#087F8C" stroke-width="2"/>
+<line x1="538" y1="987" x2="529.1300507722071" y2="982.3822082445852" stroke="#087F8C" stroke-width="2"/>
+<circle cx="600" cy="987" r="49" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<line x1="578.4" y1="971.8" x2="621.6" y2="971.8" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<circle cx="577.6" cy="971.8" r="5.6000000000000005" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<circle cx="600.0" cy="971.8" r="5.6000000000000005" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<circle cx="622.4" cy="971.8" r="5.6000000000000005" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<line x1="578.4" y1="1002.2" x2="621.6" y2="1002.2" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<circle cx="577.6" cy="1002.2" r="5.6000000000000005" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<circle cx="600.0" cy="1002.2" r="5.6000000000000005" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<circle cx="622.4" cy="1002.2" r="5.6000000000000005" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<text x="534.000" y="1071" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="22" font-weight="700" fill="#142F43">決定下次操作</text>
+<text x="524.542" y="1104" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">Bob・依該鏈量測值</text>
+<line x1="662" y1="987" x2="758" y2="987" stroke="#087F8C" stroke-width="2"/>
+<line x1="758" y1="987" x2="749.1300507722071" y2="991.6177917554148" stroke="#087F8C" stroke-width="2"/>
+<line x1="758" y1="987" x2="749.1300507722071" y2="982.3822082445852" stroke="#087F8C" stroke-width="2"/>
+<circle cx="820" cy="987" r="49" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<line x1="796.0" y1="967.0" x2="812.8" y2="967.0" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<line x1="812.8" y1="967.0" x2="828.0" y2="987.0" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<line x1="828.0" y1="987.0" x2="843.2" y2="987.0" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<line x1="796.0" y1="1007.0" x2="812.8" y2="1007.0" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<line x1="812.8" y1="1007.0" x2="828.0" y2="987.0" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<circle cx="793.6" cy="967.0" r="5.6000000000000005" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<circle cx="793.6" cy="1007.0" r="5.6000000000000005" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<rect x="837.6" y="975.8" width="18.400000000000002" height="22.400000000000002" rx="3.2" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<text x="765.000" y="1071" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="22" font-weight="700" fill="#142F43">重建兩條鏈</text>
+<text x="749.684" y="1104" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">Alice・依公開資訊</text>
+<line x1="882" y1="987" x2="978" y2="987" stroke="#087F8C" stroke-width="2"/>
+<line x1="978" y1="987" x2="969.1300507722071" y2="991.6177917554148" stroke="#087F8C" stroke-width="2"/>
+<line x1="978" y1="987" x2="969.1300507722071" y2="982.3822082445852" stroke="#087F8C" stroke-width="2"/>
+<circle cx="1040" cy="987" r="49" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<polygon points="1040.0,955.8 1065.6,966.2 1062.4,999.8 1040.0,1018.2 1017.6,999.8 1014.4,966.2" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<line x1="1028.8" y1="975.8" x2="1036.0" y2="983.0" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<line x1="1036.0" y1="983.0" x2="1049.6" y2="968.6" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<line x1="1031.2" y1="995.0" x2="1038.4" y2="1002.2" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<line x1="1038.4" y1="1002.2" x2="1052.0" y2="987.8" stroke="#087F8C" stroke-width="2.8000000000000003"/>
+<text x="985.000" y="1071" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="22" font-weight="700" fill="#142F43">兩階段檢查</text>
+<text x="965.422" y="1104" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">CHECK → KEY 抽樣</text>
+<text x="65.000" y="1206" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="32" font-weight="700" fill="#142F43">雙控制鏈｜檢查幾個受攻擊回合，能發現攔截重送？</text>
+<text x="65.000" y="1245" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="400" fill="#587383">理論偵測率｜竊聽者以 Z 基底量測後重送，各受攻擊的檢查回合彼此獨立。</text>
+<line x1="150" y1="1488.0" x2="685" y2="1488.0" stroke="#DCE7EB" stroke-width="1"/>
+<text x="114.641" y="1492.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="16" font-weight="400" fill="#587383">0%</text>
+<line x1="150" y1="1399.0" x2="685" y2="1399.0" stroke="#DCE7EB" stroke-width="1"/>
+<text x="105.367" y="1403.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="16" font-weight="400" fill="#587383">50%</text>
+<line x1="150" y1="1310.0" x2="685" y2="1310.0" stroke="#DCE7EB" stroke-width="1"/>
+<text x="96.094" y="1314.0" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="16" font-weight="400" fill="#587383">100%</text>
+<text x="145.073" y="1511" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">0</text>
+<text x="278.823" y="1511" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">2</text>
+<text x="412.573" y="1511" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">4</text>
+<text x="546.323" y="1511" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">6</text>
+<text x="680.073" y="1511" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="17" font-weight="400" fill="#587383">8</text>
+<text x="316.000" y="1538" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="400" fill="#142F43">受攻擊且已檢查的回合數</text>
+<circle cx="150.0" cy="1488.0" r="4" fill="#087F8C" stroke="none" stroke-width="1"/>
+<line x1="150.0" y1="1488.0" x2="216.875" y2="1399.0" stroke="#087F8C" stroke-width="3"/>
+<circle cx="216.875" cy="1399.0" r="4" fill="#087F8C" stroke="none" stroke-width="1"/>
+<line x1="216.875" y1="1399.0" x2="283.75" y2="1354.5" stroke="#087F8C" stroke-width="3"/>
+<circle cx="283.75" cy="1354.5" r="4" fill="#087F8C" stroke="none" stroke-width="1"/>
+<line x1="283.75" y1="1354.5" x2="350.625" y2="1332.25" stroke="#087F8C" stroke-width="3"/>
+<circle cx="350.625" cy="1332.25" r="4" fill="#087F8C" stroke="none" stroke-width="1"/>
+<line x1="350.625" y1="1332.25" x2="417.5" y2="1321.125" stroke="#087F8C" stroke-width="3"/>
+<circle cx="417.5" cy="1321.125" r="4" fill="#087F8C" stroke="none" stroke-width="1"/>
+<line x1="417.5" y1="1321.125" x2="484.375" y2="1315.5625" stroke="#087F8C" stroke-width="3"/>
+<circle cx="484.375" cy="1315.5625" r="4" fill="#087F8C" stroke="none" stroke-width="1"/>
+<line x1="484.375" y1="1315.5625" x2="551.25" y2="1312.78125" stroke="#087F8C" stroke-width="3"/>
+<circle cx="551.25" cy="1312.78125" r="4" fill="#087F8C" stroke="none" stroke-width="1"/>
+<line x1="551.25" y1="1312.78125" x2="618.125" y2="1311.390625" stroke="#087F8C" stroke-width="3"/>
+<circle cx="618.125" cy="1311.390625" r="4" fill="#087F8C" stroke="none" stroke-width="1"/>
+<line x1="618.125" y1="1311.390625" x2="685.0" y2="1310.6953125" stroke="#087F8C" stroke-width="3"/>
+<circle cx="685.0" cy="1310.6953125" r="4" fill="#087F8C" stroke="none" stroke-width="1"/>
+<circle cx="150.0" cy="1488.0" r="4" fill="#A04F27" stroke="none" stroke-width="1"/>
+<line x1="150.0" y1="1488.0" x2="216.875" y2="1443.5" stroke="#A04F27" stroke-width="3"/>
+<circle cx="216.875" cy="1443.5" r="4" fill="#A04F27" stroke="none" stroke-width="1"/>
+<line x1="216.875" y1="1443.5" x2="283.75" y2="1410.125" stroke="#A04F27" stroke-width="3"/>
+<circle cx="283.75" cy="1410.125" r="4" fill="#A04F27" stroke="none" stroke-width="1"/>
+<line x1="283.75" y1="1410.125" x2="350.625" y2="1385.09375" stroke="#A04F27" stroke-width="3"/>
+<circle cx="350.625" cy="1385.09375" r="4" fill="#A04F27" stroke="none" stroke-width="1"/>
+<line x1="350.625" y1="1385.09375" x2="417.5" y2="1366.3203125" stroke="#A04F27" stroke-width="3"/>
+<circle cx="417.5" cy="1366.3203125" r="4" fill="#A04F27" stroke="none" stroke-width="1"/>
+<line x1="417.5" y1="1366.3203125" x2="484.375" y2="1352.240234375" stroke="#A04F27" stroke-width="3"/>
+<circle cx="484.375" cy="1352.240234375" r="4" fill="#A04F27" stroke="none" stroke-width="1"/>
+<line x1="484.375" y1="1352.240234375" x2="551.25" y2="1341.68017578125" stroke="#A04F27" stroke-width="3"/>
+<circle cx="551.25" cy="1341.68017578125" r="4" fill="#A04F27" stroke="none" stroke-width="1"/>
+<line x1="551.25" y1="1341.68017578125" x2="618.125" y2="1333.7601318359375" stroke="#A04F27" stroke-width="3"/>
+<circle cx="618.125" cy="1333.7601318359375" r="4" fill="#A04F27" stroke="none" stroke-width="1"/>
+<line x1="618.125" y1="1333.7601318359375" x2="685.0" y2="1327.8200988769531" stroke="#A04F27" stroke-width="3"/>
+<circle cx="685.0" cy="1327.8200988769531" r="4" fill="#A04F27" stroke="none" stroke-width="1"/>
+<text x="738.000" y="1305" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="23" font-weight="700" fill="#142F43">8 回合至少偵測一次的機率</text>
+<line x1="739" y1="1349" x2="767" y2="1349" stroke="#087F8C" stroke-width="4"/>
+<text x="780.000" y="1354" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="400" fill="#142F43">每回合攔截兩顆</text>
+<text x="1045.051" y="1355" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="24" font-weight="700" fill="#087F8C">99.61%</text>
+<line x1="739" y1="1402" x2="767" y2="1402" stroke="#A04F27" stroke-width="4"/>
+<text x="780.000" y="1407" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="20" font-weight="400" fill="#142F43">每回合攔截一顆</text>
+<text x="1045.051" y="1408" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="24" font-weight="700" fill="#A04F27">89.99%</text>
+<text x="738.000" y="1468" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="400" fill="#587383">單回合偵測率分別為 50% 與 25%。</text>
+<text x="738.000" y="1500" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="18" font-weight="400" fill="#587383">兩種操作組合等機率，竊聽者無法預測。</text>
+<rect x="65" y="1565" width="1070" height="102" rx="10" fill="#F1F7F8" stroke="none" stroke-width="1"/>
+<circle cx="110.22" cy="1608.56" r="11.78" fill="#FFFFFF" stroke="#087F8C" stroke-width="2.17"/>
+<circle cx="110.22" cy="1608.56" r="2.48" fill="#087F8C" stroke="#087F8C" stroke-width="0.62"/>
+<line x1="118.9" y1="1617.24" x2="141.22" y2="1639.56" stroke="#087F8C" stroke-width="3.1"/>
+<line x1="129.44" y1="1627.78" x2="135.64" y2="1621.58" stroke="#087F8C" stroke-width="3.1"/>
+<line x1="137.5" y1="1635.84" x2="143.7" y2="1629.64" stroke="#087F8C" stroke-width="3.1"/>
+<text x="187.000" y="1606" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="26" font-weight="700" fill="#142F43">檢查異常就中止，通過才保留候選金鑰</text>
+<text x="187.000" y="1643" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif" font-size="19" font-weight="400" fill="#587383">候選金鑰仍須經過資訊協調、金鑰驗證與隱私放大，才能用於後續通訊。</text>
+</svg>
