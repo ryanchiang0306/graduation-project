@@ -1,0 +1,4 @@
+# Preserve fixed snapshots byte-for-byte, including original line endings.
+v6/** -text
+v7/** -text
+v8/** -text

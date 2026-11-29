@@ -8,16 +8,25 @@
 
 使用者於 2026-11-29 提供題名照片，指定本版海報題名為「**以四量子位元叢集態實現雙鏈式編碼與逐回合量測判讀的輕量化量子金鑰分配協定**」。英文題名依照片列為 “Lightweight Quantum Key Distribution Protocols Using Four-Qubit Cluster States for Dual-Chain Encoding and Round Decoding of Measurement Results”。報告、同意書及其他文件中原有題名保留原貌，本次未修改這些來源。
 
-正式上傳檔名依上述校方規則；舊版保留於 `archive/v1/`、`archive/v2/`、`archive/v3/`、`archive/v4/`、`archive/v5/`。
+## 固定版本索引
+
+| 版本 | 來源 | 完整檔案 |
+|---|---|---|
+| v6 | 組員在 PR #5 的版本，固定於提交 `5ecfa9c` | [組員海報與原稿](archive/v6/) |
+| v7 | 我的先前圖像化版本（原 archive/v6），僅重新編號 | [完整留存](archive/v7/) |
+| v8 | 我的目前版本，根目錄繼續以此版本開發 | [完整留存](archive/v8/) |
+
+v1～v5 維持既有留存。固定版本目錄不覆寫；後續從 v9 接續新增。各版保留原始 README 與程式內容，因此檔內舊版號以本索引為準。來源提交與 SHA-256 見 [版本校驗紀錄](versions.json)。
+
 新增海報時，請在下表登記，方便找到最新版本。
 
 | 日期 | 版本 | 檔案連結 | 備註 |
 |---|---|---|---|
-| 2026-11-29 | v6 | [A1 海報 PDF](E1-郭崇韋-以四量子位元叢集態實現雙鏈式編碼與逐回合量測判讀的輕量化量子金鑰分配協定.pdf) | 594 × 841 mm；CMYK 向量圖文與嵌入中文字型；約 0.13 MB |
-| 2026-11-29 | v6 | [預覽圖](poster-preview.png)／[300 dpi 圖檔](poster-300dpi.png) | 完整圖檔 7016 × 9934 px；PDF 保持向量文字與圖形 |
-| 2026-11-29 | v6 | [可編輯 SVG](E1-郭崇韋-以四量子位元叢集態實現雙鏈式編碼與逐回合量測判讀的輕量化量子金鑰分配協定.svg)／[產生程式](build_poster.py)／[版面原稿](poster_layout.py)／[向量圖示](poster_icons.py) | SVG 使用微軟正黑體；PDF 已嵌入實際使用字型 |
+| 2026-11-29 | v8 | [A1 海報 PDF](E1-郭崇韋-以四量子位元叢集態實現雙鏈式編碼與逐回合量測判讀的輕量化量子金鑰分配協定.pdf) | 594 × 841 mm；CMYK 向量圖文與嵌入中文字型；約 0.15 MB |
+| 2026-11-29 | v8 | [預覽圖](poster-preview.png)／[300 dpi 圖檔](poster-300dpi.png) | 完整圖檔 7016 × 9934 px；PDF 保持向量文字與圖形 |
+| 2026-11-29 | v8 | [可編輯 SVG](E1-郭崇韋-以四量子位元叢集態實現雙鏈式編碼與逐回合量測判讀的輕量化量子金鑰分配協定.svg)／[產生程式](build_poster.py)／[版面原稿](poster_layout.py)／[向量圖示](poster_icons.py) | SVG 使用微軟正黑體；PDF 已嵌入實際使用字型 |
 
-## v6 版面
+## v8 版面
 
 依使用者意見改為圖像主導的單一閱讀順序：正式題名與人員資訊 → 大型 Alice/Bob 分工圖 → 三項優勢圖示 → 兩條水平協定流程 → 本專題亮點。正文使用短標題與單行圖說，擷取文字字元數較 v5 減少約三分之一。
 
@@ -27,7 +36,7 @@
 
 文案直接強調本專題的「輕量接收、單向傳輸、雙協定設計」；不再出現研究價值、前沿議題段落、資料來源、引用編號、DOI 或頁尾日期。沒有把候選金鑰宣稱為已完成安全後處理的最終金鑰。
 
-v1～v5 的 PDF、SVG、產生程式及預覽保留於對應 `archive/` 目錄。
+v1～v8 的 PDF、SVG、產生程式及預覽保留於對應 `archive/` 目錄。
 
 ## 本版內容與來源
 
@@ -42,7 +51,7 @@ v1～v5 的 PDF、SVG、產生程式及預覽保留於對應 `archive/` 目錄�
 
 ## 歷史文案核對紀錄（v4）
 
-以下僅為 v4 文案的歷史查核記錄；v6 已移除領域背景文案。當時「研究價值與前沿議題」的領域背景參考以下第一手論文出版頁，於 2026-11-29 核對。用於說明輕量化與鏈式編碼的研究方向，不把其他協定的安全性證明、偵測率或效率數字當成本組成果。
+以下僅為 v4 文案的歷史查核記錄；本版本已移除領域背景文案。當時「研究價值與前沿議題」的領域背景參考以下第一手論文出版頁，於 2026-11-29 核對。用於說明輕量化與鏈式編碼的研究方向，不把其他協定的安全性證明、偵測率或效率數字當成本組成果。
 
 1. Yang, C.-W. (2022). *Encryption chain based on measurement result and its applications on semi-quantum key distribution protocol*. Scientific Reports 12, 18381. [出版頁](https://www.nature.com/articles/s41598-022-23135-7)。已核對全文頁面，作為鏈式編碼與降低受限端操作需求的背景。
 2. Lin, J. & Liao, W.-H. (2025). *Lightweight quantum key distribution using single photons and chain structure*. Quantum Information Processing 24, 84. [出版頁](https://link.springer.com/article/10.1007/s11128-025-04702-z)。已核對公開摘要；作為單向、輕量化及鏈式結構的背景，未聲稱取得訂閱全文。

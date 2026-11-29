@@ -1,0 +1,43 @@
+{
+  "v6": {
+    "source": "5ecfa9c",
+    "description": "組員 PR #5 原始海報，逐位元組還原",
+    "sha256": {
+      "build_poster.py": "2d2616fedf8eea0c7de64e55f7b8f93d2d4f29da45f2f716037394bf4ee756e1",
+      "E1-郭崇韋-以四量子位元叢集態實現雙鏈式編碼與逐回合量測判讀的輕量化量子金鑰分配協定.pdf": "3aed23a088cd5762b369fe97d54cc8daf1bb36d4dc001d09dc103afad6fbbdb7",
+      "E1-郭崇韋-以四量子位元叢集態實現雙鏈式編碼與逐回合量測判讀的輕量化量子金鑰分配協定.svg": "b24533fae8732e6502016eac322ede9cbfeee0b0c1e7633ac4ee688b9f09d9eb",
+      "poster-300dpi.png": "e6827e03c7262b94266b7aed91f03276a08b60d6c5234dc62a566640093ae173",
+      "poster-preview.png": "49eb8a9df7a1f7963ca29ba8f62fdaea762e58cc9386467e2416ec856bf27d57",
+      "poster_layout.py": "bc3b4536113f1676d09ba3dcaa1e4389d87226a121f1aff208475c6685b9b934",
+      "README.md": "7af17946d8ad71be736fd023b714ab52ed1808ebe4bbf82d4fb11fdf1bd77fda"
+    }
+  },
+  "v7": {
+    "source": "a9916a5:posters/archive/v6",
+    "description": "使用者先前圖像化版本，原 v6 留存重新編號",
+    "sha256": {
+      "build_poster.py": "ea7bd9319ea8769bfe2e9dc967eedcfab9984b152fcf6b0433ee5f6b8a1c2dcf",
+      "E1-郭崇韋-以四量子位元叢集態實現雙鏈式編碼與逐回合量測判讀的輕量化量子金鑰分配協定.pdf": "7ffcd510135a42e62861b1e04bef08afa55ae3954be029e47ce6f950581e6ff4",
+      "E1-郭崇韋-以四量子位元叢集態實現雙鏈式編碼與逐回合量測判讀的輕量化量子金鑰分配協定.svg": "7e00a3e7021fce7973b67cf61bed2cbe4c6f1adc1af317be2b2ea9b5f05e5a1a",
+      "poster-300dpi.png": "2b643e4504c0292fd02aae378061b857e4653b6eec3b5b742f834fb5e66b7cba",
+      "poster-preview.png": "2e508e6e68d10d08f4b328eadb95663257e16ed98e3a41561b03dbfa4f1ba6fa",
+      "poster_icons.py": "05f93f97288e351a29b17bf179d3a8a52c87d264ae4333f7b3751514006654d5",
+      "poster_layout.py": "b5e9370904c124131ea5f747231e5aed7fca3625ac3427369c5df377203a6478",
+      "README.md": "8f3ea2e5d0bbfc14a6d39eacd28950125ad4962ac8aabe628635d84ac31cc9f2"
+    }
+  },
+  "v8": {
+    "source": "a9916a5:posters",
+    "description": "使用者目前版本，接續編號",
+    "sha256": {
+      "build_poster.py": "ea7bd9319ea8769bfe2e9dc967eedcfab9984b152fcf6b0433ee5f6b8a1c2dcf",
+      "E1-郭崇韋-以四量子位元叢集態實現雙鏈式編碼與逐回合量測判讀的輕量化量子金鑰分配協定.pdf": "973903aec3ede9c811a7e33c9b7e691d85d49d210619b8ece234e6d4fc983444",
+      "E1-郭崇韋-以四量子位元叢集態實現雙鏈式編碼與逐回合量測判讀的輕量化量子金鑰分配協定.svg": "8e4327f06edc2d97d8ec33a2952fde7053aa127e6aa5ddc748e8feae35a1c5f7",
+      "poster-300dpi.png": "ebdb8554dd347a20070c4b55362961ac17cc2049e514fcb30bab16244de95a15",
+      "poster-preview.png": "be5b0099028166d8486d833bd80b00a6eda83ed17ead6aaa32eb3d7847fd81e0",
+      "poster_icons.py": "05f93f97288e351a29b17bf179d3a8a52c87d264ae4333f7b3751514006654d5",
+      "poster_layout.py": "50d92fc5a02e9406f79b6323f338a1c92e31ae7aceaff340b0b03eaf4109ace2",
+      "README.md": "8f3ea2e5d0bbfc14a6d39eacd28950125ad4962ac8aabe628635d84ac31cc9f2"
+    }
+  }
+}
