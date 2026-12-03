@@ -94,13 +94,13 @@
 
 ### 還沒開始
 
-除了 `core/qmath` 以外的程式碼。`protocols/`、`web/` 還沒有實作,也還沒有 `web/package.json`。
+除了 `core/qmath`、`core/substrate` 以外的程式碼。`protocols/`、`web/` 還沒有實作,也還沒有 `web/package.json`。
 `core/qmath` 已完成(慣例:qubit 索引 0 = 張量積最左 = 最高位元,容差 `1e-12`)。
 
 下一步是**階段 1(打底)**,兩人一起做:
 
 - [x] `core/qmath` — 複數矩陣、張量積、子系統套閘、投影測量 + 塌縮
-- [ ] `core/substrate` — 聯合態持有者、4 個端點、資源註冊
+- [x] `core/substrate` — 聯合態持有者、4 個端點、資源註冊
 - [ ] `core/channel` — WebSocket + Eve tap + 事件串流
 - [ ] `core/protocol_base` — `ProtocolSpec`、`LQKDProtocol`
 - [ ] `web/src/ui` — design tokens + 共用元件
