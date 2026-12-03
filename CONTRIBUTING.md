@@ -30,7 +30,7 @@
 ## 2. 分支
 
 ```
-main                        # 只透過 PR 進；目前為文件與骨架，尚無可跑應用程式
+main                        # 只透過 PR 進
 feat/<誰>/<主題>            # 新功能
 fix/<誰>/<主題>             # 修 bug
 docs/<誰>/<主題>            # 只改文件
@@ -106,7 +106,7 @@ git push -u origin feat/ryanchiang/某個主題
 
 ## 8. 環境設定
 
-目前尚未建立 `requirements.txt` 與 `web/package.json`。以下是階段 1 建立清單後的預定流程；依賴檔案不存在時不能安裝。前端需一併提交 `package-lock.json` 供 CI 的 `npm ci` 使用。
+前端要一併提交 `package-lock.json`(CI 用 `npm ci`)。
 
 ```powershell
 # 後端
@@ -116,7 +116,9 @@ pip install -r requirements.txt
 
 # 前端
 cd web
-npm install
+npm ci
+npm test
+npm run build
 ```
 
 複製 `.env.example` 成 `.env` 再改成自己的 IP:

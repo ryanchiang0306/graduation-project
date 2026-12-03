@@ -1,6 +1,6 @@
 # 契約:封包 / 事件 / 協定介面
 
-> 狀態:**草案 v0.5** — 2026-12-03 補 Substrate 權限，待 ryanchiang、LJLiu review；細節待階段 1 結束時凍結，尚未實作
+> 狀態:**草案 v0.6** — 2026-12-03 依階段 1 實作補齊介面、部署協定與後處理，待 LJLiu review；後處理安全界限為暫定
 > 架構決定:**採用 Substrate 版**。理由見 [`40-decisions.md`](40-decisions.md) ADR-001。
 > **凍結後任何改動都必須兩人同意並開 PR。** 這份檔案是兩人程式能對接的唯一依據。
 
@@ -282,7 +282,7 @@ Alice → Channel → Bob,WebSocket,單向。
 還須拒絕重複／遺漏 handles、未知資源、重複輪次、錯誤 run，以及與 Substrate 配置紀錄不符的資源；以下片段僅示範「不洩漏 Alice handle」這一項。
 
 ```python
-# core/channel/send.py
+# core/channel/packet.py(PacketGuard.check)
 spec = resources.get(packet.resource)
 allowed = {f"q{packet.round}.{n}" for n in spec.bob_qubits}
 if not set(packet.handles) <= allowed:
@@ -291,6 +291,23 @@ if not set(packet.handles) <= allowed:
 ```
 
 對應測試:`tests/test_channel_no_alice_leak.py`。
+
+### 2.1 部署:Channel 的 `/ws/peer`(v0.6)
+
+Alice、Bob 程式各用一條 WebSocket 連 `ws://<CHANNEL_HOST>:<CHANNEL_PORT>/ws/peer`,
+`Authorization: Bearer <CHANNEL_TOKEN_ALICE|BOB>`(token 錯 → close 4401)。同一條連線承載:
+
+| `type` | 方向 | 說明 |
+|---|---|---|
+| `classical` | 雙向 | §3 的已認證訊息,Channel 原樣轉給對方(對方未連線時先暫存)。**Channel 沒有 MAC 金鑰** |
+| `run.begin` | alice → channel | `{run_id, protocol, resource, rounds_n}`;Channel 開新 run(PacketGuard、Substrate 保管權、事件序號、Eve 控制權) |
+| `run.begin.ok` | channel → alice | 開好了才可送第一個 `qpacket` |
+| `qpacket` | alice → channel → bob | §2 封包。Channel 做執行時檢查、交給 Eve tap、處理保管權後轉給 Bob |
+| `qpacket.ack` | channel → alice | `{round, delivered}`;`delivered=false` 代表被 Eve 丟棄 |
+| `event.publish` | 雙向 → channel | `{actor, event, round, data, private_fields, public_extra}`;`actor` 只能是自己或 `system` |
+| `channel.error` | channel → 送出者 | `{reason:"contract_violation", detail, round?}`;收到者要中止 run |
+
+Alice 每送一個 `qpacket` 都等 `qpacket.ack` 再送下一輪。
 
 ---
 
@@ -386,7 +403,7 @@ function canonical(msg: Record<string, unknown>): string {
 |---|---|---|
 | `run.params` | alice | 開跑前公布 N、門檻值等參數 |
 | `run.ack` | bob | 確認接受這個 run,Alice 收到才開始量子傳輸 |
-| `transmission.complete` | bob | 全部輪次收完 |
+| `transmission.complete` | bob | 全部輪次收完;`{rounds, announcements}`,`announcements` 是緊接著要送的公布訊息數 |
 | `announce.initial_settings` | bob | 公布初始 control bit |
 | `announce.chains` | bob | 公布鏈分配 |
 | `decode.complete` | alice | 解碼完成 |
@@ -395,15 +412,17 @@ function canonical(msg: Record<string, unknown>): string {
 | `disclose.key_sample` | alice | 公布 KEY 抽樣 |
 | `test.key_result` | bob | 回報 KEY 抽樣錯誤率 |
 | `reconcile.syndrome` | alice | 協調資訊 |
-| `verify.tag` | alice | 金鑰驗證 tag |
-| `amplify.seed` | alice | 隱私放大種子 |
+| `verify.tag` | alice | 金鑰驗證 tag `{seed, tag}` |
+| `verify.result` | bob | `{ok}`;tag 不符時改送 `run.abort` |
+| `amplify.seed` | alice | 隱私放大種子 `{seed, length}` |
+| `run.complete` | bob | 雙方都算出最終金鑰,run 結束 |
 | `run.abort` | 任一方 | 中止,帶 `reason` |
 
 ---
 
 ## 4. Eve tap(手機)
 
-手機 → Channel,WebSocket。
+手機 → Channel,WebSocket `/ws/eve`(不用認證)。連上先收到 `{v:1, type:"tap.hello", conn_id, control, run_id}`;斷線重連帶 `?conn_id=` 可保留隊列位置。每個 `tap.decision` 回 `{v:1, type:"tap.ack", accepted, round}`。
 
 ### 4.1 Channel → Eve:本輪有封包經過
 
@@ -456,7 +475,7 @@ function canonical(msg: Record<string, unknown>): string {
 
 **兩個協定使用同一套事件 schema。** 共用 UI 依規格渲染，私有資料由伺服器依訂閱者身分過濾，不能把完整內部事件直接廣播。
 
-WebSocket，Channel → Alice／Bob 各自受認證的私有訂閱，以及 Eve／Stage 的公開訂閱。同一名稱可有遮蔽欄位，但只有宣告 nullable 的欄位可以遮蔽為 `null`。
+WebSocket，Channel → Alice／Bob 各自受認證的私有訂閱，以及 Eve／Stage 的公開訂閱。端點 `/ws/events?stream=public|alice|bob&run_id=&from_seq=`;私有串流要對應的 `CHANNEL_TOKEN_*`,瀏覽器不直接拿 token,而是連自己那台的 Alice／Bob 程式 `/ws/events`,由伺服器端轉接。run 換了或歷史已清除時先送 `{type:"stream.reset", run_id}`。同一名稱可有遮蔽欄位，但只有宣告 nullable 的欄位可以遮蔽為 `null`。
 
 - Alice／Bob 只取得各自的私有測量與鏈紀錄，另加協定已公開的內容；不能把對方 raw key 傳給自己來解碼或驗證
 - 公開訂閱的 `round.measured`、`chain.updated` 中，私有欄位填 `null`；公布鏈分配後只能公開鏈別，不能補發私有 KEY 結果。CHECK／KEY 抽樣只能公布已納入測試並從候選金鑰移除的位元
@@ -632,28 +651,58 @@ class ProtocolSpec:
 class LQKDProtocol(Protocol):
     spec: ClassVar[ProtocolSpec]
 
-    # ---- Alice 側 ----
-    def prepare_round(self, ctx: RunContext, round_idx: int) -> RoundResource:
-        """製備本輪資源,回傳全部 handle 與要送出去的 handle。"""
+    # ---- Alice ----
+    def prepare_round(self, ctx: RunContext, round_idx: int) -> RoundResource: ...
+    def decode(self, ctx: RunContext, announcements: list[dict]) -> None: ...
+    def check_test(self, ctx: RunContext, disclosure: dict) -> TestResult: ...
+    def key_sample(self, ctx: RunContext) -> dict: ...
 
-    def decode_round(self, ctx: RunContext, round_idx: int,
-                     announced: Announcement) -> BitBlock:
-        """用公布的古典資訊解碼本輪,回傳位元區塊。"""
+    # ---- Bob ----
+    def receive_round(self, ctx: RunContext, round_idx: int, packet: QPacket) -> None: ...
+    def announcements(self, ctx: RunContext) -> list[dict]: ...
+    def disclose_check(self, ctx: RunContext) -> dict: ...
+    def key_sampling_test(self, ctx: RunContext, disclosure: dict) -> TestResult: ...
 
-    # ---- Bob 側 ----
-    def receive_round(self, ctx: RunContext, round_idx: int,
-                      packet: QPacket) -> BobRecord:
-        """選鏈、讀 control bit、套閘、Z 基底測量、更新鏈。"""
-
-    # ---- 公布與測試 ----
-    def announce_after_transmission(self, ctx: RunContext) -> Announcement: ...
-    def check_test(self, ctx: RunContext) -> TestResult: ...
-    def key_sampling_test(self, ctx: RunContext) -> TestResult: ...
-
-    # ---- 後處理 ----
-    def build_raw_strings(self, ctx: RunContext) -> tuple[Bits, Bits]: ...
-    def postprocess(self, ctx: RunContext, local_bits: Bits) -> FinalKey: ...
+    # ---- 雙方 ----
+    def raw_bits(self, ctx: RunContext) -> Bits: ...
 ```
+
+協定只寫「本協定特有」的部分。`run.params`/`run.ack`、送封包、訊息順序、測試門檻判斷、
+後處理、事件都由 `core/runtime` 統一處理,**兩個協定走完全相同的流程**。呼叫順序:
+
+```
+Alice                                   Bob
+for i in 1..N: prepare_round(i)  ──►    receive_round(i, packet)
+                                        announcements()       → transmission.complete + 公布訊息
+decode(announcements)            → decode.complete
+                                        disclose_check()      → disclose.check
+check_test(disclosure)           → test.check_result
+key_sample()                     → disclose.key_sample
+                                        key_sampling_test()   → test.key_result
+raw_bits()                              raw_bits()
+```
+
+共用型別(`core/protocol_base/types.py`):
+
+| 型別 | 欄位 |
+|---|---|
+| `RunContext` | `run_id`、`role`、`params: RunParams`、`substrate: SubstrateClient`、`events: EventSink`、`rng`、`state: dict`(協定自己的古典紀錄) |
+| `RoundResource` | `round`、`resource`、`handles`、`alice_handles`、`bob_handles`、`prep_label` |
+| `TestResult` | `test`(`check`\|`key_sample`)、`errors`、`samples`、`threshold: Ratio`;`rate`、`passed` 由這些算出 |
+| `RunParams` | `rounds_n`、`min_key_rounds`(≥2)、`min_check_rounds`(≥1)、`threshold_check`、`threshold_key`、`security` |
+| `SecurityParams` | `t_ver`、`eps_pe_log2`、`eps_pa_log2`(皆為整數,ε = 2^-x) |
+| `AbortRun` | 例外,`reason`(§7 清單)、`detail`、`at_round` |
+| `Bits` | `list[int]`,每個元素 0／1 |
+
+### 6.1 後處理(runtime 共用,v0.6)
+
+1. **協調**:Alice 送 Hamming 症候群 `reconcile.syndrome {n, syndrome}`(第 j 欄 = j+1 的二進位),Bob 修正至多 1 位元錯誤;洩漏 `leak_ec` = 症候群長度
+2. **驗證**:Alice 送 Toeplitz 雜湊 `verify.tag {seed, tag}`(長度 `t_ver`);Bob 比對,不符 → `verification_failed`
+3. **長度**(**暫定公式,待指導教授確認**):`e_u` = 觀測錯誤率 + √(ln(2^eps_pe_log2)/(2k))(Hoeffding),
+   `l = ⌊n_raw·(1−h2(e_u)) − leak_ec − t_ver − 2·(eps_pa_log2−1)⌋`;`l ≤ 0` → `no_positive_key_length`
+4. **隱私放大**:Alice 送 `amplify.seed {seed, length}`,雙方各自算 Toeplitz 雜湊得最終金鑰;Bob 回 `run.complete`
+
+種子都是 hex 字串(密碼學隨機數)。最終金鑰只留在雙方本地,不進事件、不進 `/api/status`。
 
 硬規則:
 
@@ -664,9 +713,9 @@ class LQKDProtocol(Protocol):
 5. 每個協定都要附一份 `tests/test_<id>_ideal.py`:理想無噪聲下,雙方金鑰必須 100% 一致
 6. 每個協定都要附一份 `tests/test_<id>_intercept.py`:Eve 全程攔截時,錯誤率必須落在論文預測範圍內
 
-`build_raw_strings()` 只供受限的測試整合器比較兩個獨立參與者的本地輸出，不作為線上通訊 API。實際兩台電腦的 `postprocess()` 各自只持有 `local_bits`，不得將 Alice／Bob 的兩串 raw key 一起送到同一端；以已認證訊息交換 syndrome、驗證 tag 與公開種子。
+`raw_bits()` 只回傳本地結果。實際兩台電腦各自只持有自己的 raw key，不得將 Alice／Bob 的兩串 raw key 一起送到同一端；以已認證訊息交換 syndrome、驗證 tag 與公開種子。
 
-上述是方法簽名草案；`RunContext`、`RoundResource`、`Announcement`、`BobRecord`、`Bits`、`FinalKey` 等共用型別，以及後處理演算法、參數、洩漏量、安全界限與跨方完成確認尚未定義完整。階段 1 必須補齊，未補齊前不能宣稱契約已足以獨立實作完整最終金鑰流程。
+v0.6 起以上介面與型別依實作定稿;安全界限公式仍為暫定。
 
 ---
 
@@ -725,7 +774,7 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | `operator_reset` | alice | 現場按了重設 |
 | `transport_timeout` | 任一方 | 等待 ack、封包、必要訊息或補發逾時／連線中斷 |
 
-`system` 條件由 Channel 內部觸發，轉成 `run.aborted` 事件，並請 Alice 發送已認證 `run.abort`；不能偽造 `from: system` 的古典訊息。各逾時值與重連政策須在階段 1 定稿。
+`system` 條件由 Channel 內部觸發，轉成 `run.aborted` 事件，並請 Alice 發送已認證 `run.abort`；不能偽造 `from: system` 的古典訊息。逾時:古典訊息等待 30 秒(`PartyService.timeout`)、`qpacket.ack` 30 秒;Eve 決定依 `EVE_DECISION_TIMEOUT_MS`。斷線即 `transport_timeout`,不自動重連續跑。
 
 ---
 
@@ -746,3 +795,4 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | 2026-11-29 | v0.3 | 補上會讓兩人程式對不上的缺口:<br>§0 禁用 float、必填規則<br>§1.6 資源註冊介面與 handle 規則<br>§2 Alice handle 檢查改成執行時強制<br>§3.2 MAC 算法(正規化 + 程式碼 + 測試向量)<br>§3.3 重播與順序<br>§5 事件 `data` 型別定義<br>§7 Run 生命週期與中止原因 | ryanchiang |
 | 2026-11-29 | v0.4 | 校正奈秒字串、run_id／矩陣格式、測量語意、資源欄位、MAC 輸入限制；補角色權限、公開事件遮蔽、移除公開指紋、run 啟動例外與本地後處理；明列未定稿型別及安全參數 | 待 ryanchiang、LJLiu review |
 | 2026-12-03 | v0.5 | §1.0 Substrate 認證（Bearer token）、角色與保管權；§1.7 `/handoff`；§1.8 `/run/start`、`/run/end`；統一錯誤格式與狀態碼 | 待 LJLiu review |
+| 2026-12-03 | v0.6 | §2.1 Channel `/ws/peer` 部署協定；§3.4 補 `verify.result`、`run.complete` 與欄位；§4、§5 訂閱端點；§6 介面與共用型別依實作定稿、§6.1 後處理（安全界限暫定）；§7 逾時 | 待 LJLiu review |

@@ -3,16 +3,15 @@
 > ⚠️ **共用區。改動必須開 PR 並由對方 review。**
 > 階段 1 由 ryanchiang、LJLiu 一起寫。兩人都要理解數學核心與測試，並互相 review。
 
-目前已完成 `qmath/`、`substrate/`；其餘模組尚未建立。
+| 模組 | 負責什麼 | 啟動 |
+|---|---|---|
+| `qmath/` | 複數矩陣、張量積、子系統套閘、投影測量 + 塌縮 | — |
+| `substrate/` | 量子基質。唯一持有聯合態的地方,PC1 port 9000 | `python -m core.substrate` |
+| `channel/` | MAC、封包檢查、Eve tap、事件串流、`/ws/peer` 伺服器,PC1 port 8080 | `python -m core.channel` |
+| `protocol_base/` | 協定介面、共用型別、後處理(Hamming 協調、Toeplitz 雜湊、暫定安全界限)、協定載入 | — |
+| `runtime/` | 兩方共用流程(run.params → 傳輸 → 測試 → 後處理)、Alice/Bob 程式 | `python -m core.runtime alice\|bob\|all\|local` |
 
-啟動 Substrate:`python -m core.substrate`(讀 `.env`,並 import `protocols/` 底下各協定讓它們註冊資源)。
-
-| 模組 | 負責什麼 |
-|---|---|
-| `qmath/` | 複數矩陣、張量積、子系統套閘、投影測量 + 塌縮 |
-| `substrate/` | 量子基質。唯一持有聯合態的地方,跑在 PC1 port 9000 |
-| `channel/` | 量子通道 WebSocket + Eve tap + 事件串流 |
-| `protocol_base/` | 協定共用介面(`ProtocolSpec`、`LQKDProtocol`) |
+`python -m core.runtime all` 在單機開齊四個服務(預演用);`local [N]` 不開網路,直接在記憶體跑一次並印結果。
 
 ## 硬規則
 

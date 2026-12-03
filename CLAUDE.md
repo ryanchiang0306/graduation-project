@@ -88,25 +88,21 @@
 ### 做完了
 
 - GitHub 私有 repo:`ryanchiang0306/graduation-project`
-- 計畫、契約(v0.3)、UI 規則、demo 腳本、決策紀錄
-- `tools/check_contract.py` + GitHub Actions CI
-- 各區域的 README 與擁有權劃分
+- 計畫、契約(**v0.6**)、UI 規則(v0.3)、demo 腳本、決策紀錄
+- `tools/check_contract.py` + GitHub Actions CI(後端 pytest/ruff、前端 tsc/vitest/build)
+- **階段 1 全部**:`core/qmath`、`core/substrate`、`core/channel`(MAC、封包檢查、Eve tap、事件串流、`/ws/peer` 伺服器)、
+  `core/protocol_base`(介面、型別、後處理)、`core/runtime`(兩方流程、Alice/Bob 程式)、`web/`(tokens、共用元件、四區塊版面、Stage/Eve/Alice/Bob 畫面)
+- **協定 A** `cluster_dual_chain`:ideal(N≥1024 金鑰一致)、intercept(Table 3、必被抓)、真網路 e2e 測試都通過
+- `qmath` 慣例:qubit 索引 0 = 張量積最左 = 最高位元,容差 `1e-12`
 
-### 還沒開始
+啟動:單機 `python -m core.runtime all`;兩台見 `docs/30-demo-runbook.md`「啟動」。前端要先 `cd web; npm ci; npm run build`。
 
-除了 `core/qmath`、`core/substrate` 以外的程式碼。`protocols/`、`web/` 還沒有實作,也還沒有 `web/package.json`。
-`core/qmath` 已完成(慣例:qubit 索引 0 = 張量積最左 = 最高位元,容差 `1e-12`)。
+### 還沒做 / 要注意
 
-下一步是**階段 1(打底)**,兩人一起做:
-
-- [x] `core/qmath` — 複數矩陣、張量積、子系統套閘、投影測量 + 塌縮
-- [x] `core/substrate` — 聯合態持有者、4 個端點、資源註冊
-- [ ] `core/channel` — WebSocket + Eve tap + 事件串流
-- [ ] `core/protocol_base` — `ProtocolSpec`、`LQKDProtocol`
-- [ ] `web/src/ui` — design tokens + 共用元件
-- [ ] 四區塊版面骨架(接假資料也行)
-
-階段 1 沒做完**不要開始寫協定**,否則兩邊對不上。
+- **LJL 還沒 review** 契約 v0.5/v0.6 與 `core/`、`web/src/ui/` 的共用程式(規則上要對方 review)
+- **後處理安全界限是暫定公式**(`core/protocol_base/postprocess.py` 的 `final_length`),待指導教授確認;預設參數下 N=64 一定中止,N≥1024 才有金鑰
+- 協定 B 還沒選,`protocols/<協定B>/`、`web/src/protocols/<協定B>/` 都還沒有
+- 階段 3:效率比較圖表(UI 規則 §8 尚未定規格)
 
 ### 待決(不要自己決定)
 

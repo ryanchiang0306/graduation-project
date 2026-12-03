@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/* 只做名稱對應;數值在 src/ui/tokens.ts(applyTokens 寫入 --tk-*) */
+@theme inline {
+  --color-bg-base: var(--tk-bg-base);
+  --color-bg-panel: var(--tk-bg-panel);
+  --color-bg-raised: var(--tk-bg-raised);
+  --color-fg-primary: var(--tk-fg-primary);
+  --color-fg-muted: var(--tk-fg-muted);
+  --color-fg-faint: var(--tk-fg-faint);
+  --color-accent: var(--tk-accent);
+  --color-chain-key: var(--tk-chain-key);
+  --color-chain-check: var(--tk-chain-check);
+  --color-actor-alice: var(--tk-actor-alice);
+  --color-actor-bob: var(--tk-actor-bob);
+  --color-actor-eve: var(--tk-actor-eve);
+  --color-state-ok: var(--tk-state-ok);
+  --color-state-warn: var(--tk-state-warn);
+  --color-state-danger: var(--tk-state-danger);
+  --color-amp-pos: var(--tk-amp-pos);
+  --color-amp-neg: var(--tk-amp-neg);
+  --color-line: var(--tk-line);
+  --font-sans: var(--tk-font-sans);
+  --font-mono: var(--tk-font-mono);
+  --text-sm: var(--tk-size-sm);
+  --text-base: var(--tk-size-md);
+  --text-lg: var(--tk-size-lg);
+  --text-xl: var(--tk-size-xl);
+  --text-2xl: var(--tk-size-2xl);
+  --text-3xl: var(--tk-size-3xl);
+  --radius-sm: var(--tk-radius-sm);
+  --radius-md: var(--tk-radius-md);
+  --radius-lg: var(--tk-radius-lg);
+  --shadow-panel: var(--tk-shadow-panel);
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--tk-bg-base);
+  color: var(--tk-fg-primary);
+  font-family: var(--tk-font-sans);
+  font-size: var(--tk-size-md);
+}
+
+/* 動畫只有兩個(UI 規則 §4):封包飛行、塌縮閃爍 */
+@keyframes packet-flight {
+  from { left: 0%; opacity: 1; }
+  to { left: calc(100% - 14px); opacity: .9; }
+}
+@keyframes collapse-flash {
+  0% { box-shadow: 0 0 0 0 var(--tk-accent); }
+  50% { box-shadow: 0 0 0 6px var(--tk-accent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.anim-packet { animation: packet-flight var(--tk-motion-slow) ease-out forwards; }
+.anim-collapse { animation: collapse-flash var(--tk-motion-normal) ease-out; }
+/* 「等待中」指示是唯一允許的循環動畫 */
+@keyframes waiting { 50% { opacity: .35; } }
+.anim-waiting { animation: waiting 1.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-packet, .anim-collapse, .anim-waiting { animation: none; }
+}

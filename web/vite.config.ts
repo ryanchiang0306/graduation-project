@@ -1,0 +1,19 @@
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "vitest/config";
+
+// 開發模式:npm run dev,API 與 WebSocket 轉給 VITE_BACKEND(預設本機 Channel 8080)。
+// 正式:npm run build → web/dist,由 Channel / Alice / Bob 的 Python 伺服器直接提供。
+const backend = process.env.VITE_BACKEND ?? "http://127.0.0.1:8080";
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  server: {
+    proxy: {
+      "/api": backend,
+      "/ws": { target: backend.replace(/^http/, "ws"), ws: true },
+    },
+  },
+  build: { outDir: "dist", emptyOutDir: true, sourcemap: false },
+  test: { environment: "node", include: ["src/**/*.test.ts"] },
+});

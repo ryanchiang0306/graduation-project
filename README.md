@@ -66,7 +66,7 @@ Python 3.12 + NumPy + FastAPI(後端) / Vite + React + TypeScript + Tailwind(前
 
 ## 開發環境
 
-目前尚無 `requirements.txt`、`web/package.json` 或可啟動的應用程式。以下安裝步驟供階段 1 建立依賴清單後使用，現在不能直接完成安裝或啟動 demo。
+需要 Python 3.12+、Node.js 22+。
 
 ```powershell
 # 後端
@@ -76,9 +76,10 @@ pip install -r requirements.txt
 ```
 
 ```powershell
-# 前端
+# 前端(建置到 web/dist,三個 Python 伺服器直接提供畫面)
 cd web
-npm install
+npm ci
+npm run build
 ```
 
 ```powershell
@@ -86,13 +87,30 @@ npm install
 Copy-Item .env.example .env
 ```
 
+### 啟動
+
+單機預演(一個指令開齊 Substrate、Channel、Alice、Bob,全部綁 127.0.0.1):
+
+```powershell
+python -m core.runtime all
+```
+
+兩台電腦(先改好兩台的 `.env`):
+
+| 機器 | 指令 |
+|---|---|
+| PC1 | `python -m core.substrate`、`python -m core.channel`、`python -m core.runtime alice`(各開一個終端機) |
+| PC2 | `python -m core.runtime bob` |
+
+畫面:Stage 投影 `http://<CHANNEL_HOST>:8080/`、Eve 手機 `/eve`(Stage 上有 QR code)、Alice `http://<ALICE_HOST>:8001/`(按「開始」)、Bob `http://<BOB_HOST>:8002/`。
+
 ## 現在的進度
 
-截至 2026-11-29，階段 1 的應用程式尚未實作。目前有規劃文件、參考資料、設定範本、CI 骨架與契約靜態檢查工具，尚無可執行 demo 或測試套件。
+截至 2026-12-03,階段 1(core、web 骨架)與協定 A 已實作,可單機或兩台電腦跑完整 demo;後端 pytest、前端 vitest 都在 CI 跑。協定 B 尚未開始。
 
 依已收錄的校方進度表：**2026-11-30** 繳交 3 分鐘影片、海報電子檔與發表前書面 PDF；**2026-12-11** 專題發表；**2026-12-14～12-23** 繳交發表後修正版與審核同意書。實際繳交與發表資格尚未核實，詳細要求見 [文件核對紀錄](docs/50-document-review.md)。
 
-待決：LJLiu 的協定 B、協定 A 最新論文版本、正式題名，以及尚未具體定義的後處理與安全界限。
+待決：LJLiu 的協定 B、協定 A 最新論文版本、正式題名，以及後處理安全界限(目前為暫定公式，待指導教授確認)。
 
 ---
 

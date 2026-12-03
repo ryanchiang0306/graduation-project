@@ -1,0 +1,246 @@
+"""Channel 伺服器(PC1,預設 port 8080)。
+
+WebSocket 端點:
+- /ws/peer    Alice / Bob 的程式連進來(Bearer token)。承載古典訊息、量子封包、事件發布
+- /ws/events  事件訂閱。stream=public 不用認證;stream=alice|bob 要對應 token
+- /ws/eve     手機 Eve 的 tap
+
+HTTP:
+- /api/info   綁定 IP、Eve 網址(給 Stage 畫 QR code)
+- 其他路徑    web/dist 的靜態檔(Stage 在 /、Eve 在 /eve)
+
+Channel 沒有 CLASSICAL_MAC_KEY:它只轉送古典訊息,改不了也偽造不了。
+"""
+from __future__ import annotations
+
+import asyncio
+import hmac
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
+
+from .events import EventError, EventHub
+from .packet import ContractViolation, QPacket
+from .relay import ChannelCore
+from .tap import EveTap
+
+WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
+
+
+@dataclass
+class _Peer:
+    ws: WebSocket | None = None
+    backlog: list[dict] = field(default_factory=list)   # 對方還沒連上時先存著
+
+
+def _token_of(ws: WebSocket) -> str:
+    auth = ws.headers.get("authorization", "")
+    if auth.startswith("Bearer "):
+        return auth[len("Bearer "):]
+    return ws.query_params.get("token", "")
+
+
+def _match(got: str, tokens: dict[str, str]) -> str | None:
+    found = None
+    for role, tok in tokens.items():
+        if tok and hmac.compare_digest(got.encode(), tok.encode()):
+            found = role
+    return found
+
+
+def create_app(
+    core: ChannelCore,
+    peer_tokens: dict[str, str],
+    info: dict[str, Any] | None = None,
+    web_dist: Path = WEB_DIST,
+) -> FastAPI:
+    """peer_tokens:{"alice": token, "bob": token}。"""
+    app = FastAPI(title="LQKD Channel", docs_url=None, redoc_url=None, openapi_url=None)
+    hub: EventHub = core.hub
+    tap: EveTap = core.tap
+    peers = {"alice": _Peer(), "bob": _Peer()}
+    lock = asyncio.Lock()
+
+    async def to_peer(role: str, msg: dict) -> None:
+        async with lock:
+            p = peers[role]
+            if p.ws is None:
+                p.backlog.append(msg)
+                return
+        await p.ws.send_text(json.dumps(msg, ensure_ascii=False))
+
+    # ------------------------------------------------------------ /ws/peer
+
+    @app.websocket("/ws/peer")
+    async def ws_peer(ws: WebSocket) -> None:
+        role = _match(_token_of(ws), peer_tokens)
+        if role is None:
+            await ws.close(code=4401)
+            return
+        await ws.accept()
+        async with lock:
+            peers[role].ws = ws
+            backlog, peers[role].backlog = peers[role].backlog, []
+        for m in backlog:
+            await ws.send_text(json.dumps(m, ensure_ascii=False))
+        other = "bob" if role == "alice" else "alice"
+        try:
+            while True:
+                msg = json.loads(await ws.receive_text())
+                t = msg.get("type") if isinstance(msg, dict) else None
+                if t == "classical":
+                    await to_peer(other, msg)
+                elif t == "event.publish" and msg.get("actor") in (role, "system"):
+                    try:
+                        hub.publish(msg["event"], msg["actor"], msg.get("round"), msg["data"],
+                                    frozenset(msg.get("private_fields") or ()),
+                                    msg.get("public_extra"))
+                    except (EventError, KeyError) as e:
+                        await ws.send_json({"type": "channel.error", "reason": "contract_violation",
+                                            "detail": f"事件不合法:{e}"})
+                elif t == "run.begin" and role == "alice":
+                    try:
+                        await run_in_threadpool(core.begin_run, msg["run_id"], msg["protocol"],
+                                                msg["resource"], int(msg["rounds_n"]))
+                        await ws.send_json({"type": "run.begin.ok", "run_id": msg["run_id"]})
+                    except (ContractViolation, KeyError, ValueError) as e:
+                        await ws.send_json({"type": "channel.error",
+                                            "reason": "contract_violation", "detail": str(e)})
+                elif t == "qpacket" and role == "alice":
+                    await _relay(ws, msg)
+                else:
+                    await ws.send_json({"type": "channel.error", "reason": "contract_violation",
+                                        "detail": f"{role} 不能送 {t!r}"})
+        except WebSocketDisconnect:
+            pass
+        finally:
+            async with lock:
+                if peers[role].ws is ws:
+                    peers[role].ws = None
+
+    async def _relay(ws: WebSocket, msg: dict) -> None:
+        try:
+            packet = QPacket.from_json(msg)
+            result = await run_in_threadpool(core.transmit, packet)
+        except ContractViolation as e:
+            await ws.send_json({"type": "channel.error", "reason": "contract_violation",
+                                "detail": str(e), "round": msg.get("round")})
+            return
+        except Exception as e:  # noqa: BLE001  Substrate 拒絕等
+            await ws.send_json({"type": "channel.error", "reason": "contract_violation",
+                                "detail": f"{type(e).__name__}: {e}", "round": msg.get("round")})
+            return
+        delivered = result.packet is not None
+        if delivered:
+            await to_peer("bob", result.packet.to_json())
+        await ws.send_json({"type": "qpacket.ack", "round": packet.round, "delivered": delivered})
+
+    # ------------------------------------------------------------ /ws/events
+
+    @app.websocket("/ws/events")
+    async def ws_events(ws: WebSocket) -> None:
+        stream = ws.query_params.get("stream", "public")
+        if stream in ("alice", "bob"):
+            if _match(_token_of(ws), peer_tokens) != stream:
+                await ws.close(code=4403)
+                return
+        elif stream != "public":
+            await ws.close(code=4404)
+            return
+        await ws.accept()
+        loop = asyncio.get_running_loop()
+        q: asyncio.Queue[dict] = asyncio.Queue()
+
+        def listener(env: dict) -> None:
+            loop.call_soon_threadsafe(q.put_nowait, env)
+
+        run_id = ws.query_params.get("run_id") or None
+        try:
+            from_seq = int(ws.query_params.get("from_seq", "0"))
+        except ValueError:
+            from_seq = 0
+        backlog, cancel = hub.subscribe(stream, listener, run_id, from_seq)
+        current = hub.run_id
+        try:
+            if backlog is None:
+                await ws.send_json({"type": "stream.reset", "run_id": current})
+                backlog = hub.history(stream)
+            for env in backlog:
+                await ws.send_json(env)
+            while True:
+                env = await q.get()
+                if env["run_id"] != current:
+                    current = env["run_id"]
+                    await ws.send_json({"type": "stream.reset", "run_id": current})
+                await ws.send_json(env)
+        except (WebSocketDisconnect, RuntimeError):
+            pass
+        finally:
+            cancel()
+
+    # ------------------------------------------------------------ /ws/eve
+
+    @app.websocket("/ws/eve")
+    async def ws_eve(ws: WebSocket) -> None:
+        await ws.accept()
+        loop = asyncio.get_running_loop()
+
+        def send(msg: dict) -> None:
+            asyncio.run_coroutine_threadsafe(_safe_send(ws, msg), loop)
+
+        cid = None
+        try:
+            want = int(ws.query_params.get("conn_id", "0"))
+        except ValueError:
+            want = 0
+        if want and tap.reconnect(want, send):
+            cid = want
+        else:
+            cid = tap.connect(send)
+        await ws.send_json({"v": 1, "type": "tap.hello", "conn_id": cid,
+                            "control": tap.controller() == cid, "run_id": core.run_id})
+        try:
+            while True:
+                msg = json.loads(await ws.receive_text())
+                ok = tap.submit(cid, msg)
+                await ws.send_json({"v": 1, "type": "tap.ack", "accepted": ok,
+                                    "round": msg.get("round") if isinstance(msg, dict) else None})
+        except (WebSocketDisconnect, json.JSONDecodeError):
+            pass
+        finally:
+            tap.disconnect(cid)
+
+    # ------------------------------------------------------------ HTTP
+
+    @app.get("/api/info")
+    def api_info() -> JSONResponse:
+        return JSONResponse({**(info or {}), "run_id": core.run_id,
+                             "eve_controller": tap.controller()})
+
+    if web_dist.is_dir():
+        assets = web_dist / "assets"
+        if assets.is_dir():
+            app.mount("/assets", StaticFiles(directory=assets), name="assets")
+
+        @app.get("/{path:path}")
+        def spa(path: str) -> FileResponse:
+            f = (web_dist / path).resolve()
+            if path and f.is_file() and web_dist.resolve() in f.parents:
+                return FileResponse(f)
+            return FileResponse(web_dist / "index.html")
+
+    return app
+
+
+async def _safe_send(ws: WebSocket, msg: dict) -> None:
+    try:
+        await ws.send_json(msg)
+    except Exception:  # noqa: BLE001  手機已斷線
+        pass
+
