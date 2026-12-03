@@ -1,8 +1,23 @@
 # Demo 腳本
 
-> 草案 v0.2（2026-11-29），待 ryanchiang、LJLiu review 與階段 3 演練。系統尚未實作，以下路徑、按鈕與畫面為預定行為，不能當成現在的啟動指南。
+> 草案 v0.3（2026-12-03），待 ryanchiang、LJLiu review 與演練。啟動指令見下方「啟動」。
 
 依已收錄校方進度表，發表日為 **2026-12-11（五）**，每組 20 分鐘：成果說明與 Demo 12 分鐘、提問 8 分鐘。以下 Demo 約 8 分鐘，另外預留約 4 分鐘介紹背景與方法；實際分組時段與教室待確認。下午海報展示至少一人現場解說，兩人先排好輪值。
+
+## 啟動
+
+兩台電腦都先 `pip install -r requirements.txt`，並在 `web/` 跑 `npm ci && npm run build`。
+
+| 機器 | 終端機 | 指令 |
+|---|---|---|
+| PC1 | 1 | `python -m core.substrate` |
+| PC1 | 2 | `python -m core.channel` |
+| PC1 | 3 | `python -m core.runtime alice` |
+| PC2 | 1 | `python -m core.runtime bob` |
+
+Alice 畫面 `http://<ALICE_HOST>:8001/` 輸入輪數按「開始」。單機彩排用 `python -m core.runtime all`。
+
+> 有手機握控制權時，每輪最多等 `EVE_DECISION_TIMEOUT_MS`（預設 3 秒）。互動段落用小 N（例如 8～16 輪，必中止於樣本不足或偵測到竊聽）；要展示最終金鑰時先請手機離開或用 N≥1024 的無 Eve run。
 
 ## 開場前 15 分鐘檢查表
 
@@ -12,7 +27,7 @@
 - [ ] PC1 預定服務：Alice `8001`、Substrate `9000`、Channel + Eve `8080`
 - [ ] PC2 預定服務：Bob `8002`
 - [ ] 手機掃本機產生的 QR，確認控制／觀眾模式與超時放行正常
-- [ ] 投影機接 PC1，開預定的 `http://<ALICE_HOST>:<ALICE_PORT>/stage`
+- [ ] 投影機接 PC1，開 Stage `http://<CHANNEL_HOST>:<CHANNEL_PORT>/`（Channel 提供；手機 Eve 掃畫面上的 QR）
 - [ ] 只切斷外網、**保留內網／Wi-Fi**，確認演示仍能執行
 - [ ] 使用已演練的輪數與安全參數；64 輪只能先視為流程展示，不能保證有正的最終金鑰長度
 - [ ] 備好可重現的大樣本結果與預錄影片，記錄版本、參數、攻擊策略及樣本數

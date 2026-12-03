@@ -2,11 +2,11 @@
 
 每個協定一個資料夾,實作 [`core/protocol_base`](../core/README.md) 的介面。
 
-目前尚無協定 package。依計畫，協定 B 定案且階段 1 共用基礎完成後，才開始各自實作。
+協定 package 在 `__init__.py` 註冊資源並設 `PROTOCOL = <類別>`;`core/protocol_base/registry.py` 會自動載入。
 
 | 資料夾 | 擁有者 | 狀態 |
 |---|---|---|
-| `cluster_dual_chain/` | ryanchiang | 待開始(階段 1 完成後) |
+| `cluster_dual_chain/` | ryanchiang | 已實作,ideal / intercept 測試通過 |
 | `<協定 B 待定>/` | LJLiu | **協定還沒選** |
 
 ## 鐵則

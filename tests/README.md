@@ -1,6 +1,7 @@
 # tests
 
-目前只有測試清單，尚無可執行測試。以下指令在依賴與測試建立後使用；目前不能把沒有測試視為測試通過。
+後端 `pytest -q`;前端在 `web/` 跑 `npm test`(vitest,含同一組 MAC 測試向量與事件歸納)。
+`test_network_e2e.py` 會真的開 HTTP/WebSocket 伺服器跑兩方流程。前端 fixture 用 `python tools/make_web_fixtures.py` 重產。
 
 ```powershell
 pytest -q
