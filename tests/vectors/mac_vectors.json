@@ -1,0 +1,96 @@
+[
+  {
+    "key": "change-me-for-demo",
+    "message": {
+      "v": 1,
+      "type": "classical",
+      "run_id": "r-20261129T084500Z-a3f91c",
+      "seq": 1,
+      "from": "alice",
+      "ts_ns": "1795941900000000000",
+      "payload": {
+        "kind": "run.params",
+        "protocol": "cluster_dual_chain",
+        "params": {
+          "rounds_n": 64,
+          "min_key_rounds": 2,
+          "min_check_rounds": 1,
+          "threshold_check": {
+            "num": 0,
+            "den": 1
+          },
+          "threshold_key": {
+            "num": 0,
+            "den": 1
+          },
+          "security": {
+            "t_ver": 32,
+            "eps_pe_log2": 32,
+            "eps_pa_log2": 32
+          }
+        }
+      }
+    },
+    "canonical": "{\"from\":\"alice\",\"payload\":{\"kind\":\"run.params\",\"params\":{\"min_check_rounds\":1,\"min_key_rounds\":2,\"rounds_n\":64,\"security\":{\"eps_pa_log2\":32,\"eps_pe_log2\":32,\"t_ver\":32},\"threshold_check\":{\"den\":1,\"num\":0},\"threshold_key\":{\"den\":1,\"num\":0}},\"protocol\":\"cluster_dual_chain\"},\"run_id\":\"r-20261129T084500Z-a3f91c\",\"seq\":1,\"ts_ns\":\"1795941900000000000\",\"type\":\"classical\",\"v\":1}",
+    "mac": "hmac-sha256:4537bcd3659a3cc9d250e55e3e57b92a4befcc14e2c8c7a517abea565f2db3af"
+  },
+  {
+    "key": "change-me-for-demo",
+    "message": {
+      "v": 1,
+      "type": "classical",
+      "run_id": "r-20261129T084500Z-a3f91c",
+      "seq": 7,
+      "from": "bob",
+      "ts_ns": "1795941900000000123",
+      "payload": {
+        "kind": "announce.chains",
+        "chains": "KCKKC"
+      }
+    },
+    "canonical": "{\"from\":\"bob\",\"payload\":{\"chains\":\"KCKKC\",\"kind\":\"announce.chains\"},\"run_id\":\"r-20261129T084500Z-a3f91c\",\"seq\":7,\"ts_ns\":\"1795941900000000123\",\"type\":\"classical\",\"v\":1}",
+    "mac": "hmac-sha256:7fb279da2c8b525807351f91dce9bf7772e38bcb953af217b35132a9df398d95"
+  },
+  {
+    "key": "change-me-for-demo",
+    "message": {
+      "v": 1,
+      "type": "classical",
+      "run_id": "r-20261129T084500Z-a3f91c",
+      "seq": 3,
+      "from": "alice",
+      "ts_ns": "1795941900000000456",
+      "payload": {
+        "kind": "run.abort",
+        "reason": "operator_reset",
+        "note": "中文與 emoji 🔑 不轉義",
+        "flags": [
+          true,
+          false,
+          null
+        ],
+        "big": 9007199254740991,
+        "neg": -5
+      }
+    },
+    "canonical": "{\"from\":\"alice\",\"payload\":{\"big\":9007199254740991,\"flags\":[true,false,null],\"kind\":\"run.abort\",\"neg\":-5,\"note\":\"中文與 emoji 🔑 不轉義\",\"reason\":\"operator_reset\"},\"run_id\":\"r-20261129T084500Z-a3f91c\",\"seq\":3,\"ts_ns\":\"1795941900000000456\",\"type\":\"classical\",\"v\":1}",
+    "mac": "hmac-sha256:b6703034f5b8f104a6a24dde4a796ff13a62029b4dfb19a97b0164b92e264c34"
+  },
+  {
+    "key": "另一把金鑰",
+    "message": {
+      "v": 1,
+      "type": "classical",
+      "run_id": "r-20261129T084500Z-a3f91c",
+      "seq": 7,
+      "from": "bob",
+      "ts_ns": "1795941900000000123",
+      "payload": {
+        "kind": "announce.chains",
+        "chains": "KCKKC"
+      }
+    },
+    "canonical": "{\"from\":\"bob\",\"payload\":{\"chains\":\"KCKKC\",\"kind\":\"announce.chains\"},\"run_id\":\"r-20261129T084500Z-a3f91c\",\"seq\":7,\"ts_ns\":\"1795941900000000123\",\"type\":\"classical\",\"v\":1}",
+    "mac": "hmac-sha256:05d39d184ea4971817d4d4dff946e24bfd581d644ecb0ae130ad6ba6a7b02bbf"
+  }
+]
