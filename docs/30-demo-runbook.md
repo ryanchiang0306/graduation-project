@@ -6,18 +6,17 @@
 
 ## 啟動
 
-兩台電腦都先 `pip install -r requirements.txt`，並在 `web/` 跑 `npm ci && npm run build`。
+| 情境 | 做法 |
+|---|---|
+| 一台電腦 | 雙擊 `demo.cmd` |
+| 兩台電腦 | PC1 雙擊 `demo-pc1.cmd`;PC2 雙擊 `demo-pc2.cmd`,輸入 PC1 視窗印出的 IP |
 
-| 機器 | 終端機 | 指令 |
-|---|---|---|
-| PC1 | 1 | `python -m core.substrate` |
-| PC1 | 2 | `python -m core.channel` |
-| PC1 | 3 | `python -m core.runtime alice` |
-| PC2 | 1 | `python -m core.runtime bob` |
+腳本會自動裝套件、建置前端、開瀏覽器。手機與電腦連同一個 Wi-Fi,掃 Stage 上的 QR 當 Eve。
+第一次啟動 Windows 會跳防火牆視窗,按「允許」(私人網路),手機才連得到。
 
-Alice 畫面 `http://<ALICE_HOST>:8001/` 輸入輪數按「開始」。單機彩排用 `python -m core.runtime all`。
+兩台電腦的 token 要一樣:兩台都直接用 `.env.example` 的預設值即可(腳本會自動建立 `.env`)。
 
-> 有手機握控制權時，每輪最多等 `EVE_DECISION_TIMEOUT_MS`（預設 3 秒）。互動段落用小 N（例如 8～16 輪，必中止於樣本不足或偵測到竊聽）；要展示最終金鑰時先請手機離開或用 N≥1024 的無 Eve run。
+> 有手機握控制權時,每輪最多等 `EVE_DECISION_TIMEOUT_MS`(預設 3 秒)。互動段落用小 N(例如 8～16 輪,必中止於樣本不足或偵測到竊聽);要展示最終金鑰時先請手機關掉 Eve 頁面,再跑 N≥1024。
 
 ## 開場前 15 分鐘檢查表
 

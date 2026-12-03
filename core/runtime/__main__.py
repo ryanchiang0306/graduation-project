@@ -1,7 +1,8 @@
 """python -m core.runtime alice   (PC1)
 python -m core.runtime bob     (PC2)
 python -m core.runtime local [N]   單機模擬一次,印出結果
-python -m core.runtime all       單機全套(Substrate+Channel+Alice+Bob),預演用
+python -m core.runtime all       單機全套(Substrate+Channel+Alice+Bob)
+python -m core.runtime pc1       PC1 全套(Substrate+Channel+Alice)
 """
 from __future__ import annotations
 
@@ -23,14 +24,14 @@ def _local(n: int) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] not in ("alice", "bob", "local", "all"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("alice", "bob", "local", "all", "pc1"):
         sys.exit(__doc__)
     if sys.argv[1] == "local":
         _local(int(sys.argv[2]) if len(sys.argv) > 2 else 1024)
-    elif sys.argv[1] == "all":
+    elif sys.argv[1] in ("all", "pc1"):
         from .allinone import main as all_main
 
-        all_main()
+        all_main(sys.argv[1])
     else:
         from .app import main
 

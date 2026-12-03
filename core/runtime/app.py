@@ -170,6 +170,8 @@ def create_app(service: PartyService, web_dist: Path = WEB_DIST) -> FastAPI:
                     return_when=asyncio.FIRST_COMPLETED)
                 for t in pending:
                     t.cancel()
+                for t in done:
+                    t.exception()   # 瀏覽器關分頁是正常的,取走例外免得印出一大串
         except (WebSocketDisconnect, OSError):
             pass
 
@@ -203,7 +205,16 @@ def main(role: str) -> None:
     missing = [k for k in need if not env.get(k)]
     if missing:
         sys.exit(f"缺少環境變數:{', '.join(missing)}(請先 Copy-Item .env.example .env)")
-    service = PartyService(role, env)
+    try:
+        service = PartyService(role, env)
+    except (OSError, TimeoutError) as e:
+        sys.exit(f"連不到 PC1 的 Channel({env['CHANNEL_HOST']}:{env['CHANNEL_PORT']}):{e}"
+                 "請確認 PC1 已經啟動、IP 沒打錯、PC1 防火牆有按「允許」、兩台在同一個 Wi-Fi。")
+    from .allinone import lan_ip
+
+    print(f"{role} 已連上 Channel({env['CHANNEL_HOST']})。畫面 http://{lan_ip()}:{env[f'{up}_PORT']}/"
+          "  關閉:按 Ctrl+C", flush=True)
     if role == "bob":
         threading.Thread(target=service.serve_forever, daemon=True, name="bob-serve").start()
-    uvicorn.run(create_app(service), host=env[f"{up}_HOST"], port=int(env[f"{up}_PORT"]))
+    uvicorn.run(create_app(service), host=env.get("DEMO_BIND", "0.0.0.0"), port=int(env[f"{up}_PORT"]),
+                log_level="warning")

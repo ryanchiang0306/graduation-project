@@ -14,6 +14,8 @@ export default defineConfig({
       "/ws": { target: backend.replace(/^http/, "ws"), ws: true },
     },
   },
-  build: { outDir: "dist", emptyOutDir: true, sourcemap: false },
+  // 不清空 dist:伺服器還開著時 Windows 會鎖住檔案,清空會讓 node 直接結束(exit 127)。
+  // 檔名有 hash,舊檔留著無害。
+  build: { outDir: "dist", emptyOutDir: false, sourcemap: false },
   test: { environment: "node", include: ["src/**/*.test.ts"] },
 });
