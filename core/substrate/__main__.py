@@ -5,28 +5,17 @@
 """
 from __future__ import annotations
 
-import importlib
 import os
 import sys
-from pathlib import Path
 
 import uvicorn
 from dotenv import load_dotenv
 
+from core.protocol_base.registry import ROOT, load_protocols
+
 from .app import create_app, tokens_from_env
 from .resources import REGISTRY
 from .state import Substrate
-
-ROOT = Path(__file__).resolve().parents[2]
-
-
-def load_protocol_resources() -> None:
-    proto = ROOT / "protocols"
-    if not proto.is_dir():
-        return
-    for d in sorted(proto.iterdir()):
-        if d.is_dir() and (d / "__init__.py").is_file() and not d.name.startswith((".", "_")):
-            importlib.import_module(f"protocols.{d.name}")
 
 
 def main() -> None:
@@ -41,7 +30,7 @@ def main() -> None:
     if missing:
         sys.exit(f"缺少 token:{', '.join('SUBSTRATE_TOKEN_' + r.upper() for r in missing)}")
 
-    load_protocol_resources()
+    load_protocols()
     names = REGISTRY.names()
     print(f"Substrate 已註冊資源:{', '.join(names) if names else '(無)'}")
 

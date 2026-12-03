@@ -1,0 +1,202 @@
+"""Alice 程式(PC1:8001)與 Bob 程式(PC2:8002)。
+
+    python -m core.runtime alice
+    python -m core.runtime bob
+
+兩者都:
+- 連到 Channel 的 /ws/peer(古典訊息、量子封包、事件)
+- 用自己的 token 呼叫 Substrate
+- 提供網頁(web/dist 的 alice / bob 畫面)與 /ws/events(轉接 Channel 的私有串流)
+
+Alice 另外有 POST /api/run 開始一次 run;Bob 一直在背景等 run.params。
+"""
+from __future__ import annotations
+
+import asyncio
+import os
+import threading
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from websockets.asyncio.client import connect as ws_connect
+
+from core.channel.classical import ClassicalSession
+from core.protocol_base.registry import load_protocols
+from core.protocol_base.types import Ratio, RunParams, SecurityParams
+from core.substrate.client import HttpSubstrateClient
+
+from .net import WsPeerLink
+from .party import Outcome, run_alice, run_bob, wait_for_params
+
+WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
+
+
+def params_from_env(env: dict[str, str], rounds_n: int | None = None) -> RunParams:
+    return RunParams(
+        rounds_n=rounds_n or int(env.get("ROUNDS_N", "1024")),
+        min_key_rounds=int(env.get("MIN_KEY_ROUNDS", "2")),
+        min_check_rounds=int(env.get("MIN_CHECK_ROUNDS", "1")),
+        threshold_check=Ratio.parse(env.get("THRESHOLD_CHECK", "0")),
+        threshold_key=Ratio.parse(env.get("THRESHOLD_KEY", "0")),
+        security=SecurityParams(
+            t_ver=int(env.get("SEC_T_VER", "32")),
+            eps_pe_log2=int(env.get("SEC_EPS_PE_LOG2", "32")),
+            eps_pa_log2=int(env.get("SEC_EPS_PA_LOG2", "32")),
+        ),
+    )
+
+
+class PartyService:
+    """一個參與者的背景服務。測試也直接用這個類別。"""
+
+    def __init__(self, role: str, env: dict[str, str], protocols: dict[str, type] | None = None,
+                 timeout: float = 30.0) -> None:
+        self.role = role
+        self.env = env
+        self.protocols = protocols if protocols is not None else load_protocols()
+        self.timeout = timeout
+        self.channel_url = f"ws://{env['CHANNEL_HOST']}:{env['CHANNEL_PORT']}"
+        self.token = env[f"CHANNEL_TOKEN_{role.upper()}"]
+        self.substrate = HttpSubstrateClient(
+            f"http://{env['SUBSTRATE_HOST']}:{env['SUBSTRATE_PORT']}",
+            env[f"SUBSTRATE_TOKEN_{role.upper()}"], role)
+        self.session = ClassicalSession(role, env["CLASSICAL_MAC_KEY"].encode("utf-8"))
+        self.link = WsPeerLink(f"{self.channel_url}/ws/peer", self.token, role)
+        self.last: Outcome | None = None
+        self.progress = 0
+        self.busy = threading.Lock()
+        self._stop = threading.Event()
+
+    # ---- Alice
+    def start_run(self, protocol_id: str, rounds_n: int | None) -> bool:
+        if not self.busy.acquire(blocking=False):
+            return False
+        proto = self.protocols[protocol_id]
+        params = params_from_env(self.env, rounds_n)
+
+        def work() -> None:
+            try:
+                self.progress = 0
+                self.last = run_alice(proto(), self.link, self.substrate, self.session, params,
+                                      self.timeout, on_round=self._on_round)
+            finally:
+                self.busy.release()
+
+        threading.Thread(target=work, daemon=True, name="alice-run").start()
+        return True
+
+    def _on_round(self, i: int) -> None:
+        self.progress = i
+
+    # ---- Bob
+    def serve_forever(self) -> None:
+        while not self._stop.is_set() and not self.link.closed:
+            payload = wait_for_params(self.link, self.session, timeout=1.0)
+            if payload is None:
+                continue
+            proto = self.protocols.get(str(payload.get("protocol")))
+            if proto is None:
+                continue
+            with self.busy:
+                self.last = run_bob(proto(), self.link, self.substrate, self.session, payload,
+                                    self.timeout)
+
+    def stop(self) -> None:
+        self._stop.set()
+        self.link.close()
+
+    def status(self) -> dict[str, Any]:
+        last = None
+        if self.last is not None:
+            last = {k: v for k, v in asdict(self.last).items() if k != "key"}
+            last["key_length"] = len(self.last.key) if self.last.key else 0
+        return {"role": self.role, "running": self.busy.locked(), "progress": self.progress,
+                "protocols": sorted(self.protocols), "last": last}
+
+
+def create_app(service: PartyService, web_dist: Path = WEB_DIST) -> FastAPI:
+    app = FastAPI(title=f"LQKD {service.role}", docs_url=None, redoc_url=None, openapi_url=None)
+
+    @app.get("/api/status")
+    def status() -> JSONResponse:
+        return JSONResponse(service.status())
+
+    if service.role == "alice":
+        @app.post("/api/run")
+        def start(body: dict | None = None) -> JSONResponse:
+            body = body or {}
+            pid = body.get("protocol") or sorted(service.protocols)[0]
+            n = body.get("rounds_n")
+            if pid not in service.protocols:
+                return JSONResponse({"ok": False, "error": f"未知協定 {pid}"}, status_code=400)
+            if n is not None and (not isinstance(n, int) or isinstance(n, bool) or n < 1):
+                return JSONResponse({"ok": False, "error": "rounds_n 必須是正整數"},
+                                    status_code=400)
+            ok = service.start_run(pid, n)
+            return JSONResponse({"ok": ok, "error": None if ok else "已有 run 在進行"},
+                                status_code=200 if ok else 409)
+
+    @app.websocket("/ws/events")
+    async def events(ws: WebSocket) -> None:
+        """轉接 Channel 的私有串流。token 留在伺服器端,不進瀏覽器。"""
+        await ws.accept()
+        q = ws.query_params
+        url = (f"{service.channel_url}/ws/events?stream={service.role}"
+               f"&run_id={q.get('run_id', '')}&from_seq={q.get('from_seq', '0')}")
+        try:
+            async with ws_connect(url, additional_headers={
+                    "Authorization": f"Bearer {service.token}"}, proxy=None) as up:
+                async def pump_up() -> None:
+                    async for m in up:
+                        await ws.send_text(m if isinstance(m, str) else m.decode())
+
+                async def watch_down() -> None:
+                    while True:
+                        await ws.receive_text()
+
+                done, pending = await asyncio.wait(
+                    [asyncio.create_task(pump_up()), asyncio.create_task(watch_down())],
+                    return_when=asyncio.FIRST_COMPLETED)
+                for t in pending:
+                    t.cancel()
+        except (WebSocketDisconnect, OSError):
+            pass
+
+    if web_dist.is_dir():
+        if (web_dist / "assets").is_dir():
+            app.mount("/assets", StaticFiles(directory=web_dist / "assets"), name="assets")
+
+        @app.get("/{path:path}")
+        def spa(path: str) -> FileResponse:
+            f = (web_dist / path).resolve()
+            if path and f.is_file() and web_dist.resolve() in f.parents:
+                return FileResponse(f)
+            return FileResponse(web_dist / "index.html")
+
+    return app
+
+
+def main(role: str) -> None:
+    import sys
+
+    import uvicorn
+    from dotenv import load_dotenv
+
+    from core.protocol_base.registry import ROOT
+
+    load_dotenv(ROOT / ".env")
+    env = dict(os.environ)
+    up = role.upper()
+    need = [f"{up}_HOST", f"{up}_PORT", "CHANNEL_HOST", "CHANNEL_PORT", "SUBSTRATE_HOST",
+            "SUBSTRATE_PORT", f"SUBSTRATE_TOKEN_{up}", f"CHANNEL_TOKEN_{up}", "CLASSICAL_MAC_KEY"]
+    missing = [k for k in need if not env.get(k)]
+    if missing:
+        sys.exit(f"缺少環境變數:{', '.join(missing)}(請先 Copy-Item .env.example .env)")
+    service = PartyService(role, env)
+    if role == "bob":
+        threading.Thread(target=service.serve_forever, daemon=True, name="bob-serve").start()
+    uvicorn.run(create_app(service), host=env[f"{up}_HOST"], port=int(env[f"{up}_PORT"]))
