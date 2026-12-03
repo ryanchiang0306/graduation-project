@@ -52,6 +52,13 @@ def complex_rows_to_array(data: Any, dim: int | None = None) -> np.ndarray:
     return out
 
 
+def vector_from_json(data: Any) -> np.ndarray:
+    """[[re,im], ...] → complex128 一維向量。給 POST /prepare 的 state 欄位用。"""
+    if not isinstance(data, list) or not data:
+        raise ValueError("向量資料必須是非空陣列")
+    return np.array([_complex(z, i, 0) for i, z in enumerate(data)], dtype=DTYPE)
+
+
 def _complex(z: Any, i: int, j: int) -> complex:
     if (
         not isinstance(z, list)

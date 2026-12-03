@@ -1,6 +1,6 @@
 # 契約:封包 / 事件 / 協定介面
 
-> 狀態:**草案 v0.4** — 2026-11-29 校正，待 ryanchiang、LJLiu review；細節待階段 1 結束時凍結，尚未實作
+> 狀態:**草案 v0.5** — 2026-12-03 補 Substrate 權限，待 ryanchiang、LJLiu review；細節待階段 1 結束時凍結，尚未實作
 > 架構決定:**採用 Substrate 版**。理由見 [`40-decisions.md`](40-decisions.md) ADR-001。
 > **凍結後任何改動都必須兩人同意並開 PR。** 這份檔案是兩人程式能對接的唯一依據。
 
@@ -54,6 +54,26 @@ Substrate 是唯一持有聯合態的地方。它只接受**物理上合法且�
 - Substrate 扮演的是**物理定律**,不是通訊的參與者。Demo 時要向觀眾明講這點
 
 Base URL:`http://<SUBSTRATE_HOST>:<SUBSTRATE_PORT>`
+
+### 1.0 認證、角色與保管權
+
+每個請求帶 `Authorization: Bearer <token>`。token 由環境變數 `SUBSTRATE_TOKEN_ALICE`／`_BOB`／`_CHANNEL`／`_UI` 設定，四者互不相同；缺少或錯誤回 `401`。Eve 沒有 token。
+
+| 角色 | 可呼叫 |
+|---|---|
+| `alice` | `/run/start`、`/run/end`、`/alloc`、`/handoff`（→ channel）、對自己保管的 handle `/gate`、`/measure` |
+| `channel` | `/handoff`（→ bob）、對自己保管的 handle `/gate`、`/measure`、`/prepare` |
+| `bob` | 對自己保管的 handle `/gate`、`/measure` |
+| `ui` | `/reduced` |
+
+每個 handle 同時只有一個保管者，只有保管者能操作，否則回 `403`：
+
+```
+alloc 後：Alice 側 → alice（永遠不離開）；Bob 側 → alice（尚未送出）
+/handoff：alice → channel（送上量子通道）→ bob（交付）。只能往前，Alice 側不能移交
+```
+
+錯誤回應一律 `{ "v":1, "error":"<訊息>" }`。狀態碼：格式錯誤 `400`、未認證 `401`、角色或保管權不符 `403`、handle／資源／round 不存在 `404`、run 不是 active 或狀態衝突 `409`。跨輪（跨 alloc）的聯合操作不支援，回 `400`。
 
 ### 1.1 `POST /alloc` — 製備一組 qubit
 
@@ -197,6 +217,32 @@ handle = "q" + str(round) + "." + qubit_name
 **由 `ResourceSpec` 決定,不准靠名稱開頭猜。**
 
 兩側歸屬由 ryanchiang、LJLiu 各自的資源宣告決定，不由 `a`／`b` 前綴猜測；`POST /alloc` 的回應直接給 `alice_handles` 與 `bob_handles`。
+
+### 1.7 `POST /handoff` — 移交保管權
+
+```json
+// request（Alice 送出）
+{ "v":1, "run_id":"r-20261129T084500Z-a3f91c", "handles":["q17.b1","q17.b2"], "to":"channel" }
+// request（Channel 交付）
+{ "v":1, "run_id":"r-20261129T084500Z-a3f91c", "handles":["q17.b1","q17.b2"], "to":"bob" }
+
+// response
+{ "v":1, "run_id":"r-20261129T084500Z-a3f91c", "ok":true }
+```
+
+只允許 alice → channel、channel → bob；呼叫者必須是目前保管者。handles 含 Alice 側 qubit 回 `403`。
+
+### 1.8 `POST /run/start`、`POST /run/end` — run 範圍
+
+```json
+// request（兩者相同）
+{ "v":1, "run_id":"r-20261129T084500Z-a3f91c" }
+
+// response
+{ "v":1, "run_id":"r-20261129T084500Z-a3f91c", "ok":true }
+```
+
+只有 Alice 能呼叫。`/run/start` 釋放上一個 run 的全部 handle 並設為 active run（§7）；`run_id` 格式錯誤回 `400`，用過的 `run_id` 回 `409`（含已結束或被取代的）。`/run/end` 清掉該 run 的態。其他端點的 `run_id` 不是 active run 時回 `409`。已用 ID 目前只存在記憶體，Substrate 重啟後不保留。
 
 ---
 
@@ -699,3 +745,4 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | 2026-11-29 | v0.2 | 架構定案採用 Substrate 版(ADR-001) | ryanchiang |
 | 2026-11-29 | v0.3 | 補上會讓兩人程式對不上的缺口:<br>§0 禁用 float、必填規則<br>§1.6 資源註冊介面與 handle 規則<br>§2 Alice handle 檢查改成執行時強制<br>§3.2 MAC 算法(正規化 + 程式碼 + 測試向量)<br>§3.3 重播與順序<br>§5 事件 `data` 型別定義<br>§7 Run 生命週期與中止原因 | ryanchiang |
 | 2026-11-29 | v0.4 | 校正奈秒字串、run_id／矩陣格式、測量語意、資源欄位、MAC 輸入限制；補角色權限、公開事件遮蔽、移除公開指紋、run 啟動例外與本地後處理；明列未定稿型別及安全參數 | 待 ryanchiang、LJLiu review |
+| 2026-12-03 | v0.5 | §1.0 Substrate 認證（Bearer token）、角色與保管權；§1.7 `/handoff`；§1.8 `/run/start`、`/run/end`；統一錯誤格式與狀態碼 | 待 LJLiu review |

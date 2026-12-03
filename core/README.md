@@ -3,7 +3,9 @@
 > ⚠️ **共用區。改動必須開 PR 並由對方 review。**
 > 階段 1 由 ryanchiang、LJLiu 一起寫。兩人都要理解數學核心與測試，並互相 review。
 
-目前已完成 `qmath/`；其餘模組尚未建立。
+目前已完成 `qmath/`、`substrate/`；其餘模組尚未建立。
+
+啟動 Substrate:`python -m core.substrate`(讀 `.env`,並 import `protocols/` 底下各協定讓它們註冊資源)。
 
 | 模組 | 負責什麼 |
 |---|---|

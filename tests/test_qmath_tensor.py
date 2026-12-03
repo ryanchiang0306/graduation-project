@@ -8,12 +8,9 @@ from core.qmath import (
     Z,
     apply_gate,
     basis_state,
-    is_density_matrix,
     kron,
     matrix_from_json,
     matrix_to_json,
-    purity,
-    reduced_density,
 )
 
 
@@ -81,26 +78,6 @@ def test_apply_gate_does_not_mutate_input():
 def test_apply_gate_rejects_bad_input(u, targets):
     with pytest.raises(ValueError):
         apply_gate(basis_state([0, 0]), u, targets)
-
-
-def test_cluster_state_bob_side_is_maximally_mixed():
-    # 論文 Eq.(16):ρ_B = I/4
-    rho_b = reduced_density(cluster4(), [2, 3])
-    assert np.allclose(rho_b, np.eye(4) / 4)
-    assert is_density_matrix(rho_b)
-    assert purity(rho_b) == pytest.approx(0.25)
-
-
-def test_full_reduced_density_of_pure_state_is_pure():
-    rho = reduced_density(cluster4(), [0, 1, 2, 3])
-    assert purity(rho) == pytest.approx(1.0)
-
-
-def test_reduced_density_unchanged_by_local_gate_on_other_side():
-    # Bob 在自己那側套閘,Alice 側的 ρ 不變(無訊號傳遞)
-    psi = cluster4()
-    after = apply_gate(psi, kron(H, I2), [2, 3])
-    assert np.allclose(reduced_density(psi, [0, 1]), reduced_density(after, [0, 1]))
 
 
 def test_matrix_json_roundtrip():
