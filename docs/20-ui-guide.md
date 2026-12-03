@@ -1,6 +1,6 @@
 # UI 規則
 
-> 狀態:**草案 v0.3**（2026-12-03 §3 元件已實作於 `web/src/ui/`，待 LJLiu review）
+> 狀態:**草案 v0.4**（2026-12-03 §3 元件已實作於 `web/src/ui/`，待 LJLiu review）
 > 目標:兩個協定做出來的畫面必須**看起來是同一個系統**,而且在投影機上好看。
 
 ---
@@ -94,11 +94,12 @@
 | `<ChainBadge>` | KEY / CHECK 標籤。固定配色 + 文字 + 形狀 |
 | `<ControlBitView>` | control bit 與它的更新(`from → to`) |
 | `<BitString>` | 位元字串。等寬、分組、可標示被公開的位元 |
-| `<RoundTimeline>` | 輪次時間軸 |
+| `<RoundTimeline>` | 輪次時間軸。給 `onSelect` 就能點格子鎖定一輪 |
 | `<ErrorRateGauge>` | 錯誤率 + 門檻線 |
 | `<ActorAvatar>` | Alice / Bob / Eve 頭像與固定配色 |
 | `<EventLog>` | 事件日誌 |
 | `<PacketFlight>` | 封包飛行動畫 |
+| `<QuantumStory>` | 通道面板裡「這一輪量子態怎麼變」:製備 → 通道 → Bob 套閘 → 測量塌縮 → Alice 解碼。只用協定的公開資源定義(`ProtocolView.resource`)加上這個畫面本來就收得到的閘與結果推算理想情況,不讀執行中的態;看不到的步驟直接標示私有 |
 | `<Panel>` / `<PanelSection>` | 面板外框 |
 | `<StatTile>` | 單一數據格(效率、輪數、金鑰長度) |
 
@@ -184,4 +185,5 @@
 |---|---|---|---|
 | 2026-11-28 | v0.1 | 初版草案 | — |
 | 2026-11-29 | v0.2 | 校正角色資料權限、教學態顯示、字體與靜態檢查範圍；固定數值改為示例 | 待 ryanchiang、LJLiu review |
+| 2026-12-03 | v0.4 | 新增 `<QuantumStory>`、時間軸可點選鎖定一輪;時間軸/底列高度上限 22vh/28vh → 16vh/24vh,讓三欄多一點高度 | 待 LJLiu review |
 | 2026-12-03 | v0.3 | 實作 tokens（`applyTokens` 寫 CSS 變數、Tailwind 只做名稱對應）、§3 全部元件與 `Shell` 固定版面；協定專屬文字也放 `strings.ts` 的 `proto` 底下 | 待 LJLiu review |

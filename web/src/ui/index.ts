@@ -7,6 +7,7 @@ export { EventLog } from "./EventLog";
 export { DensityMatrixView, MatrixView, StateVectorView } from "./MatrixView";
 export { PacketFlight } from "./PacketFlight";
 export { Panel, PanelSection, StatTile } from "./Panel";
+export { QuantumStory, type QResource } from "./QuantumStory";
 export { QubitChip } from "./QubitChip";
 export { RoundTimeline } from "./RoundTimeline";
 export { Shell } from "./Shell";

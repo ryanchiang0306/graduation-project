@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PROTOCOL_VIEWS } from "../protocols";
 import { chainOf, type RoundView } from "../lib/runView";
 import { useEventStream } from "../lib/stream";
 import type { Bit } from "../lib/types";
 import {
   ActorAvatar, BitString, ChainBadge, ControlBitView, DensityMatrixView, EventLog, fmt,
-  MatrixView, PacketFlight, Panel, PanelSection, QubitChip, RoundTimeline, S, Shell, StatTile,
+  MatrixView, PacketFlight, Panel, PanelSection, QuantumStory, QubitChip, RoundTimeline, S, Shell, StatTile,
 } from "../ui";
 import { ConnDot, Rates, ResultTiles, useJson } from "./common";
 
@@ -71,8 +71,13 @@ export function Party({ role }: { role: "alice" | "bob" }) {
   const pv = view.protocol ? PROTOCOL_VIEWS[view.protocol] : undefined;
   const n = view.started?.params.rounds_n ?? 0;
   const cur = view.rounds[view.currentRound - 1] ?? null;
-  const aliceFocus = lastWith(view.rounds, "alice") ?? cur;
-  const bobFocus = lastWith(view.rounds, "bob") ?? cur;
+  // 點時間軸可以鎖定一輪;沒鎖定就跟著最新的進度走
+  const [pinned, setPinned] = useState<number | null>(null);
+  useEffect(() => setPinned(null), [view.runId]);
+  const pin = pinned && pinned <= view.rounds.length ? view.rounds[pinned - 1] : null;
+  const aliceFocus = pin ?? lastWith(view.rounds, "alice") ?? cur;
+  const bobFocus = pin ?? lastWith(view.rounds, "bob") ?? cur;
+  const storyFocus = pin ?? (role === "alice" ? aliceFocus : bobFocus);
   const mine: Bit[] = view.rounds.flatMap((r) => r[role]?.bits ?? []);
 
   return (
@@ -97,7 +102,19 @@ export function Party({ role }: { role: "alice" | "bob" }) {
       channel={
         <Panel title={S.panel.channel} accent="eve">
           <PacketFlight seq={view.lastSentSeq} round={view.currentRound} tapped={cur?.tapped ?? null} />
-          <PanelSection label={S.field.publicRho}><DensityMatrixView rho={cur?.publicRho ?? null} label="ρ_B" /></PanelSection>
+          {pv?.resource ? (<>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-lg font-bold">{fmt(S.story.title, { i: storyFocus?.round ?? "—" })}</span>
+              {pin ? (
+                <button type="button" className="ml-auto rounded-md bg-bg-raised px-3 py-1 text-sm text-accent"
+                        onClick={() => setPinned(null)}>{S.story.follow}</button>
+              ) : <span className="ml-auto text-sm text-fg-faint">{S.story.hint}</span>}
+            </div>
+            <QuantumStory resource={pv.resource} round={storyFocus} viewer={role} />
+            <PanelSection label={S.field.publicRho}><DensityMatrixView rho={storyFocus?.publicRho ?? null} label="ρ_B" /></PanelSection>
+          </>) : (
+            <PanelSection label={S.field.publicRho}><DensityMatrixView rho={cur?.publicRho ?? null} label="ρ_B" /></PanelSection>
+          )}
           <StatTile label={S.tap.mark} value={view.eveRounds} tone={view.eveRounds ? "danger" : "default"} />
           {pv?.announcements?.(view)}
           <ResultTiles view={view} />
@@ -111,7 +128,8 @@ export function Party({ role }: { role: "alice" | "bob" }) {
           )}
         </Panel>
       }
-      timeline={<RoundTimeline rounds={view.rounds} current={view.currentRound} chainOf={(r) => chainOf(r, role)} />}
+      timeline={<RoundTimeline rounds={view.rounds} current={view.currentRound} chainOf={(r) => chainOf(r, role)}
+                               selected={pinned} onSelect={(i) => setPinned(i === pinned ? null : i)} />}
       log={<EventLog events={view.log} defaultOpen />}
       rates={<>
         <Rates view={view} />

@@ -4,11 +4,14 @@
  */
 import type { ReactNode } from "react";
 import type { RunView } from "../lib/runView";
+import type { QResource } from "../ui";
 import { clusterDualChain } from "./cluster_dual_chain";
 
 export interface ProtocolView {
   /** Alice 面板最上面:公開的資源定義(教學用,不讀執行中的態) */
   resourceCard?: () => ReactNode;
+  /** 公開的資源定義:通道面板用它推算「這一輪量子態怎麼變」(教學計算,不讀執行中的態) */
+  resource?: QResource;
   /** 通道面板下方:協定公布的資訊(只讀 extra) */
   announcements?: (view: RunView) => ReactNode;
 }

@@ -17,9 +17,9 @@ export function Shell({ header, alice, channel, bob, timeline, log, rates }: {
       </main>
       <section className="rounded-lg bg-bg-panel px-4 py-2 shadow-panel" aria-label={S.panel.timeline}>
         <div className="mb-1 text-sm text-fg-muted">{S.panel.timeline}</div>
-        <div className="max-h-[22vh] overflow-auto">{timeline}</div>
+        <div className="max-h-[16vh] overflow-auto">{timeline}</div>
       </section>
-      <footer className="grid max-h-[28vh] min-h-0 grid-cols-2 gap-3">
+      <footer className="grid max-h-[24vh] min-h-0 grid-cols-2 gap-3">
         <div className="min-h-0 overflow-hidden rounded-lg bg-bg-panel px-4 py-2 shadow-panel">{log}</div>
         <div className="flex flex-col gap-3 rounded-lg bg-bg-panel px-4 py-2 shadow-panel">
           <div className="text-sm text-fg-muted">{S.panel.rates}</div>

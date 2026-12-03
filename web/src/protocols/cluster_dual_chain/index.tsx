@@ -2,13 +2,15 @@
 import type { ProtocolView } from "..";
 import type { RunView } from "../../lib/runView";
 import type { Complex } from "../../lib/types";
-import { ChainBadge, ControlBitView, PanelSection, S, StateVectorView } from "../../ui";
+import { ChainBadge, ControlBitView, PanelSection, type QResource, S, StateVectorView } from "../../ui";
 
 const T = S.proto.cluster_dual_chain;
 
 // |C⟩ = ½(|0000⟩+|0110⟩+|1001⟩−|1111⟩),順序 qA1,qA2,qB1,qB2(公開的資源定義)
 const CLUSTER: Complex[] = Array.from({ length: 16 }, (_, i): Complex =>
   i === 0 || i === 6 || i === 9 ? [0.5, 0] : i === 15 ? [-0.5, 0] : [0, 0]);
+
+const RESOURCE: QResource = { label: "|C⟩", amplitudes: CLUSTER, nQubits: 4, keep: 2 };
 
 function ResourceCard() {
   return (
@@ -45,6 +47,7 @@ function Announcements(view: RunView) {
 }
 
 export const clusterDualChain: ProtocolView = {
+  resource: RESOURCE,
   resourceCard: ResourceCard,
   announcements: Announcements,
 };
