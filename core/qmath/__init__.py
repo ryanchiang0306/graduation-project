@@ -28,12 +28,12 @@ from .ops import (
     purity,
     reduced_density,
 )
-from .serialize import complex_rows_to_array, matrix_from_json, matrix_to_json
+from .serialize import complex_rows_to_array, matrix_from_json, matrix_to_json, vector_from_json
 
 __all__ = [
     "DTYPE", "TOL", "H", "I2", "X", "Y", "Z",
     "basis_state", "is_normalized", "is_unitary", "kron", "n_qubits_of", "norm",
     "Basis", "MeasureResult", "apply_gate", "is_density_matrix", "measure",
     "probabilities", "purity", "reduced_density",
-    "complex_rows_to_array", "matrix_from_json", "matrix_to_json",
+    "complex_rows_to_array", "matrix_from_json", "matrix_to_json", "vector_from_json",
 ]
