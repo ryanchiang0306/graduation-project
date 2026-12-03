@@ -1,0 +1,30 @@
+import { useEffect, useState } from "react";
+import { Eve } from "./views/Eve";
+import { Party } from "./views/Party";
+import { Stage } from "./views/Stage";
+
+type Route = "loading" | "eve" | "stage" | "alice" | "bob";
+
+/**
+ * 同一份 bundle 由三個伺服器提供:
+ * - Channel(PC1:8080):/ → Stage、/eve → 手機 Eve
+ * - Alice(PC1:8001)、Bob(PC2:8002):/ → 該角色畫面(由 /api/status 判斷)
+ */
+export function App() {
+  const [route, setRoute] = useState<Route>("loading");
+  useEffect(() => {
+    const path = window.location.pathname.replace(/\/+$/, "");
+    if (path === "/eve") { setRoute("eve"); return; }
+    if (path === "/stage") { setRoute("stage"); return; }
+    if (path === "/alice" || path === "/bob") { setRoute(path.slice(1) as Route); return; }
+    fetch("/api/status")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s) => setRoute(s?.role === "alice" || s?.role === "bob" ? s.role : "stage"))
+      .catch(() => setRoute("stage"));
+  }, []);
+
+  if (route === "eve") return <Eve />;
+  if (route === "stage") return <Stage />;
+  if (route === "alice" || route === "bob") return <Party role={route} />;
+  return null;
+}

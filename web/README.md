@@ -2,14 +2,23 @@
 
 Vite + React + TypeScript + Tailwind。
 
-目前僅有本說明文件；尚無 `package.json`、`src/` 或可啟動前端。以下為預定結構。共用 UI 與 views 由 ryanchiang、LJLiu 共同維護。
+```powershell
+npm ci            # 安裝
+npm run build     # 建置到 web/dist(Python 伺服器直接提供)
+npm test          # vitest
+npm run dev       # 開發;API/WS 轉給 VITE_BACKEND(預設 http://127.0.0.1:8080)
+```
 
 ```
 src/
-├─ ui/          ⚠️ 共用設計系統(tokens + 元件)— 改動需對方 review
-├─ views/       alice / bob / eve / stage 四個畫面
-└─ protocols/   各自的協定畫面
+├─ ui/          ⚠️ 共用設計系統(tokens.ts、strings.ts、元件、Shell 版面)— 改動需對方 review
+├─ lib/         事件型別、串流訂閱、事件歸納(runView)、MAC 交叉驗證
+├─ views/       Party(alice / bob)、Stage、Eve
+└─ protocols/   各自的協定畫面(只提供面板內容),在 protocols/index.ts 登記
 ```
+
+同一份 bundle 由三個伺服器提供:Channel 的 `/` 是 Stage、`/eve` 是手機 Eve;Alice / Bob 程式的 `/` 是各自畫面。
+共用 UI 與 views 由 ryanchiang、LJLiu 共同維護。
 
 ## 最高原則
 

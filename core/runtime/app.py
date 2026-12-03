@@ -121,6 +121,11 @@ class PartyService:
 def create_app(service: PartyService, web_dist: Path = WEB_DIST) -> FastAPI:
     app = FastAPI(title=f"LQKD {service.role}", docs_url=None, redoc_url=None, openapi_url=None)
 
+    @app.get("/api/info")
+    def info() -> JSONResponse:
+        return JSONResponse({"role": service.role,
+                             "eve_url": service.channel_url.replace("ws://", "http://", 1) + "/eve"})
+
     @app.get("/api/status")
     def status() -> JSONResponse:
         return JSONResponse(service.status())
@@ -145,11 +150,13 @@ def create_app(service: PartyService, web_dist: Path = WEB_DIST) -> FastAPI:
         """轉接 Channel 的私有串流。token 留在伺服器端,不進瀏覽器。"""
         await ws.accept()
         q = ws.query_params
-        url = (f"{service.channel_url}/ws/events?stream={service.role}"
+        # stream=public(例如在這台開 /stage)只轉公開串流,不帶 token,避免私有資料上投影
+        stream = "public" if q.get("stream") == "public" else service.role
+        url = (f"{service.channel_url}/ws/events?stream={stream}"
                f"&run_id={q.get('run_id', '')}&from_seq={q.get('from_seq', '0')}")
+        headers = {} if stream == "public" else {"Authorization": f"Bearer {service.token}"}
         try:
-            async with ws_connect(url, additional_headers={
-                    "Authorization": f"Bearer {service.token}"}, proxy=None) as up:
+            async with ws_connect(url, additional_headers=headers, proxy=None) as up:
                 async def pump_up() -> None:
                     async for m in up:
                         await ws.send_text(m if isinstance(m, str) else m.decode())

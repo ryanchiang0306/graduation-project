@@ -125,6 +125,24 @@ def test_network_ideal_keys_match(deployment):
     blob = json.dumps(public)
     assert "".join(map(str, alice.last.key)) not in blob
 
+    # 經由 Alice 程式轉接:stream=public 只拿得到公開串流,預設才是 Alice 私有串流
+    def backlog(stream: str) -> list[dict]:
+        out: list[dict] = []
+        url = f"ws://127.0.0.1:{deployment['alice_port']}/ws/events?stream={stream}"
+        with connect(url, proxy=None) as ws:
+            while True:
+                try:
+                    out.append(json.loads(ws.recv(timeout=1.0)))
+                except TimeoutError:
+                    return out
+
+    def alice_chains(events: list[dict]) -> set:
+        return {e["data"]["chain"] for e in events
+                if e.get("event") == "round.measured" and e.get("actor") == "alice"}
+
+    assert alice_chains(backlog("public")) == {None}
+    assert alice_chains(backlog("alice")) == {"KEY", "CHECK"}
+
     st = httpx.get(f"http://127.0.0.1:{deployment['alice_port']}/api/status",
                    trust_env=False).json()
     assert "key" not in st["last"] and st["last"]["key_length"] == len(alice.last.key)
