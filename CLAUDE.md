@@ -83,7 +83,7 @@
 
 ## 目前進度
 
-> 更新日期:2026-11-29
+> 更新日期:2026-12-03
 
 ### 做完了
 
@@ -94,12 +94,12 @@
 
 ### 還沒開始
 
-**所有程式碼。** `core/`、`protocols/`、`web/`、`tests/` 目前只有 README,沒有任何實作。
-也還沒有 `requirements.txt` 和 `web/package.json`。
+除了 `core/qmath` 以外的程式碼。`protocols/`、`web/` 還沒有實作,也還沒有 `web/package.json`。
+`core/qmath` 已完成(慣例:qubit 索引 0 = 張量積最左 = 最高位元,容差 `1e-12`)。
 
 下一步是**階段 1(打底)**,兩人一起做:
 
-- [ ] `core/qmath` — 複數矩陣、張量積、子系統套閘、投影測量 + 塌縮
+- [x] `core/qmath` — 複數矩陣、張量積、子系統套閘、投影測量 + 塌縮
 - [ ] `core/substrate` — 聯合態持有者、4 個端點、資源註冊
 - [ ] `core/channel` — WebSocket + Eve tap + 事件串流
 - [ ] `core/protocol_base` — `ProtocolSpec`、`LQKDProtocol`
