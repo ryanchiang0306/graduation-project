@@ -19,6 +19,7 @@ import uvicorn
 
 from core.channel.events import EventHub
 from core.channel.relay import ChannelCore
+from core.channel.server import WS_IMPL
 from core.channel.server import create_app as channel_app
 from core.channel.tap import EveTap
 from core.protocol_base.registry import ROOT, load_protocols
@@ -32,7 +33,7 @@ from .app import create_app as party_app
 
 
 def _serve(app, host: str, port: int) -> uvicorn.Server:
-    server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, log_level="warning"))
+    server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, log_level="warning", ws=WS_IMPL))
     threading.Thread(target=server.run, daemon=True).start()
     deadline = time.monotonic() + 15
     while not server.started:
@@ -107,7 +108,7 @@ def main(mode: str = "all") -> None:
     alice = PartyService("alice", env, protos)
     lines.append("關閉:按 Ctrl+C")
     print(*lines, sep="\n", flush=True)
-    uvicorn.run(party_app(alice), host=bind, port=ports["ALICE"], log_level="warning")
+    uvicorn.run(party_app(alice), host=bind, port=ports["ALICE"], log_level="warning", ws=WS_IMPL)
 
 
 if __name__ == "__main__":

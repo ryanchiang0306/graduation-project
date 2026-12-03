@@ -58,3 +58,32 @@ describe("runView(由 tools/make_web_fixtures.py 產生的真實串流)", () => 
     expect(emptyView().rounds).toHaveLength(0);
   });
 });
+
+describe("run.pace(暫停 / 繼續)", () => {
+  const pace = (seq: number, kind: string, extra: Record<string, unknown>): LqkdEvent => ({
+    v: 1, seq, run_id: "r-test", protocol: "cluster_dual_chain", event: "announce.published", round: null,
+    actor: "alice", ts_ns: "0", data: { kind, summary: kind, extra },
+  }) as LqkdEvent;
+
+  it("暫停 → paused;繼續或傳輸結束 → 不再暫停", () => {
+    let v = reduce(emptyView(), pace(1, "run.pace", { paused: true }));
+    expect(v.paused).toBe(true);
+    v = reduce(v, pace(2, "run.pace", { paused: false }));
+    expect(v.paused).toBe(false);
+    v = reduce(v, pace(3, "run.pace", { paused: true }));
+    v = reduce(v, pace(4, "transmission.complete", {}));
+    expect(v.paused).toBe(false);
+  });
+});
+
+describe("封包內容(打開封包用)", () => {
+  it("公開串流每一輪都記下封包:只有 handle、閘與 ρ_public,沒有任何振幅欄位", () => {
+    const v = reduceAll(pub);
+    for (const r of v.rounds) {
+      expect(r.packet).not.toBeNull();
+      expect(r.packet!.handles.length).toBeGreaterThan(0);
+      expect(r.publicRho).not.toBeNull();
+      expect(Object.keys(r.packet!).sort()).toEqual(["gates", "handles"]);
+    }
+  });
+});

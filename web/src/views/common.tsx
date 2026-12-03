@@ -9,8 +9,11 @@ export function useJson<T>(url: string, everyMs = 0): T | null {
     const load = () => fetch(url).then((r) => r.ok ? r.json() : null).then((d) => { if (alive) setData(d); })
       .catch(() => { /* 伺服器暫時連不到 */ });
     load();
-    const t = everyMs ? window.setInterval(load, everyMs) : undefined;
-    return () => { alive = false; window.clearInterval(t); };
+    // 分頁在背景時不輪詢(沒人看);切回來馬上補抓一次
+    const t = everyMs ? window.setInterval(() => { if (!document.hidden) load(); }, everyMs) : undefined;
+    const onShow = () => { if (everyMs && !document.hidden) load(); };
+    document.addEventListener("visibilitychange", onShow);
+    return () => { alive = false; window.clearInterval(t); document.removeEventListener("visibilitychange", onShow); };
   }, [url, everyMs]);
   return data;
 }
@@ -48,6 +51,15 @@ export function ConnDot({ online }: { online: boolean }) {
   return (
     <span className={`inline-flex items-center gap-1 text-sm ${online ? "text-state-ok" : "text-state-danger"}`}>
       <span aria-hidden>●</span>{online ? S.conn.online : S.conn.offline}
+    </span>
+  );
+}
+
+/** Alice 暫停傳輸中(所有畫面都看得到,事件 run.pace) */
+export function PausedBadge({ large = false }: { large?: boolean }) {
+  return (
+    <span role="status" className={`anim-waiting inline-flex items-center gap-1.5 rounded-full border border-state-warn bg-state-warn/15 px-3 py-0.5 font-bold text-state-warn ${large ? "text-xl" : "text-base"}`}>
+      <span aria-hidden>❚❚</span>{S.control.paused}
     </span>
   );
 }

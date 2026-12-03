@@ -24,6 +24,8 @@ from core.substrate.client import SubstrateClient
 from core.substrate.errors import SubstrateError
 from core.substrate.resources import REGISTRY, Registry
 
+from .pace import MAX_PAUSE_S, Pacer
+
 
 def new_run_id() -> str:
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -113,14 +115,15 @@ class _Party:
         self._classical: collections.deque[dict] = collections.deque()   # 未驗證
         self._accepted: collections.deque[dict] = collections.deque()    # 已驗證的 payload
         self._packets: collections.deque[Any] = collections.deque()
+        self.peer_paused = False   # 對方送了 run.pace {paused: true}:傳輸暫停中,不倒數封包逾時
 
     # ---- 古典
-    def send(self, payload: dict, public_extra: dict | None = None) -> None:
+    def send(self, payload: dict, public_extra: dict | None = None, summary: str | None = None) -> None:
         msg = self.session.make(payload)
         self.link.send_classical(msg)
         kind = payload["kind"]
         self.events.emit("announce.published", None,
-                         {"kind": kind, "summary": _SUMMARY.get(kind, kind),
+                         {"kind": kind, "summary": summary or _SUMMARY.get(kind, kind),
                           "extra": public_extra or {}})
 
     def _pump(self, deadline: float | None) -> bool:
@@ -144,6 +147,10 @@ class _Party:
             if isinstance(r, Accepted):
                 if r.payload.get("kind") == "run.abort":
                     raise PeerAborted(str(r.payload.get("reason", "unknown")))
+                if r.payload.get("kind") == "run.pace":
+                    # 只是節奏控制,不是協定步驟:不進佇列,免得打亂 expect() 的順序
+                    self.peer_paused = r.payload.get("paused") is True
+                    continue
                 self._accepted.append(r.payload)
             elif isinstance(r, MacFailed):
                 raise AbortRun("mac_verify_failed")
@@ -176,8 +183,20 @@ class _Party:
 
     def next_packet(self) -> Any:
         deadline = time.monotonic() + self.timeout
+        paused_since: float | None = None
         while not self._packets:
-            self._drain_classical()   # 傳輸中也可能收到 run.abort
+            self._drain_classical()   # 傳輸中也可能收到 run.abort、run.pace
+            now = time.monotonic()
+            if self.peer_paused:
+                # 暫停中:一秒一秒地等,不算逾時;但暫停太久(Alice 那邊沒人顧)還是要中止
+                paused_since = paused_since or now
+                if now - paused_since > MAX_PAUSE_S + self.timeout:
+                    raise AbortRun("transport_timeout", "傳輸暫停太久")
+                self._pump(now + 1.0)
+                continue
+            if paused_since is not None:
+                paused_since = None
+                deadline = now + self.timeout   # 剛繼續:重新開始倒數
             if not self._pump(deadline):
                 raise AbortRun("transport_timeout", "等量子封包逾時")
         return self._packets.popleft()
@@ -195,6 +214,35 @@ class _Party:
                              actor="system")
         except Exception:  # noqa: BLE001
             pass
+
+
+def _pace(party: _Party, pacer: Pacer) -> None:
+    """兩輪之間依 Pacer 停頓。暫停 / 繼續時通知 Bob(run.pace),等待中持續收訊息以及早發現中止。"""
+    start = time.monotonic()
+    paused_at: float | None = None
+    while True:
+        delay, paused = pacer.snapshot()
+        now = time.monotonic()
+        if paused:
+            if paused_at is None:
+                paused_at = now
+                party.send({"kind": "run.pace", "paused": True}, public_extra={"paused": True},
+                           summary="Alice 暫停傳輸")
+            if now - paused_at > MAX_PAUSE_S:
+                raise AbortRun("transport_timeout", "傳輸暫停太久")
+            party.poll()
+            pacer.wait_change(0.5)
+            continue
+        if paused_at is not None:
+            paused_at = None
+            party.send({"kind": "run.pace", "paused": False}, public_extra={"paused": False},
+                       summary="Alice 繼續傳輸")
+            return   # 剛繼續就直接送下一輪,不再多停一次
+        left = start + delay - now
+        if left <= 0:
+            return
+        party.poll()
+        pacer.wait_change(min(left, 0.25))   # 中途改速度會提早醒來,重算剩多久
 
 
 def _test_event(party: _Party, result: TestResult) -> None:
@@ -218,7 +266,11 @@ def run_alice(
     registry: Registry = REGISTRY,
     run_id: str | None = None,
     on_round: Callable[[int], None] | None = None,
+    round_delay: float | Pacer = 0.0,
 ) -> Outcome:
+    """round_delay:每輪送完後停幾秒,或一個 Pacer(run 中可改速度、可暫停)。
+    只影響節奏,不影響協定。"""
+    pacer = round_delay if isinstance(round_delay, Pacer) else Pacer(round_delay)
     spec = protocol.spec
     party = _Party("alice", link, session, timeout)
     out = Outcome("alice")
@@ -260,6 +312,8 @@ def run_alice(
             party.poll()
             if on_round:
                 on_round(i)
+            if i < params.rounds_n:
+                _pace(party, pacer)
         at_round = None
 
         done = party.expect("transmission.complete")

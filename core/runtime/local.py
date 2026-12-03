@@ -23,6 +23,7 @@ from core.substrate.client import LocalSubstrateClient
 from core.substrate.resources import REGISTRY, Registry
 from core.substrate.state import Substrate
 
+from .pace import Pacer
 from .party import Outcome, run_alice, run_bob, wait_for_params
 
 # Eve 策略:收到 tap.offer,回傳 tap.decision(或 None = 不表態,等逾時放行)
@@ -111,6 +112,7 @@ def run_local(
     rng: np.random.Generator | None = None,
     timeout: float = 10.0,
     decision_timeout_ms: int = 1000,
+    round_delay: float | Pacer = 0.0,
 ) -> LocalRun:
     substrate = Substrate(registry, rng=rng)
     hub = EventHub()
@@ -139,7 +141,8 @@ def run_local(
     t = threading.Thread(target=bob_main, name="bob", daemon=True)
     t.start()
     alice = run_alice(protocol_factory(), alice_link, LocalSubstrateClient(substrate, "alice"),
-                      ClassicalSession("alice", mac_key), params, timeout, registry)
+                      ClassicalSession("alice", mac_key), params, timeout, registry,
+                      round_delay=round_delay)
     t.join(timeout * 3)
     bob = result.get("bob", Outcome("bob", status="aborted", reason="transport_timeout"))
     return LocalRun(alice, bob, hub)

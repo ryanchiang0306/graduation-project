@@ -50,6 +50,21 @@ class EventError(ValueError):
     pass
 
 
+def _copy(x: Any) -> Any:
+    """事件 data 的深拷貝。data 幾乎都是 JSON 型別(dict / list / tuple / 純量),
+    直接遞迴複製比 copy.deepcopy 快好幾倍(每則事件要拷三份,傳輸中每秒上百則);
+    其他型別才交給 deepcopy。"""
+    if isinstance(x, dict):
+        return {k: _copy(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_copy(v) for v in x]
+    if isinstance(x, tuple):
+        return tuple(_copy(v) for v in x)
+    if x is None or isinstance(x, (str, int, float, bool)):
+        return x
+    return deepcopy(x)
+
+
 def _check(event: str, actor: str, data: dict, private: frozenset[str]) -> None:
     if event not in EVENTS:
         raise EventError(f"不准新增事件類型:{event!r}")
@@ -112,12 +127,12 @@ class EventHub:
             out: list[tuple[_Stream, dict]] = []
             for name, stream in self._streams.items():
                 owner = name == actor
-                d = deepcopy(data)
+                d = _copy(data)
                 if not owner:
                     for k in private:
                         d[k] = None
                     if private or public_extra is not None:
-                        d["extra"] = deepcopy(public_extra) if public_extra is not None else {}
+                        d["extra"] = _copy(public_extra) if public_extra is not None else {}
                 stream.seq += 1
                 env = {
                     "v": 1,

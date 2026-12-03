@@ -2,9 +2,9 @@ import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { chainOf, phase } from "../lib/runView";
 import { useEventStream } from "../lib/stream";
-import { fmt, RoundTimeline, S, StatTile } from "../ui";
+import { fmt, ProtocolIntro, RoundTimeline, RuleSheet, S, StatTile } from "../ui";
 import { themes } from "../ui/tokens";
-import { ConnDot, Rates, ResultTiles, useJson } from "./common";
+import { ConnDot, PausedBadge, Rates, ResultTiles, useJson } from "./common";
 
 type Info = { eve_url?: string; run_id?: string | null };
 
@@ -28,6 +28,7 @@ function Qr({ url }: { url: string }) {
 /** 投影畫面:只放兩條鏈的進展、錯誤率、Eve 介入;字級 1.5 倍(UI 規則 §7) */
 export function Stage() {
   const { view, online } = useEventStream("public");
+  const [sheet, setSheet] = useState(false);
   const info = useJson<Info>("/api/info", 5000);
   const url = eveUrl(info);
   const ph = phase(view);
@@ -37,13 +38,20 @@ export function Stage() {
   const nK = chains ? [...chains].filter((c) => c === "K").length : 0;
 
   return (
-    <div className="flex h-full flex-col gap-4 p-5 text-xl">
-      <header className="flex items-center gap-6">
-        <h1 className="text-3xl font-bold">{view.started?.spec.display_name_zh ?? S.app}</h1>
-        <span className="font-mono text-lg text-fg-muted">{view.runId ?? S.header.idle}</span>
+    <div className="flex h-full flex-col gap-4 p-5 pb-12 text-xl">
+      <header className="flex items-end gap-6 pb-1">
+        <div className="flex flex-col">
+          <h1 className="text-3xl font-bold">{view.started?.spec.display_name_zh ?? S.app}</h1>
+          <span className="font-mono text-base text-fg-faint">{view.runId ?? S.header.idle}</span>
+        </div>
+        {view.paused && <PausedBadge large />}
         <span className="ml-auto"><ConnDot online={online} /></span>
       </header>
       <div className="grid min-h-0 flex-1 grid-cols-[1fr_auto] gap-5">
+        {ph === "idle" ? (
+          // 還沒開始:輪播開場,讓觀眾先懂協定在做什麼
+          <div className="glass min-h-0 overflow-auto rounded-lg p-8 shadow-panel"><ProtocolIntro /></div>
+        ) : (
         <div className="flex min-h-0 flex-col gap-4">
           {(ph === "done" || ph === "aborted") && <ResultTiles view={view} big />}
           <div className="grid grid-cols-3 gap-3">
@@ -53,18 +61,22 @@ export function Stage() {
             <StatTile big label={`${S.chain.KEY} / ${S.chain.CHECK}`}
                       value={chains ? `${nK} / ${chains.length - nK}` : "—"} />
           </div>
-          <div className="min-h-0 overflow-auto rounded-lg bg-bg-panel p-4 shadow-panel">
-            {!chains && n > 0 && <div className="mb-2 text-lg text-fg-muted">{S.stage.chainsHidden}</div>}
+          <div className="glass flex min-h-0 flex-1 flex-col gap-3 overflow-auto rounded-lg p-6 shadow-panel">
+            <div className="text-lg text-fg-muted">{S.panel.timeline}</div>
+            {!chains && n > 0 && <div className="text-lg text-fg-muted">{S.stage.chainsHidden}</div>}
             <RoundTimeline large={n <= 256} rounds={view.rounds} current={sent} chainOf={(r) => chainOf(r, "public")} />
           </div>
-          <div className="rounded-lg bg-bg-panel p-4 shadow-panel"><Rates view={view} large /></div>
+          <div className="glass rounded-lg p-6 shadow-panel"><Rates view={view} large /></div>
         </div>
-        <aside className="flex w-64 flex-col items-center gap-3 rounded-lg bg-bg-panel p-4 shadow-panel">
+        )}
+        <aside className="glass flex w-72 flex-col items-center gap-4 self-start rounded-lg p-6 shadow-glow">
           <div className="text-center text-lg font-bold text-actor-eve">{S.stage.scan}</div>
           <Qr url={url} />
           <div className="break-all text-center font-mono text-sm text-fg-muted">{url}</div>
         </aside>
       </div>
+      {/* 公開畫面看不到 control bit,所以不亮任何一列 */}
+      <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)} />
     </div>
   );
 }

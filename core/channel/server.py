@@ -31,6 +31,9 @@ from .relay import ChannelCore
 from .tap import EveTap
 
 WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
+# uvicorn 的 WebSocket 實作。sans-I/O 版比預設的舊版(websockets legacy,已棄用)每輪省約 3 成 CPU;
+# 測試(tests/test_network_e2e.py)也是用這個。需要 uvicorn >= 0.35。
+WS_IMPL = "websockets-sansio"
 
 
 @dataclass

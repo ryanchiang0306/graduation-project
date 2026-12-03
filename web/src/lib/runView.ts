@@ -29,6 +29,10 @@ export interface RoundView {
   bob: PartySide | null;
   /** 公開的鏈別(公布鏈分配後才有) */
   publicChain: string | null;
+  /** 量子資源名稱(round.prepared) */
+  resource: string | null;
+  /** 通道上的封包內容(packet.sent):只有 handle、已套用的閘與公開約化態,沒有態向量 */
+  packet: { handles: string[]; gates: GateRef[] } | null;
 }
 
 export interface RunView {
@@ -46,6 +50,7 @@ export interface RunView {
   keyFinal: KeyFinal | null;
   aborted: RunAborted | null;
   eveRounds: number;            // Eve 真的有動(測量或丟棄)的輪數
+  paused: boolean;              // Alice 暫停傳輸中(古典訊息 run.pace,契約 §3.4)
   log: LqkdEvent[];
 }
 
@@ -53,7 +58,7 @@ export function emptyView(): RunView {
   return {
     runId: null, protocol: null, started: null, rounds: [], currentRound: 0, lastSentSeq: 0,
     chainsPublic: null, initialBits: null, announcements: [], tests: {}, post: [],
-    keyFinal: null, aborted: null, eveRounds: 0, log: [],
+    keyFinal: null, aborted: null, eveRounds: 0, paused: false, log: [],
   };
 }
 
@@ -70,6 +75,7 @@ function ensureRound(v: RunView, i: number): RoundView {
     v.rounds.push({
       round: v.rounds.length + 1, prepared: false, handles: [], aliceHandles: [], bobHandles: [],
       sent: false, publicRho: null, tapped: null, alice: null, bob: null, publicChain: null,
+      resource: null, packet: null,
     });
   }
   return v.rounds[i - 1];
@@ -118,6 +124,7 @@ export function reduce(prev: RunView, e: LqkdEvent): RunView {
       r.handles = e.data.handles;
       r.aliceHandles = e.data.alice_handles;
       r.bobHandles = e.data.bob_handles;
+      r.resource = e.data.resource;
       break;
     }
     case "packet.sent": {
@@ -125,6 +132,7 @@ export function reduce(prev: RunView, e: LqkdEvent): RunView {
       const r = touchRound(e.round);
       r.sent = true;
       r.publicRho = e.data.public_rho;
+      r.packet = { handles: e.data.handles, gates: e.data.gates_applied };
       v.currentRound = Math.max(v.currentRound, e.round);
       v.lastSentSeq = e.seq;
       break;
@@ -154,6 +162,9 @@ export function reduce(prev: RunView, e: LqkdEvent): RunView {
     case "announce.published": {
       v.announcements = [...v.announcements, e.data];
       const extra = e.data.extra;
+      if (e.data.kind === "run.pace") v.paused = extra.paused === true;
+      // 傳輸結束後不可能還在暫停(Bob 收完才會送 transmission.complete)
+      if (e.data.kind === "transmission.complete") v.paused = false;
       const chains = extra.chains;
       if (typeof chains === "string") {
         v.chainsPublic = chains;

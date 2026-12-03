@@ -8,7 +8,8 @@
 - 用自己的 token 呼叫 Substrate
 - 提供網頁(web/dist 的 alice / bob 畫面)與 /ws/events(轉接 Channel 的私有串流)
 
-Alice 另外有 POST /api/run 開始一次 run;Bob 一直在背景等 run.params。
+Alice 另外有 POST /api/run 開始一次 run、POST /api/pace 在 run 中改速度或暫停;
+Bob 一直在背景等 run.params。
 """
 from __future__ import annotations
 
@@ -30,6 +31,7 @@ from core.protocol_base.types import Ratio, RunParams, SecurityParams
 from core.substrate.client import HttpSubstrateClient
 
 from .net import WsPeerLink
+from .pace import MAX_DELAY_MS, Pacer
 from .party import Outcome, run_alice, run_bob, wait_for_params
 
 WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
@@ -69,25 +71,35 @@ class PartyService:
         self.last: Outcome | None = None
         self.progress = 0
         self.busy = threading.Lock()
+        self.pacer = Pacer()
         self._stop = threading.Event()
 
     # ---- Alice
-    def start_run(self, protocol_id: str, rounds_n: int | None) -> bool:
+    def start_run(self, protocol_id: str, rounds_n: int | None, delay_ms: int | None = None) -> bool:
         if not self.busy.acquire(blocking=False):
             return False
         proto = self.protocols[protocol_id]
         params = params_from_env(self.env, rounds_n)
+        if delay_ms is None:
+            delay_ms = int(self.env.get("ROUND_DELAY_MS", "0"))
+        self.pacer = Pacer(min(max(delay_ms, 0), MAX_DELAY_MS) / 1000)
+        pacer = self.pacer
 
         def work() -> None:
             try:
                 self.progress = 0
                 self.last = run_alice(proto(), self.link, self.substrate, self.session, params,
-                                      self.timeout, on_round=self._on_round)
+                                      self.timeout, on_round=self._on_round, round_delay=pacer)
             finally:
                 self.busy.release()
 
         threading.Thread(target=work, daemon=True, name="alice-run").start()
         return True
+
+    def set_pace(self, delay_ms: int | None, paused: bool | None) -> None:
+        """run 進行中改速度或暫停;沒在跑時只是記下來(下次開始會用新的 delay_ms)。"""
+        self.pacer.set(None if delay_ms is None else min(max(delay_ms, 0), MAX_DELAY_MS) / 1000,
+                       paused)
 
     def _on_round(self, i: int) -> None:
         self.progress = i
@@ -115,7 +127,8 @@ class PartyService:
             last = {k: v for k, v in asdict(self.last).items() if k != "key"}
             last["key_length"] = len(self.last.key) if self.last.key else 0
         return {"role": self.role, "running": self.busy.locked(), "progress": self.progress,
-                "protocols": sorted(self.protocols), "last": last}
+                "protocols": sorted(self.protocols), "last": last,
+                "pace": self.pacer.to_json() if self.role == "alice" else None}
 
 
 def create_app(service: PartyService, web_dist: Path = WEB_DIST) -> FastAPI:
@@ -136,14 +149,33 @@ def create_app(service: PartyService, web_dist: Path = WEB_DIST) -> FastAPI:
             body = body or {}
             pid = body.get("protocol") or sorted(service.protocols)[0]
             n = body.get("rounds_n")
+            delay = body.get("delay_ms")
             if pid not in service.protocols:
                 return JSONResponse({"ok": False, "error": f"未知協定 {pid}"}, status_code=400)
             if n is not None and (not isinstance(n, int) or isinstance(n, bool) or n < 1):
                 return JSONResponse({"ok": False, "error": "rounds_n 必須是正整數"},
                                     status_code=400)
-            ok = service.start_run(pid, n)
+            if delay is not None and (not isinstance(delay, int) or isinstance(delay, bool)
+                                      or not 0 <= delay <= MAX_DELAY_MS):
+                return JSONResponse({"ok": False, "error": f"delay_ms 必須是 0–{MAX_DELAY_MS} 的整數"},
+                                    status_code=400)
+            ok = service.start_run(pid, n, delay)
             return JSONResponse({"ok": ok, "error": None if ok else "已有 run 在進行"},
                                 status_code=200 if ok else 409)
+
+        @app.post("/api/pace")
+        def pace(body: dict | None = None) -> JSONResponse:
+            body = body or {}
+            delay = body.get("delay_ms")
+            paused = body.get("paused")
+            if delay is not None and (not isinstance(delay, int) or isinstance(delay, bool)
+                                      or not 0 <= delay <= MAX_DELAY_MS):
+                return JSONResponse({"ok": False, "error": f"delay_ms 必須是 0–{MAX_DELAY_MS} 的整數"},
+                                    status_code=400)
+            if paused is not None and not isinstance(paused, bool):
+                return JSONResponse({"ok": False, "error": "paused 必須是 true / false"}, status_code=400)
+            service.set_pace(delay, paused)
+            return JSONResponse({"ok": True, "error": None, "pace": service.pacer.to_json()})
 
     @app.websocket("/ws/events")
     async def events(ws: WebSocket) -> None:
@@ -195,6 +227,7 @@ def main(role: str) -> None:
     import uvicorn
     from dotenv import load_dotenv
 
+    from core.channel.server import WS_IMPL
     from core.protocol_base.registry import ROOT
 
     load_dotenv(ROOT / ".env")
@@ -217,4 +250,4 @@ def main(role: str) -> None:
     if role == "bob":
         threading.Thread(target=service.serve_forever, daemon=True, name="bob-serve").start()
     uvicorn.run(create_app(service), host=env.get("DEMO_BIND", "0.0.0.0"), port=int(env[f"{up}_PORT"]),
-                log_level="warning")
+                log_level="warning", ws=WS_IMPL)

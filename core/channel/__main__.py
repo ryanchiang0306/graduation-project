@@ -13,7 +13,7 @@ from core.substrate.resources import REGISTRY
 
 from .events import EventHub
 from .relay import ChannelCore
-from .server import create_app
+from .server import WS_IMPL, create_app
 from .tap import EveTap
 
 
@@ -41,7 +41,7 @@ def main() -> None:
             "eve_url": f"http://{host}:{port}/eve", "protocols": sorted(protos)}
     app = create_app(core, {"alice": env["CHANNEL_TOKEN_ALICE"],
                             "bob": env["CHANNEL_TOKEN_BOB"]}, info)
-    uvicorn.run(app, host=host, port=port)
+    uvicorn.run(app, host=host, port=port, ws=WS_IMPL)
 
 
 if __name__ == "__main__":
