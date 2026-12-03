@@ -119,6 +119,8 @@ def test_matrix_json_roundtrip():
         {"dim": 2, "data": [[[1, 0], [0, 0]], [[0, 0], "1"]]},
         {"dim": 2, "data": [[[1, 0], [0, 0]], [[0, 0], [True, 0]]]},
         {"dim": True, "data": [[[1, 0]]]},
+        {"dim": 1, "data": [[[float("nan"), 0]]]},
+        {"dim": 1, "data": [[[0, float("inf")]]]},
     ],
 )
 def test_matrix_from_json_rejects_malformed(obj):

@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
@@ -58,4 +59,6 @@ def _complex(z: Any, i: int, j: int) -> complex:
         or not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in z)
     ):
         raise ValueError(f"元素 [{i}][{j}] 必須是 [re, im] 兩個數字,收到 {z!r}")
+    if not (math.isfinite(z[0]) and math.isfinite(z[1])):
+        raise ValueError(f"元素 [{i}][{j}] 不是有限值:{z!r}")
     return complex(z[0], z[1])

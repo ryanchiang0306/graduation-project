@@ -13,8 +13,8 @@ import numpy as np
 
 DTYPE = np.complex128
 
-#: 么正性 / 正規化的預設容差
-TOL = 1e-9
+#: 么正性 / 正規化的預設容差(契約 §1.2、§1.6:max|U†U−I| ≤ 1e-12、‖ψ‖ 容差 1e-12)
+TOL = 1e-12
 
 _S = 1 / np.sqrt(2)
 
@@ -38,9 +38,9 @@ def is_unitary(u: np.ndarray, tol: float = TOL) -> bool:
     if u.ndim != 2 or u.shape[0] != u.shape[1]:
         return False
     d = u.shape[0]
-    if d < 1 or d & (d - 1):
+    if d < 1 or d & (d - 1) or not np.all(np.isfinite(u)):
         return False
-    return bool(np.allclose(u.conj().T @ u, np.eye(d), atol=tol, rtol=0))
+    return bool(np.max(np.abs(u.conj().T @ u - np.eye(d))) <= tol)
 
 
 def n_qubits_of(dim: int) -> int:
