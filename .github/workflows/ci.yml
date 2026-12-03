@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
+          # 尚無 requirements.txt；建立依賴清單後再啟用 pip cache。
 
       - name: 安裝依賴
         run: |

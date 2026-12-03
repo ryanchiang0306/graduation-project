@@ -1,14 +1,16 @@
 # 畢業專題:輕量級量子金鑰分配協定模擬與竊聽演示
 
-用兩台一般電腦在內網模擬 **輕量級量子金鑰分配(LQKD)** 協定,並讓現場觀眾用手機扮演竊聽者 Eve,親手驗證「竊聽一定會被抓到」。
+用兩台一般電腦在內網模擬 **輕量級量子金鑰分配(LQKD)** 協定,並讓現場觀眾用手機扮演竊聽者 Eve,觀察攔截測量造成的擾動與統計偵測結果。有限輪次不保證每次都偵測成功。
+
+現有發表申請同意書登記題目為「量子金鑰加密應用」；本 README 標題是目前系統的工作名稱，正式海報、影片與報告題名需由兩人與指導教授確認一致。
 
 ## 成員
 
 | | 負責 |
 |---|---|
 | ryanchiang | 協定 A:`cluster_dual_chain`(四量子位元 cluster state 雙鏈) |
-| (組員) | 協定 B:**待定** |
-| 兩人共同 | `core/`、`web/src/ui/`、Eve 介面、demo |
+| LJLiu | 協定 B:**待定** |
+| ryanchiang、LJLiu 共同 | `core/`、共用 UI 與 views、Eve 介面、測試整合、demo、海報與報告 |
 
 ## 架構
 
@@ -29,12 +31,13 @@
 
 | 機器 | 角色 | 負責 |
 |---|---|---|
-| **PC1** | Alice | 製備 cluster state、解碼、驗錯、協調、隱私放大。另跑 Substrate 與 Eve 網頁 |
+| **PC1** | Alice | 製備 cluster state、解碼、驗錯、協調、隱私放大。另跑 Substrate、Channel、Eve 網頁與 Stage |
 | **PC2** | Bob | 隨機選 KEY/CHECK 鏈、套 I/H、Z 基底測量、更新 control bit |
 | **手機** | Eve | 掃 QR 連 PC1。每輪:放行 / 測量重送 / 丟棄 |
 
-量子態由 **Substrate** 持有,量子通道上只傳 handle 與約化密度矩陣 `ρ_B = I/4`。
-Eve 要取得任何資訊只能測量,而測量必然塌縮 —— 這是整個演示的立論基礎。
+量子態由 **Substrate** 持有,量子通道只傳 handle、資源識別與公開的教學資料，不傳聯合態向量。
+協定 A 預期的製備態與 Alice/Bob 分割須以測試確認其初始約化密度矩陣為 `ρ_B = I₄/4`；這不是所有資源或測量後狀態都成立的通則。
+Eve 的測量重送會執行投影測量與狀態更新；是否在本次執行被偵測，取決於策略、抽樣與統計結果。本專案是受信任模擬器中的教學演示，不是真實量子硬體或實際安全通訊系統。
 為什麼這樣設計:[ADR-001](docs/40-decisions.md)。
 
 ## 技術棧
@@ -50,6 +53,7 @@ Python 3.12 + NumPy + FastAPI(後端) / Vite + React + TypeScript + Tailwind(前
 | [docs/20-ui-guide.md](docs/20-ui-guide.md) | UI 規則 |
 | [docs/30-demo-runbook.md](docs/30-demo-runbook.md) | Demo 腳本與預期問答 |
 | [docs/40-decisions.md](docs/40-decisions.md) | 架構決策紀錄(為什麼這樣做) |
+| [docs/50-document-review.md](docs/50-document-review.md) | 文件核對結果、校方時程與待確認事項 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | **協作規則 — 開工前先讀** |
 
 ## 參考文件
@@ -61,6 +65,8 @@ Python 3.12 + NumPy + FastAPI(後端) / Vite + React + TypeScript + Tailwind(前
 放在 [`posters/`](posters/README.md)，集中保存我們的海報原始檔、預覽圖與印刷版。
 
 ## 開發環境
+
+目前尚無 `requirements.txt`、`web/package.json` 或可啟動的應用程式。以下安裝步驟供階段 1 建立依賴清單後使用，現在不能直接完成安裝或啟動 demo。
 
 ```powershell
 # 後端
@@ -82,9 +88,11 @@ Copy-Item .env.example .env
 
 ## 現在的進度
 
-階段 1(打底)**還沒開始**。目前只有計畫與規則文件。
+截至 2026-11-29，階段 1 的應用程式尚未實作。目前有規劃文件、參考資料、設定範本、CI 骨架與契約靜態檢查工具，尚無可執行 demo 或測試套件。
 
-待決:協定 B 選哪個、口試日期。
+依已收錄的校方進度表：**2026-11-30** 繳交 3 分鐘影片、海報電子檔與發表前書面 PDF；**2026-12-11** 專題發表；**2026-12-14～12-23** 繳交發表後修正版與審核同意書。實際繳交與發表資格尚未核實，詳細要求見 [文件核對紀錄](docs/50-document-review.md)。
+
+待決：LJLiu 的協定 B、協定 A 最新論文版本、正式題名，以及尚未具體定義的後處理與安全界限。
 
 ---
 

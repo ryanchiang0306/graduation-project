@@ -1,0 +1,288 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="594mm" height="841mm" viewBox="0 0 1200 1700">
+<title>以四量子位元叢集態實現雙鏈式編碼與逐回合量測判讀的輕量化量子金鑰分配協定</title>
+<desc>依專題書面報告整理的 A1 海報；圖表皆為理論值，並非實測成果。</desc>
+<rect x="0" y="0" width="1200" height="1700" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.2"/>
+<rect x="0" y="0" width="1200" height="272" rx="0" fill="#13324B" stroke="none" stroke-width="1.2"/>
+<rect x="0" y="272" width="1200" height="6" rx="0" fill="#0B7A85" stroke="none" stroke-width="1.2"/>
+<text y="45.84" font-size="18" fill="#9CC3D0"><tspan x="60.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">逢甲大學 資訊工程學系  ·  115 學年度專題研究</tspan></text>
+<rect x="1060" y="24" width="80" height="36" rx="18.0" fill="#0B7A85" stroke="none" stroke-width="1.2"/>
+<text y="50.36" font-size="22" fill="#FFFFFF"><tspan x="1087.32" font-family="Microsoft JhengHei, sans-serif" font-weight="700">E1</tspan></text>
+<text y="108.72" font-size="44" fill="#FFFFFF"><tspan x="60.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">以四量子位元叢集態實現雙鏈式編碼</tspan></text>
+<text y="162.72" font-size="44" fill="#FFFFFF"><tspan x="60.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">與逐回合量測判讀的輕量化量子金鑰分配協定</tspan></text>
+<text y="198.08" font-size="16" fill="#B8D0DB"><tspan x="62.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">Lightweight Quantum Key Distribution Protocols Using Four-Qubit Cluster States</tspan></text>
+<text y="218.08" font-size="16" fill="#B8D0DB"><tspan x="62.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">for Dual-Chain Encoding and Round Decoding of Measurement Results</tspan></text>
+<text y="252.72" font-size="19" fill="#9CC3D0"><tspan x="60.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">學生</tspan></text>
+<text y="253.60" font-size="20" fill="#FFFFFF"><tspan x="110.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">劉隆進、江建瑩</tspan></text>
+<text y="252.72" font-size="19" fill="#9CC3D0"><tspan x="290.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">指導教授</tspan></text>
+<text y="253.60" font-size="20" fill="#FFFFFF"><tspan x="378.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">郭崇韋 老師</tspan></text>
+<line x1="1000" y1="96" x2="1100" y2="96" stroke="#3E6A86" stroke-width="2" stroke-linecap="round"/>
+<line x1="1000" y1="96" x2="1000" y2="176" stroke="#3E6A86" stroke-width="2" stroke-linecap="round"/>
+<line x1="1000" y1="96" x2="1100" y2="176" stroke="#3E6A86" stroke-width="2" stroke-linecap="round"/>
+<line x1="1100" y1="96" x2="1000" y2="176" stroke="#3E6A86" stroke-width="2" stroke-linecap="round"/>
+<line x1="1100" y1="96" x2="1100" y2="176" stroke="#3E6A86" stroke-width="2" stroke-linecap="round"/>
+<line x1="1000" y1="176" x2="1100" y2="176" stroke="#3E6A86" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1000" cy="96" r="16" fill="#7FC4CB" stroke="#7FC4CB" stroke-width="3"/>
+<circle cx="1100" cy="96" r="16" fill="#7FC4CB" stroke="#7FC4CB" stroke-width="3"/>
+<circle cx="1000" cy="176" r="16" fill="#13324B" stroke="#7FC4CB" stroke-width="3"/>
+<circle cx="1100" cy="176" r="16" fill="#13324B" stroke="#7FC4CB" stroke-width="3"/>
+<rect x="60" y="298" width="36" height="36" rx="6" fill="#0B7A85" stroke="none" stroke-width="1.2"/>
+<text y="322.60" font-size="20" fill="#FFFFFF"><tspan x="72.04" font-family="Microsoft JhengHei, sans-serif" font-weight="700">1</tspan></text>
+<text y="324.64" font-size="28" fill="#13324B"><tspan x="110.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">摘要</tspan></text>
+<line x1="60" y1="344" x2="560" y2="344" stroke="#D3DDE5" stroke-width="1.4" stroke-linecap="round"/>
+<text y="374.72" font-size="19" fill="#1B2B38"><tspan x="60.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">本研究以四量子位元叢集態為共同資源，提出兩種兩方輕量</tspan></text>
+<text y="404.72" font-size="19" fill="#1B2B38"><tspan x="60.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">化量子金鑰分配協定：「案例表協定」與「KEY／CHECK 雙</tspan></text>
+<text y="434.72" font-size="19" fill="#1B2B38"><tspan x="60.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">控制鏈協定」。量子態的製備、暫存與解碼集中在 Alice；</tspan></text>
+<text y="464.72" font-size="19" fill="#1B2B38"><tspan x="60.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">能力受限的 Bob 只需 I／H 操作與 Z 基底量測，量子位元僅</tspan></text>
+<text y="494.72" font-size="19" fill="#1B2B38"><tspan x="60.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">由 Alice 單向傳給 Bob。我們推導兩種協定的編碼規則與正</tspan></text>
+<text y="524.72" font-size="19" fill="#1B2B38"><tspan x="60.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">確性，並分析集體攻擊、截取重送攻擊與特洛伊木馬攻擊。</tspan></text>
+<rect x="600" y="298" width="36" height="36" rx="6" fill="#0B7A85" stroke="none" stroke-width="1.2"/>
+<text y="322.60" font-size="20" fill="#FFFFFF"><tspan x="612.04" font-family="Microsoft JhengHei, sans-serif" font-weight="700">2</tspan></text>
+<text y="324.64" font-size="28" fill="#13324B"><tspan x="650.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">核心資源：四量子位元叢集態</tspan></text>
+<line x1="600" y1="344" x2="1140" y2="344" stroke="#D3DDE5" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="600" y="358" width="540" height="180" rx="8" fill="#E2F1F2" stroke="none" stroke-width="1.2"/>
+<text y="399.12" font-size="24" fill="#13324B"><tspan x="619.36" font-family="Microsoft JhengHei, sans-serif" font-weight="700">|C</tspan><tspan x="642.43" font-family="Cambria Math, serif" font-weight="400">⟩</tspan><tspan x="651.06" font-family="Microsoft JhengHei, sans-serif" font-weight="700"> = ½ ( |0000</tspan><tspan x="789.39" font-family="Cambria Math, serif" font-weight="400">⟩</tspan><tspan x="798.01" font-family="Microsoft JhengHei, sans-serif" font-weight="700"> + |0110</tspan><tspan x="892.12" font-family="Cambria Math, serif" font-weight="400">⟩</tspan><tspan x="900.75" font-family="Microsoft JhengHei, sans-serif" font-weight="700"> + |1001</tspan><tspan x="994.86" font-family="Cambria Math, serif" font-weight="400">⟩</tspan><tspan x="1003.49" font-family="Microsoft JhengHei, sans-serif" font-weight="700"> </tspan><tspan x="1009.49" font-family="Cambria Math, serif" font-weight="400">−</tspan><tspan x="1027.42" font-family="Microsoft JhengHei, sans-serif" font-weight="700"> |1111</tspan><tspan x="1097.59" font-family="Cambria Math, serif" font-weight="400">⟩</tspan><tspan x="1106.21" font-family="Microsoft JhengHei, sans-serif" font-weight="700"> )</tspan></text>
+<circle cx="690" cy="454" r="17" fill="#13324B" stroke="none" stroke-width="1.5"/>
+<text y="458.20" font-size="15" fill="#FFFFFF"><tspan x="685.53" font-family="Microsoft JhengHei, sans-serif" font-weight="700">1</tspan></text>
+<circle cx="760" cy="454" r="17" fill="#13324B" stroke="none" stroke-width="1.5"/>
+<text y="458.20" font-size="15" fill="#FFFFFF"><tspan x="755.53" font-family="Microsoft JhengHei, sans-serif" font-weight="700">2</tspan></text>
+<circle cx="980" cy="454" r="17" fill="#0B7A85" stroke="none" stroke-width="1.5"/>
+<text y="458.20" font-size="15" fill="#FFFFFF"><tspan x="975.53" font-family="Microsoft JhengHei, sans-serif" font-weight="700">1</tspan></text>
+<circle cx="1050" cy="454" r="17" fill="#0B7A85" stroke="none" stroke-width="1.5"/>
+<text y="458.20" font-size="15" fill="#FFFFFF"><tspan x="1045.53" font-family="Microsoft JhengHei, sans-serif" font-weight="700">2</tspan></text>
+<line x1="690" y1="454" x2="760" y2="454" stroke="#13324B" stroke-width="3" stroke-linecap="round"/>
+<line x1="980" y1="454" x2="1050" y2="454" stroke="#0B7A85" stroke-width="3" stroke-linecap="round"/>
+<line x1="800" y1="454" x2="938" y2="454" stroke="#0B7A85" stroke-width="3" stroke-linecap="round"/>
+<polygon points="938.00,454.00 927.96,458.49 927.96,449.51" fill="#0B7A85" stroke="#0B7A85" stroke-width="1" stroke-linejoin="round"/>
+<text y="438.08" font-size="16" fill="#0B7A85"><tspan x="853.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">傳送</tspan></text>
+<text y="497.84" font-size="18" fill="#13324B"><tspan x="683.63" font-family="Microsoft JhengHei, sans-serif" font-weight="700">Alice 保留</tspan></text>
+<text y="497.84" font-size="18" fill="#0B7A85"><tspan x="977.34" font-family="Microsoft JhengHei, sans-serif" font-weight="700">Bob 接收</tspan></text>
+<text y="520.96" font-size="17" fill="#5A6B78"><tspan x="711.40" font-family="Microsoft JhengHei, sans-serif" font-weight="400">每回合 4 顆粒子 → 雙方共享 2 個原始位元</tspan></text>
+<rect x="60" y="560" width="36" height="36" rx="6" fill="#0B7A85" stroke="none" stroke-width="1.2"/>
+<text y="584.60" font-size="20" fill="#FFFFFF"><tspan x="72.04" font-family="Microsoft JhengHei, sans-serif" font-weight="700">3</tspan></text>
+<text y="586.64" font-size="28" fill="#13324B"><tspan x="110.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">系統架構：把量子負擔留給 Alice</tspan></text>
+<line x1="60" y1="606" x2="1140" y2="606" stroke="#D3DDE5" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="60" y="620" width="320" height="220" rx="8" fill="#E9EFF5" stroke="none" stroke-width="1.2"/>
+<rect x="60" y="620" width="320" height="6" rx="0" fill="#13324B" stroke="none" stroke-width="1.2"/>
+<text y="666.40" font-size="30" fill="#13324B"><tspan x="82.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">Alice</tspan></text>
+<rect x="190" y="644" width="160" height="30" rx="15.0" fill="#13324B" stroke="none" stroke-width="1.2"/>
+<text y="665.08" font-size="16" fill="#FFFFFF"><tspan x="222.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">量子能力完整</tspan></text>
+<rect x="84" y="699" width="8" height="8" rx="0" fill="#13324B" stroke="none" stroke-width="1.2"/>
+<text y="707.84" font-size="18" fill="#1B2B38"><tspan x="104.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">製備四粒子叢集態</tspan></text>
+<rect x="84" y="728" width="8" height="8" rx="0" fill="#13324B" stroke="none" stroke-width="1.2"/>
+<text y="736.84" font-size="18" fill="#1B2B38"><tspan x="104.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">暫存尚未量測的粒子</tspan></text>
+<rect x="84" y="757" width="8" height="8" rx="0" fill="#13324B" stroke="none" stroke-width="1.2"/>
+<text y="765.84" font-size="18" fill="#1B2B38"><tspan x="104.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">I／H 閘、Z 基底量測</tspan></text>
+<rect x="84" y="786" width="8" height="8" rx="0" fill="#13324B" stroke="none" stroke-width="1.2"/>
+<text y="794.84" font-size="18" fill="#1B2B38"><tspan x="104.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">Bell 量測（案例表協定）</tspan></text>
+<rect x="84" y="815" width="8" height="8" rx="0" fill="#13324B" stroke="none" stroke-width="1.2"/>
+<text y="823.84" font-size="18" fill="#1B2B38"><tspan x="104.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">古典解碼、重建控制鏈</tspan></text>
+<rect x="820" y="620" width="320" height="220" rx="8" fill="#E2F1F2" stroke="none" stroke-width="1.2"/>
+<rect x="820" y="620" width="320" height="6" rx="0" fill="#0B7A85" stroke="none" stroke-width="1.2"/>
+<text y="666.40" font-size="30" fill="#0B7A85"><tspan x="842.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">Bob</tspan></text>
+<rect x="930" y="644" width="160" height="30" rx="15.0" fill="#0B7A85" stroke="none" stroke-width="1.2"/>
+<text y="665.08" font-size="16" fill="#FFFFFF"><tspan x="962.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">量子能力受限</tspan></text>
+<polyline points="842.00,702.00 847.00,707.00 856.00,696.00" fill="none" stroke="#0B7A85" stroke-width="3" stroke-linejoin="round"/>
+<text y="707.84" font-size="18" fill="#1B2B38"><tspan x="864.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">I／H 單量子位元操作</tspan></text>
+<polyline points="842.00,731.00 847.00,736.00 856.00,725.00" fill="none" stroke="#0B7A85" stroke-width="3" stroke-linejoin="round"/>
+<text y="736.84" font-size="18" fill="#1B2B38"><tspan x="864.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">Z 基底量測</tspan></text>
+<line x1="844" y1="755" x2="855" y2="766" stroke="#9AA8B3" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="855" y1="755" x2="844" y2="766" stroke="#9AA8B3" stroke-width="2.6" stroke-linecap="round"/>
+<text y="765.84" font-size="18" fill="#5A6B78"><tspan x="864.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">不需製備量子態</tspan></text>
+<line x1="844" y1="784" x2="855" y2="795" stroke="#9AA8B3" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="855" y1="784" x2="844" y2="795" stroke="#9AA8B3" stroke-width="2.6" stroke-linecap="round"/>
+<text y="794.84" font-size="18" fill="#5A6B78"><tspan x="864.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">不需反射或重排粒子</tspan></text>
+<line x1="844" y1="813" x2="855" y2="824" stroke="#9AA8B3" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="855" y1="813" x2="844" y2="824" stroke="#9AA8B3" stroke-width="2.6" stroke-linecap="round"/>
+<text y="823.84" font-size="18" fill="#5A6B78"><tspan x="864.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">不需長時間量子記憶</tspan></text>
+<text y="647.84" font-size="18" fill="#0B7A85"><tspan x="492.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">量子通道（單向，不可信）</tspan></text>
+<line x1="396" y1="672" x2="804" y2="672" stroke="#0B7A85" stroke-width="4" stroke-linecap="round"/>
+<polygon points="804.00,672.00 789.39,678.52 789.39,665.48" fill="#0B7A85" stroke="#0B7A85" stroke-width="1" stroke-linejoin="round"/>
+<circle cx="560" cy="672" r="10" fill="#FFFFFF" stroke="#0B7A85" stroke-width="3"/>
+<circle cx="600" cy="672" r="10" fill="#FFFFFF" stroke="#0B7A85" stroke-width="3"/>
+<line x1="680" y1="672" x2="680" y2="702" stroke="#D2712A" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 5"/>
+<rect x="620" y="702" width="120" height="34" rx="17.0" fill="#FBEDE2" stroke="#D2712A" stroke-width="1.2"/>
+<text y="725.46" font-size="17" fill="#D2712A"><tspan x="646.68" font-family="Microsoft JhengHei, sans-serif" font-weight="700">Eve 竊聽</tspan></text>
+<text y="723.20" font-size="15" fill="#D2712A"><tspan x="488.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">攔截、量測、重送</tspan></text>
+<text y="771.84" font-size="18" fill="#13324B"><tspan x="465.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">認證古典通道（雙向，可被竊聽）</tspan></text>
+<line x1="396" y1="790" x2="804" y2="790" stroke="#13324B" stroke-width="3" stroke-linecap="round"/>
+<polygon points="804.00,790.00 791.22,795.71 791.22,784.29" fill="#13324B" stroke="#13324B" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="396.00,790.00 408.78,784.29 408.78,795.71" fill="#13324B" stroke="#13324B" stroke-width="1" stroke-linejoin="round"/>
+<text y="816.08" font-size="16" fill="#5A6B78"><tspan x="467.88" font-family="Microsoft JhengHei, sans-serif" font-weight="400">公開操作紀錄、CHECK 位置與檢查值</tspan></text>
+<rect x="60" y="860" width="36" height="36" rx="6" fill="#0B7A85" stroke="none" stroke-width="1.2"/>
+<text y="884.60" font-size="20" fill="#FFFFFF"><tspan x="72.04" font-family="Microsoft JhengHei, sans-serif" font-weight="700">4</tspan></text>
+<text y="886.64" font-size="28" fill="#13324B"><tspan x="110.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">協定流程：同一資源，兩種解碼架構</tspan></text>
+<line x1="60" y1="906" x2="1140" y2="906" stroke="#D3DDE5" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="60" y="920" width="525" height="372" rx="8" fill="#F4F7FA" stroke="none" stroke-width="1.2"/>
+<rect x="60" y="920" width="525" height="6" rx="0" fill="#13324B" stroke="none" stroke-width="1.2"/>
+<rect x="615" y="920" width="525" height="372" rx="8" fill="#F4F7FA" stroke="none" stroke-width="1.2"/>
+<rect x="615" y="920" width="525" height="6" rx="0" fill="#0B7A85" stroke="none" stroke-width="1.2"/>
+<rect x="80" y="942" width="40" height="40" rx="8" fill="#13324B" stroke="none" stroke-width="1.2"/>
+<text y="970.36" font-size="22" fill="#FFFFFF"><tspan x="92.09" font-family="Microsoft JhengHei, sans-serif" font-weight="700">A</tspan></text>
+<text y="966.88" font-size="26" fill="#13324B"><tspan x="134.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">案例表協定</tspan></text>
+<text y="1008.08" font-size="16" fill="#5A6B78"><tspan x="82.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">Bob 公開每回合的操作，Alice 查表決定自己的操作與解碼</tspan></text>
+<rect x="82" y="1020" width="142" height="52" rx="8" fill="#FFFFFF" stroke="#D3DDE5" stroke-width="1.2"/>
+<text y="1039.08" font-size="16" fill="#1B2B38"><tspan x="100.77" font-family="Microsoft JhengHei, sans-serif" font-weight="700">Bob 隨機 I／H</tspan></text>
+<text y="1061.08" font-size="16" fill="#1B2B38"><tspan x="119.96" font-family="Microsoft JhengHei, sans-serif" font-weight="700">並 Z 量測</tspan></text>
+<line x1="227" y1="1046" x2="250" y2="1046" stroke="#13324B" stroke-width="2" stroke-linecap="round"/>
+<polygon points="250.00,1046.00 241.78,1049.67 241.78,1042.33" fill="#13324B" stroke="#13324B" stroke-width="1" stroke-linejoin="round"/>
+<rect x="253" y="1020" width="142" height="52" rx="8" fill="#FFFFFF" stroke="#D3DDE5" stroke-width="1.2"/>
+<text y="1039.08" font-size="16" fill="#1B2B38"><tspan x="290.53" font-family="Microsoft JhengHei, sans-serif" font-weight="700">Bob 公開</tspan></text>
+<text y="1061.08" font-size="16" fill="#1B2B38"><tspan x="284.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">各回合操作</tspan></text>
+<line x1="398" y1="1046" x2="421" y2="1046" stroke="#13324B" stroke-width="2" stroke-linecap="round"/>
+<polygon points="421.00,1046.00 412.78,1049.67 412.78,1042.33" fill="#13324B" stroke="#13324B" stroke-width="1" stroke-linejoin="round"/>
+<rect x="424" y="1020" width="142" height="52" rx="8" fill="#FFFFFF" stroke="#D3DDE5" stroke-width="1.2"/>
+<text y="1039.08" font-size="16" fill="#1B2B38"><tspan x="458.22" font-family="Microsoft JhengHei, sans-serif" font-weight="700">Alice 查表</tspan></text>
+<text y="1061.08" font-size="16" fill="#1B2B38"><tspan x="455.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">操作、量測</tspan></text>
+<rect x="82" y="1086" width="481" height="32" rx="4" fill="#13324B" stroke="none" stroke-width="1.2"/>
+<text y="1107.08" font-size="16" fill="#FFFFFF"><tspan x="92.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">Bob 操作</tspan></text>
+<text y="1107.08" font-size="16" fill="#FFFFFF"><tspan x="184.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">Alice 操作</tspan></text>
+<text y="1107.08" font-size="16" fill="#FFFFFF"><tspan x="334.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">量測關聯（解碼依據）</tspan></text>
+<rect x="82" y="1118" width="481" height="34" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.2"/>
+<text y="1139.96" font-size="17" fill="#1B2B38"><tspan x="92.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">I</tspan><tspan x="97.21" font-family="Cambria Math, serif" font-weight="400">⊗</tspan><tspan x="114.13" font-family="Microsoft JhengHei, sans-serif" font-weight="700">I</tspan></text>
+<text y="1139.96" font-size="17" fill="#1B2B38"><tspan x="184.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">I</tspan><tspan x="188.83" font-family="Cambria Math, serif" font-weight="400">⊗</tspan><tspan x="205.75" font-family="Microsoft JhengHei, sans-serif" font-weight="400">I，Z 量測</tspan></text>
+<text y="1139.96" font-size="17" fill="#1B2B38"><tspan x="334.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">m1 = m4，m2 = m3</tspan></text>
+<rect x="82" y="1152" width="481" height="34" rx="0" fill="#EDF2F6" stroke="none" stroke-width="1.2"/>
+<text y="1173.96" font-size="17" fill="#1B2B38"><tspan x="92.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">H</tspan><tspan x="105.40" font-family="Cambria Math, serif" font-weight="400">⊗</tspan><tspan x="122.31" font-family="Microsoft JhengHei, sans-serif" font-weight="700">I</tspan></text>
+<text y="1173.96" font-size="17" fill="#1B2B38"><tspan x="184.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">I</tspan><tspan x="188.83" font-family="Cambria Math, serif" font-weight="400">⊗</tspan><tspan x="205.75" font-family="Microsoft JhengHei, sans-serif" font-weight="400">H，Z 量測</tspan></text>
+<text y="1173.96" font-size="17" fill="#1B2B38"><tspan x="334.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">m2 = m3，m1 ⊕ m4 = m2</tspan></text>
+<rect x="82" y="1186" width="481" height="34" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.2"/>
+<text y="1207.96" font-size="17" fill="#1B2B38"><tspan x="92.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">I</tspan><tspan x="97.21" font-family="Cambria Math, serif" font-weight="400">⊗</tspan><tspan x="114.13" font-family="Microsoft JhengHei, sans-serif" font-weight="700">H</tspan></text>
+<text y="1207.96" font-size="17" fill="#1B2B38"><tspan x="184.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">H</tspan><tspan x="196.97" font-family="Cambria Math, serif" font-weight="400">⊗</tspan><tspan x="213.88" font-family="Microsoft JhengHei, sans-serif" font-weight="400">I，Z 量測</tspan></text>
+<text y="1207.96" font-size="17" fill="#1B2B38"><tspan x="334.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">m1 = m4，m2 ⊕ m3 = m1</tspan></text>
+<rect x="82" y="1220" width="481" height="34" rx="0" fill="#EDF2F6" stroke="none" stroke-width="1.2"/>
+<text y="1241.96" font-size="17" fill="#1B2B38"><tspan x="92.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">H</tspan><tspan x="105.40" font-family="Cambria Math, serif" font-weight="400">⊗</tspan><tspan x="122.31" font-family="Microsoft JhengHei, sans-serif" font-weight="700">H</tspan></text>
+<text y="1241.96" font-size="17" fill="#1B2B38"><tspan x="184.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">Bell 量測</tspan></text>
+<text y="1241.96" font-size="17" fill="#1B2B38"><tspan x="334.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">Bell 標籤 = (m1, m2)</tspan></text>
+<text y="1279.20" font-size="15" fill="#5A6B78"><tspan x="82.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">m1、m2：Bob 讀值　m3、m4：Alice 讀值</tspan></text>
+<rect x="635" y="942" width="40" height="40" rx="8" fill="#0B7A85" stroke="none" stroke-width="1.2"/>
+<text y="970.36" font-size="22" fill="#FFFFFF"><tspan x="647.91" font-family="Microsoft JhengHei, sans-serif" font-weight="700">B</tspan></text>
+<text y="966.88" font-size="26" fill="#0B7A85"><tspan x="689.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">KEY／CHECK 雙控制鏈協定</tspan></text>
+<text y="1008.08" font-size="16" fill="#5A6B78"><tspan x="637.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">兩條鏈各自用上一回合的共同編碼 K，決定下一回合操作</tspan></text>
+<rect x="637" y="1036" width="82" height="30" rx="15.0" fill="#D2712A" stroke="none" stroke-width="1.2"/>
+<text y="1057.08" font-size="16" fill="#FFFFFF"><tspan x="663.39" font-family="Microsoft JhengHei, sans-serif" font-weight="700">KEY</tspan></text>
+<rect x="743" y="1032" width="70" height="38" rx="6" fill="#FFFFFF" stroke="#D2712A" stroke-width="2"/>
+<text y="1055.96" font-size="17" fill="#1B2B38"><tspan x="759.39" font-family="Microsoft JhengHei, sans-serif" font-weight="700">IHHI</tspan></text>
+<text y="1088.32" font-size="14" fill="#5A6B78"><tspan x="760.37" font-family="Microsoft JhengHei, sans-serif" font-weight="400">K=10</tspan></text>
+<line x1="817" y1="1051" x2="837" y2="1051" stroke="#D2712A" stroke-width="2" stroke-linecap="round"/>
+<polygon points="837.00,1051.00 829.70,1054.26 829.70,1047.74" fill="#D2712A" stroke="#D2712A" stroke-width="1" stroke-linejoin="round"/>
+<rect x="841" y="1032" width="70" height="38" rx="6" fill="#FFFFFF" stroke="#D2712A" stroke-width="2"/>
+<text y="1055.96" font-size="17" fill="#1B2B38"><tspan x="857.39" font-family="Microsoft JhengHei, sans-serif" font-weight="700">HIIH</tspan></text>
+<text y="1088.32" font-size="14" fill="#5A6B78"><tspan x="858.37" font-family="Microsoft JhengHei, sans-serif" font-weight="400">K=01</tspan></text>
+<line x1="915" y1="1051" x2="935" y2="1051" stroke="#D2712A" stroke-width="2" stroke-linecap="round"/>
+<polygon points="935.00,1051.00 927.70,1054.26 927.70,1047.74" fill="#D2712A" stroke="#D2712A" stroke-width="1" stroke-linejoin="round"/>
+<rect x="939" y="1032" width="70" height="38" rx="6" fill="#FFFFFF" stroke="#D2712A" stroke-width="2"/>
+<text y="1055.96" font-size="17" fill="#1B2B38"><tspan x="955.39" font-family="Microsoft JhengHei, sans-serif" font-weight="700">HIIH</tspan></text>
+<text y="1088.32" font-size="14" fill="#5A6B78"><tspan x="956.37" font-family="Microsoft JhengHei, sans-serif" font-weight="400">K=11</tspan></text>
+<line x1="1013" y1="1051" x2="1033" y2="1051" stroke="#D2712A" stroke-width="2" stroke-linecap="round"/>
+<polygon points="1033.00,1051.00 1025.70,1054.26 1025.70,1047.74" fill="#D2712A" stroke="#D2712A" stroke-width="1" stroke-linejoin="round"/>
+<rect x="1037" y="1032" width="70" height="38" rx="6" fill="#FFFFFF" stroke="#D2712A" stroke-width="2"/>
+<text y="1055.96" font-size="17" fill="#1B2B38"><tspan x="1053.39" font-family="Microsoft JhengHei, sans-serif" font-weight="700">IHHI</tspan></text>
+<text y="1088.32" font-size="14" fill="#5A6B78"><tspan x="1054.37" font-family="Microsoft JhengHei, sans-serif" font-weight="400">K=00</tspan></text>
+<rect x="637" y="1114" width="82" height="30" rx="15.0" fill="#13324B" stroke="none" stroke-width="1.2"/>
+<text y="1135.08" font-size="16" fill="#FFFFFF"><tspan x="651.29" font-family="Microsoft JhengHei, sans-serif" font-weight="700">CHECK</tspan></text>
+<rect x="743" y="1110" width="70" height="38" rx="6" fill="#FFFFFF" stroke="#13324B" stroke-width="2"/>
+<text y="1133.96" font-size="17" fill="#1B2B38"><tspan x="759.39" font-family="Microsoft JhengHei, sans-serif" font-weight="700">HIIH</tspan></text>
+<text y="1166.32" font-size="14" fill="#5A6B78"><tspan x="760.37" font-family="Microsoft JhengHei, sans-serif" font-weight="400">K=00</tspan></text>
+<line x1="817" y1="1129" x2="837" y2="1129" stroke="#13324B" stroke-width="2" stroke-linecap="round"/>
+<polygon points="837.00,1129.00 829.70,1132.26 829.70,1125.74" fill="#13324B" stroke="#13324B" stroke-width="1" stroke-linejoin="round"/>
+<rect x="841" y="1110" width="70" height="38" rx="6" fill="#FFFFFF" stroke="#13324B" stroke-width="2"/>
+<text y="1133.96" font-size="17" fill="#1B2B38"><tspan x="857.39" font-family="Microsoft JhengHei, sans-serif" font-weight="700">IHHI</tspan></text>
+<text y="1166.32" font-size="14" fill="#5A6B78"><tspan x="858.37" font-family="Microsoft JhengHei, sans-serif" font-weight="400">K=11</tspan></text>
+<line x1="915" y1="1129" x2="935" y2="1129" stroke="#13324B" stroke-width="2" stroke-linecap="round"/>
+<polygon points="935.00,1129.00 927.70,1132.26 927.70,1125.74" fill="#13324B" stroke="#13324B" stroke-width="1" stroke-linejoin="round"/>
+<rect x="939" y="1110" width="70" height="38" rx="6" fill="#FFFFFF" stroke="#13324B" stroke-width="2"/>
+<text y="1133.96" font-size="17" fill="#1B2B38"><tspan x="955.39" font-family="Microsoft JhengHei, sans-serif" font-weight="700">IHHI</tspan></text>
+<text y="1166.32" font-size="14" fill="#5A6B78"><tspan x="956.37" font-family="Microsoft JhengHei, sans-serif" font-weight="400">K=01</tspan></text>
+<line x1="1013" y1="1129" x2="1033" y2="1129" stroke="#13324B" stroke-width="2" stroke-linecap="round"/>
+<polygon points="1033.00,1129.00 1025.70,1132.26 1025.70,1125.74" fill="#13324B" stroke="#13324B" stroke-width="1" stroke-linejoin="round"/>
+<rect x="1037" y="1110" width="70" height="38" rx="6" fill="#FFFFFF" stroke="#13324B" stroke-width="2"/>
+<text y="1133.96" font-size="17" fill="#1B2B38"><tspan x="1053.39" font-family="Microsoft JhengHei, sans-serif" font-weight="700">HIIH</tspan></text>
+<text y="1166.32" font-size="14" fill="#5A6B78"><tspan x="1054.37" font-family="Microsoft JhengHei, sans-serif" font-weight="400">K=10</tspan></text>
+<rect x="637" y="1194" width="481" height="30" rx="6" fill="#FFFFFF" stroke="#D3DDE5" stroke-width="1.2"/>
+<text y="1214.08" font-size="16" fill="#1B2B38"><tspan x="721.25" font-family="Microsoft JhengHei, sans-serif" font-weight="700">K 兩位元相同 → 下回合 IHHI；不同 → HIIH</tspan></text>
+<rect x="637" y="1236" width="112.0" height="32" rx="16.0" fill="#FFFFFF" stroke="#0B7A85" stroke-width="1.2"/>
+<text y="1257.70" font-size="15" fill="#0B7A85"><tspan x="648.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">公開初始操作</tspan></text>
+<line x1="753.0" y1="1252" x2="754.68896484375" y2="1252" stroke="#0B7A85" stroke-width="2" stroke-linecap="round"/>
+<polygon points="754.69,1252.00 747.38,1255.26 747.38,1248.74" fill="#0B7A85" stroke="#0B7A85" stroke-width="1" stroke-linejoin="round"/>
+<rect x="758.68896484375" y="1236" width="120.95751953125" height="32" rx="16.0" fill="#FFFFFF" stroke="#0B7A85" stroke-width="1.2"/>
+<text y="1257.70" font-size="15" fill="#0B7A85"><tspan x="769.69" font-family="Microsoft JhengHei, sans-serif" font-weight="700">Alice 重建兩鏈</tspan></text>
+<line x1="883.646484375" y1="1252" x2="885.33544921875" y2="1252" stroke="#0B7A85" stroke-width="2" stroke-linecap="round"/>
+<polygon points="885.34,1252.00 878.03,1255.26 878.03,1248.74" fill="#0B7A85" stroke="#0B7A85" stroke-width="1" stroke-linejoin="round"/>
+<rect x="889.33544921875" y="1236" width="105.82568359375" height="32" rx="16.0" fill="#FFFFFF" stroke="#0B7A85" stroke-width="1.2"/>
+<text y="1257.70" font-size="15" fill="#0B7A85"><tspan x="900.34" font-family="Microsoft JhengHei, sans-serif" font-weight="700">比對 CHECK</tspan></text>
+<line x1="999.1611328125" y1="1252" x2="1000.85009765625" y2="1252" stroke="#0B7A85" stroke-width="2" stroke-linecap="round"/>
+<polygon points="1000.85,1252.00 993.55,1255.26 993.55,1248.74" fill="#0B7A85" stroke="#0B7A85" stroke-width="1" stroke-linejoin="round"/>
+<rect x="1004.85009765625" y="1236" width="113.14990234375" height="32" rx="16.0" fill="#0B7A85" stroke="#0B7A85" stroke-width="1.2"/>
+<text y="1257.70" font-size="15" fill="#FFFFFF"><tspan x="1015.85" font-family="Microsoft JhengHei, sans-serif" font-weight="700">抽驗半數 KEY</tspan></text>
+<rect x="60" y="1310" width="36" height="36" rx="6" fill="#0B7A85" stroke="none" stroke-width="1.2"/>
+<text y="1334.60" font-size="20" fill="#FFFFFF"><tspan x="72.04" font-family="Microsoft JhengHei, sans-serif" font-weight="700">5</tspan></text>
+<text y="1336.64" font-size="28" fill="#13324B"><tspan x="110.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">分析成果（理想條件下的理論值）</tspan></text>
+<line x1="60" y1="1356" x2="1140" y2="1356" stroke="#D3DDE5" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="60" y="1370" width="340" height="200" rx="8" fill="#F4F7FA" stroke="none" stroke-width="1.2"/>
+<rect x="430" y="1370" width="340" height="200" rx="8" fill="#F4F7FA" stroke="none" stroke-width="1.2"/>
+<rect x="800" y="1370" width="340" height="200" rx="8" fill="#F4F7FA" stroke="none" stroke-width="1.2"/>
+<text y="1402.72" font-size="19" fill="#13324B"><tspan x="80.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">截取重送攻擊：偵測率</tspan></text>
+<text y="1431.84" font-size="18" fill="#D2712A"><tspan x="80.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">P</tspan></text>
+<text y="1433.38" font-size="11.16" fill="#D2712A"><tspan x="91.26" font-family="Microsoft JhengHei, sans-serif" font-weight="700">D</tspan></text>
+<text y="1431.84" font-size="18" fill="#D2712A"><tspan x="103.86" font-family="Microsoft JhengHei, sans-serif" font-weight="700"> = 1 </tspan><tspan x="141.54" font-family="Cambria Math, serif" font-weight="400">−</tspan><tspan x="154.99" font-family="Microsoft JhengHei, sans-serif" font-weight="700"> (1/2)</tspan></text>
+<text y="1420.78" font-size="11.16" fill="#D2712A"><tspan x="202.52" font-family="Microsoft JhengHei, sans-serif" font-weight="700">c</tspan></text>
+<line x1="120" y1="1530" x2="378" y2="1530" stroke="#5A6B78" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="120" y1="1530" x2="120" y2="1448" stroke="#5A6B78" stroke-width="1.4" stroke-linecap="round"/>
+<text y="1534.44" font-size="13" fill="#5A6B78"><tspan x="106.47" font-family="Microsoft JhengHei, sans-serif" font-weight="400">0</tspan></text>
+<text y="1495.44" font-size="13" fill="#5A6B78"><tspan x="87.49" font-family="Microsoft JhengHei, sans-serif" font-weight="400">50%</tspan></text>
+<line x1="120" y1="1491.0" x2="378" y2="1491.0" stroke="#D3DDE5" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 4"/>
+<text y="1456.44" font-size="13" fill="#5A6B78"><tspan x="79.95" font-family="Microsoft JhengHei, sans-serif" font-weight="400">100%</tspan></text>
+<line x1="120" y1="1452" x2="378" y2="1452" stroke="#D3DDE5" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 4"/>
+<polyline points="120.00,1530.00 145.80,1491.00 171.60,1471.50 197.40,1461.75 223.20,1456.88 249.00,1454.44 274.80,1453.22 300.60,1452.61 326.40,1452.30 352.20,1452.15 378.00,1452.08" fill="none" stroke="#D2712A" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="120.0" cy="1530.0" r="3.6" fill="#D2712A" stroke="none" stroke-width="1.5"/>
+<text y="1546.44" font-size="13" fill="#5A6B78"><tspan x="116.23" font-family="Microsoft JhengHei, sans-serif" font-weight="400">0</tspan></text>
+<circle cx="145.8" cy="1491.0" r="3.6" fill="#D2712A" stroke="none" stroke-width="1.5"/>
+<circle cx="171.6" cy="1471.5" r="3.6" fill="#D2712A" stroke="none" stroke-width="1.5"/>
+<circle cx="197.4" cy="1461.75" r="3.6" fill="#D2712A" stroke="none" stroke-width="1.5"/>
+<circle cx="223.2" cy="1456.875" r="3.6" fill="#D2712A" stroke="none" stroke-width="1.5"/>
+<circle cx="249.0" cy="1454.4375" r="3.6" fill="#D2712A" stroke="none" stroke-width="1.5"/>
+<text y="1546.44" font-size="13" fill="#5A6B78"><tspan x="245.23" font-family="Microsoft JhengHei, sans-serif" font-weight="400">5</tspan></text>
+<circle cx="274.8" cy="1453.21875" r="3.6" fill="#D2712A" stroke="none" stroke-width="1.5"/>
+<circle cx="300.6" cy="1452.609375" r="3.6" fill="#D2712A" stroke="none" stroke-width="1.5"/>
+<circle cx="326.4" cy="1452.3046875" r="3.6" fill="#D2712A" stroke="none" stroke-width="1.5"/>
+<circle cx="352.2" cy="1452.15234375" r="3.6" fill="#D2712A" stroke="none" stroke-width="1.5"/>
+<circle cx="378.0" cy="1452.076171875" r="3.6" fill="#D2712A" stroke="none" stroke-width="1.5"/>
+<text y="1546.44" font-size="13" fill="#5A6B78"><tspan x="370.47" font-family="Microsoft JhengHei, sans-serif" font-weight="400">10</tspan></text>
+<text y="1563.44" font-size="13" fill="#5A6B78"><tspan x="211.64" font-family="Microsoft JhengHei, sans-serif" font-weight="400">檢查回合數 c</tspan></text>
+<text y="1477.64" font-size="15" fill="#D2712A"><tspan x="226.92" font-family="Microsoft JhengHei, sans-serif" font-weight="700">96.9%</tspan></text>
+<text y="1475.28" font-size="15" fill="#D2712A"><tspan x="327.84" font-family="Microsoft JhengHei, sans-serif" font-weight="700">99.9%</tspan></text>
+<text y="1402.72" font-size="19" fill="#13324B"><tspan x="450.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">三種攻擊的分析結論</tspan></text>
+<rect x="450" y="1420" width="96" height="28" rx="14.0" fill="#FFFFFF" stroke="#13324B" stroke-width="1.2"/>
+<text y="1439.70" font-size="15" fill="#13324B"><tspan x="468.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">集體攻擊</tspan></text>
+<text y="1438.72" font-size="19" fill="#0B7A85"><tspan x="558.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">I(K:E) = 0</tspan></text>
+<text y="1462.32" font-size="14" fill="#5A6B78"><tspan x="558.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">不擾動，就拿不到金鑰資訊</tspan></text>
+<rect x="450" y="1470" width="96" height="28" rx="14.0" fill="#FFFFFF" stroke="#13324B" stroke-width="1.2"/>
+<text y="1489.70" font-size="15" fill="#13324B"><tspan x="468.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">截取重送</tspan></text>
+<text y="1488.72" font-size="19" fill="#0B7A85"><tspan x="558.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">P</tspan></text>
+<text y="1490.35" font-size="11.78" fill="#0B7A85"><tspan x="569.88" font-family="Microsoft JhengHei, sans-serif" font-weight="700">D</tspan></text>
+<text y="1488.72" font-size="19" fill="#0B7A85"><tspan x="580.97" font-family="Microsoft JhengHei, sans-serif" font-weight="700">→ 1</tspan></text>
+<text y="1512.32" font-size="14" fill="#5A6B78"><tspan x="558.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">逃過機率每回合減半</tspan></text>
+<rect x="450" y="1520" width="96" height="28" rx="14.0" fill="#FFFFFF" stroke="#13324B" stroke-width="1.2"/>
+<text y="1539.70" font-size="15" fill="#13324B"><tspan x="460.50" font-family="Microsoft JhengHei, sans-serif" font-weight="700">特洛伊木馬</tspan></text>
+<text y="1538.72" font-size="19" fill="#0B7A85"><tspan x="558.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">無回傳路徑</tspan></text>
+<text y="1562.32" font-size="14" fill="#5A6B78"><tspan x="558.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">單向傳輸，粒子不回傳</tspan></text>
+<text y="1402.72" font-size="19" fill="#13324B"><tspan x="820.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">資源效率</tspan></text>
+<text y="1402.96" font-size="17" fill="#5A6B78"><tspan x="908.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">η = b / q</tspan></text>
+<text y="1404.42" font-size="10.54" fill="#5A6B78"></text>
+<text y="1426.32" font-size="14" fill="#5A6B78"><tspan x="820.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">保留位元 b ÷ 使用量子位元 q</tspan></text>
+<text y="1453.20" font-size="15" fill="#1B2B38"><tspan x="820.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">原始候選位元</tspan></text>
+<rect x="820" y="1462" width="250.0" height="16" rx="3" fill="#5A6B78" stroke="none" stroke-width="1.2"/>
+<text y="1473.96" font-size="17" fill="#5A6B78"><tspan x="1078.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">1/2</tspan></text>
+<text y="1497.20" font-size="15" fill="#1B2B38"><tspan x="820.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">A 案例表（一次檢查）</tspan></text>
+<rect x="820" y="1506" width="125.0" height="16" rx="3" fill="#13324B" stroke="none" stroke-width="1.2"/>
+<text y="1517.96" font-size="17" fill="#13324B"><tspan x="953.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">1/4</tspan></text>
+<text y="1541.20" font-size="15" fill="#1B2B38"><tspan x="820.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">B 雙控制鏈（兩階段檢查）</tspan></text>
+<rect x="820" y="1550" width="62.5" height="16" rx="3" fill="#0B7A85" stroke="none" stroke-width="1.2"/>
+<text y="1561.96" font-size="17" fill="#0B7A85"><tspan x="890.50" font-family="Microsoft JhengHei, sans-serif" font-weight="700">1/8</tspan></text>
+<rect x="60" y="1586" width="1080" height="90" rx="8" fill="#E2F1F2" stroke="none" stroke-width="1.2"/>
+<rect x="60" y="1586" width="8" height="90" rx="0" fill="#0B7A85" stroke="none" stroke-width="1.2"/>
+<text y="1619.36" font-size="22" fill="#0B7A85"><tspan x="88.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">結論</tspan></text>
+<text y="1615.84" font-size="18" fill="#1B2B38"><tspan x="160.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">兩種協定都讓 Bob 只需 I／H 與 Z 量測、無需量子記憶或重排粒子；案例表協定簡化量測關聯的判讀，雙控制鏈協定則</tspan></text>
+<text y="1643.84" font-size="18" fill="#1B2B38"><tspan x="160.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">把金鑰生成與安全檢查分流管理，並支援延後解碼。</tspan></text>
+<text y="1671.20" font-size="15" fill="#5A6B78"><tspan x="160.00" font-family="Microsoft JhengHei, sans-serif" font-weight="400">限制：分析建立於理想、無雜訊條件；後續將納入通道雜訊、有限金鑰長度與實驗驗證。</tspan></text>
+</svg>
