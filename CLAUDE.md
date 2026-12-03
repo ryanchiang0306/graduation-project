@@ -95,7 +95,7 @@
 - **協定 A** `cluster_dual_chain`:ideal(N≥1024 金鑰一致)、intercept(Table 3、必被抓)、真網路 e2e 測試都通過
 - `qmath` 慣例:qubit 索引 0 = 張量積最左 = 最高位元,容差 `1e-12`
 
-啟動:單機 `python -m core.runtime all`;兩台見 `docs/30-demo-runbook.md`「啟動」。前端要先 `cd web; npm ci; npm run build`。
+啟動:雙擊 `demo.cmd`(單機)或 `demo-pc1.cmd` / `demo-pc2.cmd`(兩台)。底層是 `start.ps1` → `python -m core.runtime all|pc1|bob`。
 
 ### 還沒做 / 要注意
 

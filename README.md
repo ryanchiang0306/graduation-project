@@ -87,22 +87,14 @@ npm run build
 Copy-Item .env.example .env
 ```
 
-### 啟動
+### 啟動(Demo)
 
-單機預演(一個指令開齊 Substrate、Channel、Alice、Bob,全部綁 127.0.0.1):
+**雙擊 `demo.cmd` 就好。** 第一次會自動裝套件、建置前端,接著開好 Stage 和 Alice 畫面。
+手機連同一個 Wi-Fi,掃 Stage 上的 QR code 就是 Eve。Windows 跳防火牆視窗按「允許」。
 
-```powershell
-python -m core.runtime all
-```
+兩台電腦版:PC1 雙擊 `demo-pc1.cmd`,PC2 雙擊 `demo-pc2.cmd`,再輸入 PC1 視窗印出的 IP。
 
-兩台電腦(先改好兩台的 `.env`):
-
-| 機器 | 指令 |
-|---|---|
-| PC1 | `python -m core.substrate`、`python -m core.channel`、`python -m core.runtime alice`(各開一個終端機) |
-| PC2 | `python -m core.runtime bob` |
-
-畫面:Stage 投影 `http://<CHANNEL_HOST>:8080/`、Eve 手機 `/eve`(Stage 上有 QR code)、Alice `http://<ALICE_HOST>:8001/`(按「開始」)、Bob `http://<BOB_HOST>:8002/`。
+細節與講稿見 [`docs/30-demo-runbook.md`](docs/30-demo-runbook.md)。
 
 ## 現在的進度
 

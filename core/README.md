@@ -11,7 +11,7 @@
 | `protocol_base/` | 協定介面、共用型別、後處理(Hamming 協調、Toeplitz 雜湊、暫定安全界限)、協定載入 | — |
 | `runtime/` | 兩方共用流程(run.params → 傳輸 → 測試 → 後處理)、Alice/Bob 程式 | `python -m core.runtime alice\|bob\|all\|local` |
 
-`python -m core.runtime all` 在單機開齊四個服務(預演用);`local [N]` 不開網路,直接在記憶體跑一次並印結果。
+`python -m core.runtime all` 在單機開齊四個服務;`pc1` 開 PC1 的三個服務;都綁 0.0.0.0 並自動偵測區網 IP 給 Eve 的 QR。`local [N]` 不開網路,直接在記憶體跑一次並印結果。平常用 repo 根目錄的 `demo*.cmd` 啟動。
 
 ## 硬規則
 
