@@ -3,7 +3,7 @@
  * 兩個協定吃同一份 schema,所以這裡不認協定 id;協定專屬資訊只從 extra 讀。
  */
 import type {
-  AnnouncePublished, Bit, GateRef, KeyFinal, LqkdEvent, Matrix, PacketTapped,
+  AnnouncePublished, Bit, Extra, GateRef, KeyFinal, LqkdEvent, Matrix, PacketTapped,
   PostprocessStep, RunAborted, RunStarted, TestResultData,
 } from "./types";
 
@@ -44,7 +44,7 @@ export interface RunView {
   lastSentSeq: number;          // 給封包動畫判斷「新封包」
   chainsPublic: string | null;  // "KCKK..." 由公布訊息 extra 取得
   initialBits: Record<string, number> | null;
-  announcements: AnnouncePublished[];
+  announcements: (AnnouncePublished & Extra)[];
   tests: Partial<Record<"check" | "key_sample", TestResultData & { actor: string }>>;
   post: (PostprocessStep & { actor: string })[];
   keyFinal: KeyFinal | null;

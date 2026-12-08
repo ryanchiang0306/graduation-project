@@ -7,7 +7,7 @@
 | 資料夾 | 擁有者 | 狀態 |
 |---|---|---|
 | `cluster_dual_chain/` | ryanchiang | 已實作,ideal / intercept 測試通過 |
-| `<協定 B 待定>/` | LJLiu | **協定還沒選** |
+| `case_chart/` | ryanchiang | 協定 B(書面報告 §3.3 案例表協定),ideal / intercept 測試通過 |
 
 ## 鐵則
 

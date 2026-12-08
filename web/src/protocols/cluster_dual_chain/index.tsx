@@ -47,6 +47,8 @@ function Announcements(view: RunView) {
 }
 
 export const clusterDualChain: ProtocolView = {
+  name: T.name,
+  chained: true,
   resource: RESOURCE,
   resourceCard: ResourceCard,
   announcements: Announcements,

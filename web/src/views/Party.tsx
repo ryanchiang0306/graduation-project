@@ -33,7 +33,7 @@ function lastWith(rounds: RoundView[], who: "alice" | "bob"): RoundView | null {
   return null;
 }
 
-function SideDetail({ r, who }: { r: RoundView | null; who: "alice" | "bob" }) {
+function SideDetail({ r, who, chained }: { r: RoundView | null; who: "alice" | "bob"; chained: boolean }) {
   const s = r?.[who] ?? null;
   const handles = who === "alice" ? r?.aliceHandles : r?.bobHandles;
   return (
@@ -45,9 +45,11 @@ function SideDetail({ r, who }: { r: RoundView | null; who: "alice" | "bob" }) {
         </span>
       </div>
       <PanelSection label={S.chain.label}><ChainBadge chain={s?.chain ?? r?.publicChain ?? null} full /></PanelSection>
-      <PanelSection label={S.field.controlBit}>
-        <ControlBitView from={s?.control_bit ?? null} to={s?.next_bit ?? null} />
-      </PanelSection>
+      {chained && (
+        <PanelSection label={S.field.controlBit}>
+          <ControlBitView from={s?.control_bit ?? null} to={s?.next_bit ?? null} />
+        </PanelSection>
+      )}
       <PanelSection label={S.field.matrix}>
         {s?.matrix ? (
           <details className="group">
@@ -65,7 +67,49 @@ function SideDetail({ r, who }: { r: RoundView | null; who: "alice" | "bob" }) {
   );
 }
 
-function StartControl({ status, transmitting }: { status: Status | null; transmitting: boolean }) {
+/** Alice 畫面上方的協定名稱:點下去選協定(執行中鎖住,Bob 自動跟著 Alice 的選擇) */
+function ProtocolSwitch({ ids, chosen, title, locked, onPick }: {
+  ids: string[]; chosen: string; title: string; locked: boolean; onPick: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  useEffect(() => { if (locked) setOpen(false); }, [locked]);
+  return (
+    <div ref={box} className="relative">
+      <button type="button" aria-haspopup="listbox" aria-expanded={open} disabled={locked}
+              title={locked ? S.header.switchLocked : S.header.switchHint}
+              className="group flex items-center gap-2 rounded-md px-1 text-left text-xl font-bold hover:text-accent disabled:cursor-default disabled:hover:text-fg-primary"
+              onClick={() => setOpen((x) => !x)}>
+        {title}
+        {!locked && <span aria-hidden className="text-base text-fg-faint group-hover:text-accent">▾</span>}
+      </button>
+      {open && (
+        <ul role="listbox" aria-label={S.header.switchTitle}
+            className="glass absolute left-0 top-full z-30 mt-1 flex min-w-72 flex-col gap-1 rounded-lg border border-line p-1.5 shadow-panel">
+          {ids.map((id) => (
+            <li key={id} role="option" aria-selected={id === chosen}>
+              <button type="button"
+                      className={`w-full rounded-md px-3 py-2 text-left text-base ${id === chosen ? "bg-accent/15 font-bold text-accent" : "hover:bg-bg-raised"}`}
+                      onClick={() => { onPick(id); setOpen(false); }}>
+                {PROTOCOL_VIEWS[id]?.name ?? id}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function StartControl({ status, transmitting, protocol }: { status: Status | null; transmitting: boolean; protocol: string }) {
   const [n, setN] = useState("1024");
   const [delay, setDelay] = useState<number>(S.control.speeds[1].ms);
   // 伺服器目前的節奏:POST 回應立刻更新,輪詢 /api/status 補上別的分頁改的
@@ -79,7 +123,7 @@ function StartControl({ status, transmitting }: { status: Status | null; transmi
   const start = async () => {
     setErr(null);
     const r = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" },
-                                        body: JSON.stringify({ rounds_n: Number(n), delay_ms: delay }) });
+                                        body: JSON.stringify({ protocol, rounds_n: Number(n), delay_ms: delay }) });
     const body = await r.json().catch(() => ({}));
     if (!r.ok) setErr(body.error ?? S.control.busy);
   };
@@ -127,7 +171,16 @@ export function Party({ role }: { role: "alice" | "bob" }) {
   const { view, online } = useEventStream(role);
   const reduced = useReducedMotion();
   const status = useJson<Status>("/api/status", 2000);
-  const pv = view.protocol ? PROTOCOL_VIEWS[view.protocol] : undefined;
+  // Alice 選的協定:沒選過就跟著最近一次 run,再不然用協定 A
+  const ids = (status?.protocols ?? []).filter((id) => id in PROTOCOL_VIEWS)
+    .sort((x, y) => PROTOCOL_VIEWS[x].name.localeCompare(PROTOCOL_VIEWS[y].name));
+  const [picked, setPicked] = useState<string | null>(null);
+  const chosen = picked ?? view.protocol ?? (ids.includes("cluster_dual_chain") ? "cluster_dual_chain" : ids[0] ?? "cluster_dual_chain");
+  const running = !!status?.running;
+  const pv = PROTOCOL_VIEWS[view.started ? view.protocol ?? chosen : chosen];
+  const chained = pv?.chained ?? true;
+  const title = view.started && view.protocol === chosen ? view.started.spec.display_name_zh
+    : role === "alice" ? PROTOCOL_VIEWS[chosen]?.name ?? S.app : view.started?.spec.display_name_zh ?? S.app;
   const n = view.started?.params.rounds_n ?? 0;
   const cur = view.rounds[view.currentRound - 1] ?? null;
   // 點時間軸可以鎖定一輪;沒鎖定就跟著最新的進度走
@@ -157,18 +210,20 @@ export function Party({ role }: { role: "alice" | "bob" }) {
         <Showcase open={show} viewer={role} onClose={() => setShow(false)} />
         <span className="h-8 w-px bg-line" aria-hidden />
         <span className="flex flex-col leading-tight">
-          <span className="text-xl font-bold">{view.started?.spec.display_name_zh ?? S.app}</span>
+          {role === "alice" && ids.length > 1
+            ? <ProtocolSwitch ids={ids} chosen={chosen} title={title} locked={running} onPick={setPicked} />
+            : <span className="text-xl font-bold">{title}</span>}
           <span className="font-mono text-sm text-fg-faint">{view.runId ?? S.header.idle}</span>
         </span>
         {n > 0 && <span className="rounded-full border border-accent/50 bg-accent/10 px-3 py-0.5 font-mono text-accent">{fmt(S.header.round, { i: view.currentRound, n })}</span>}
         {view.paused && <PausedBadge />}
         <ConnDot online={online} />
-        {role === "alice" && <StartControl status={status} transmitting={phase(view) === "transmit"} />}
+        {role === "alice" && <StartControl status={status} transmitting={phase(view) === "transmit"} protocol={chosen} />}
       </>}
       alice={
         <Panel title={S.panel.alice} accent="alice">
           {!pv?.resource && pv?.resourceCard?.()}
-          <SideDetail r={aliceFocus} who="alice" />
+          <SideDetail r={aliceFocus} who="alice" chained={chained} />
           {role === "alice" && mine.length > 0 && (
             <div className="flex flex-col gap-1"><span className="text-sm text-fg-muted">{S.story.myBits}</span><BitString bits={mine} group={8} /></div>
           )}
@@ -196,7 +251,7 @@ export function Party({ role }: { role: "alice" | "bob" }) {
                         onClick={() => setPinned(null)}>{S.story.follow}</button>
               ) : <span className="ml-auto text-sm text-fg-faint">{S.story.hint}</span>}
             </div>
-            <QuantumStory resource={pv.resource} round={storyFocus} viewer={role} />
+            <QuantumStory resource={pv.resource} round={storyFocus} viewer={role} chained={chained} />
             <PanelSection label={S.field.publicRho}><DensityMatrixView rho={storyFocus?.publicRho ?? null} label="ρ_B" /></PanelSection>
           </>) : (
             <PanelSection label={S.field.publicRho}><DensityMatrixView rho={cur?.publicRho ?? null} label="ρ_B" /></PanelSection>
@@ -208,7 +263,7 @@ export function Party({ role }: { role: "alice" | "bob" }) {
       }
       bob={
         <Panel title={S.panel.bob} accent="bob">
-          <SideDetail r={bobFocus} who="bob" />
+          <SideDetail r={bobFocus} who="bob" chained={chained} />
           {role === "bob" && mine.length > 0 && (
             <div className="flex flex-col gap-1"><span className="text-sm text-fg-muted">{S.story.myBits}</span><BitString bits={mine} group={8} /></div>
           )}
@@ -222,9 +277,9 @@ export function Party({ role }: { role: "alice" | "bob" }) {
         {status?.last && <div className="text-sm text-fg-muted">{S.control.lastKey}:{status.last.key_length}</div>}
       </>}
     />
-    <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)}
+    {chained && <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)}
                focus={roundFocus(sheetRound?.[role] ?? null, role)}
-               nowLabel={fmt(S.sheet.nowRound, { i: sheetRound?.round ?? "—" })} />
+               nowLabel={fmt(S.sheet.nowRound, { i: sheetRound?.round ?? "—" })} />}
     </div>
   );
 }

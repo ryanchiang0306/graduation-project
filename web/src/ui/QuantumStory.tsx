@@ -118,8 +118,10 @@ function Formula({ children, on = false }: { children: ReactNode; on?: boolean }
  * 一輪的完整故事:Alice 製備 → 通道 → Bob 套閘 → Bob 測量塌縮 → Alice 解碼。
  * 只用這個畫面本來就收得到的資料;看不到的步驟直接說看不到。
  */
-export function QuantumStory({ resource, round, viewer }: {
+export function QuantumStory({ resource, round, viewer, chained = true }: {
   resource: QResource; round: RoundView | null; viewer: "alice" | "bob";
+  /** false:非鍊式協定,沒有 control bit(文字改說「Bob 隨機選」) */
+  chained?: boolean;
 }) {
   const got = round?.bob?.outcome ?? null;
   const phase = useCollapse(`${round?.round ?? 0}:${got?.join("") ?? ""}`, !!(round?.bob?.matrix && got));
@@ -160,7 +162,7 @@ export function QuantumStory({ resource, round, viewer }: {
         ) : (
           <>
             <Step n={3} title={S.story.s3} tone="bob">
-              <Note>{fmt(S.story.s3note, { s: bob?.control_bit ?? "?", gate: bob?.matrix?.label ?? "?" })}</Note>
+              <Note>{fmt(chained ? S.story.s3note : S.story.s3noteFlat, { s: bob?.control_bit ?? "?", gate: bob?.matrix?.label ?? "?" })}</Note>
               {/* 分支塌縮:測量前四列同時存在(半透明)→ 掃描線 → 只留測到的那一列 */}
               <div role="table" className="flex flex-col gap-1">
                 <div role="row" className="grid grid-cols-[6rem_4.5rem_1fr] gap-2 px-3 text-sm text-fg-muted">
@@ -213,10 +215,10 @@ export function QuantumStory({ resource, round, viewer }: {
           <Step n={5} title={S.story.s5} tone="faint" last><Note>{S.story.waitAlice}</Note></Step>
         ) : (
           <Step n={5} title={S.story.s5} tone="alice" last>
-            <Note>{S.story.s5note}</Note>
+            <Note>{chained ? S.story.s5note : S.story.s5noteFlat}</Note>
             <Formula>
               <span className="flex flex-wrap items-baseline gap-x-3">
-                <ControlBitView from={alice.control_bit} />
+                {chained && <ControlBitView from={alice.control_bit} />}
                 <span className="font-mono text-lg">
                   {fmt(S.story.s5line, { gate: alice.matrix.label, a: (alice.outcome ?? []).join("") || "?",
                                          k: (alice.bits ?? []).join("") || "?" })}
