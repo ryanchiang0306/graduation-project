@@ -6,7 +6,8 @@ WebSocket 端點:
 - /ws/eve     手機 Eve 的 tap
 
 HTTP:
-- /api/info   綁定 IP、Eve 網址(給 Stage 畫 QR code)
+- /api/info   綁定 IP、Eve 網址(給 Stage 畫 QR code)、下次要跑的協定(selected)
+- /api/protocol  POST {protocol}:切換下次要跑的協定(Stage / Alice 畫面點標題)
 - 其他路徑    web/dist 的靜態檔(Stage 在 /、Eve 在 /eve)
 
 Channel 沒有 CLASSICAL_MAC_KEY:它只轉送古典訊息,改不了也偽造不了。
@@ -221,10 +222,24 @@ def create_app(
 
     # ------------------------------------------------------------ HTTP
 
+    # 下一次 run 要跑的協定。Stage(投影)與 Alice 畫面都能點標題切換,存在這裡讓兩邊同步;
+    # 只影響「下次按開始」用哪個協定,不影響進行中的 run,也不是協定步驟
+    protocols = list((info or {}).get("protocols") or [])
+    selected = {"id": "cluster_dual_chain" if "cluster_dual_chain" in protocols
+                else (protocols[0] if protocols else None)}
+
     @app.get("/api/info")
     def api_info() -> JSONResponse:
         return JSONResponse({**(info or {}), "run_id": core.run_id,
-                             "eve_controller": tap.controller()})
+                             "eve_controller": tap.controller(), "selected": selected["id"]})
+
+    @app.post("/api/protocol")
+    def api_protocol(body: dict | None = None) -> JSONResponse:
+        pid = (body or {}).get("protocol")
+        if not isinstance(pid, str) or pid not in protocols:
+            return JSONResponse({"ok": False, "error": f"未知協定 {pid}"}, status_code=400)
+        selected["id"] = pid
+        return JSONResponse({"ok": True, "selected": pid})
 
     if web_dist.is_dir():
         assets = web_dist / "assets"

@@ -8,7 +8,8 @@
 - 用自己的 token 呼叫 Substrate
 - 提供網頁(web/dist 的 alice / bob 畫面)與 /ws/events(轉接 Channel 的私有串流)
 
-Alice 另外有 POST /api/run 開始一次 run、POST /api/pace 在 run 中改速度或暫停;
+Alice 另外有 POST /api/run 開始一次 run、POST /api/pace 在 run 中改速度或暫停、
+POST /api/protocol 切換下次要跑的協定(轉給 Channel 保存,Stage 畫面也看得到);
 Bob 一直在背景等 run.params。
 """
 from __future__ import annotations
@@ -20,6 +21,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+import httpx
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -96,6 +98,26 @@ class PartyService:
         threading.Thread(target=work, daemon=True, name="alice-run").start()
         return True
 
+    # ---- 下一次要跑的協定:存在 Channel,Stage 與 Alice 畫面都能切換(兩邊同步)
+    def _channel_http(self) -> str:
+        return self.channel_url.replace("ws://", "http://", 1)
+
+    def selected_protocol(self) -> str | None:
+        try:
+            r = httpx.get(f"{self._channel_http()}/api/info", timeout=1.0, trust_env=False)
+            pid = r.json().get("selected")
+        except (httpx.HTTPError, ValueError):
+            return None
+        return pid if pid in self.protocols else None
+
+    def select_protocol(self, pid: str) -> bool:
+        try:
+            r = httpx.post(f"{self._channel_http()}/api/protocol", json={"protocol": pid},
+                           timeout=2.0, trust_env=False)
+        except httpx.HTTPError:
+            return False
+        return r.status_code == 200
+
     def set_pace(self, delay_ms: int | None, paused: bool | None) -> None:
         """run 進行中改速度或暫停;沒在跑時只是記下來(下次開始會用新的 delay_ms)。"""
         self.pacer.set(None if delay_ms is None else min(max(delay_ms, 0), MAX_DELAY_MS) / 1000,
@@ -128,6 +150,7 @@ class PartyService:
             last["key_length"] = len(self.last.key) if self.last.key else 0
         return {"role": self.role, "running": self.busy.locked(), "progress": self.progress,
                 "protocols": sorted(self.protocols), "last": last,
+                "selected": self.selected_protocol() if self.role == "alice" else None,
                 "pace": self.pacer.to_json() if self.role == "alice" else None}
 
 
@@ -147,7 +170,7 @@ def create_app(service: PartyService, web_dist: Path = WEB_DIST) -> FastAPI:
         @app.post("/api/run")
         def start(body: dict | None = None) -> JSONResponse:
             body = body or {}
-            pid = body.get("protocol") or sorted(service.protocols)[0]
+            pid = body.get("protocol") or service.selected_protocol() or sorted(service.protocols)[0]
             n = body.get("rounds_n")
             delay = body.get("delay_ms")
             if pid not in service.protocols:
@@ -162,6 +185,17 @@ def create_app(service: PartyService, web_dist: Path = WEB_DIST) -> FastAPI:
             ok = service.start_run(pid, n, delay)
             return JSONResponse({"ok": ok, "error": None if ok else "已有 run 在進行"},
                                 status_code=200 if ok else 409)
+
+        @app.post("/api/protocol")
+        def protocol(body: dict | None = None) -> JSONResponse:
+            pid = (body or {}).get("protocol")
+            if not isinstance(pid, str) or pid not in service.protocols:
+                return JSONResponse({"ok": False, "error": f"未知協定 {pid}"}, status_code=400)
+            if service.busy.locked():
+                return JSONResponse({"ok": False, "error": "執行中不能切換協定"}, status_code=409)
+            if not service.select_protocol(pid):
+                return JSONResponse({"ok": False, "error": "連不到 Channel"}, status_code=502)
+            return JSONResponse({"ok": True, "selected": pid})
 
         @app.post("/api/pace")
         def pace(body: dict | None = None) -> JSONResponse:

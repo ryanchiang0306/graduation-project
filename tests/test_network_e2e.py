@@ -70,7 +70,8 @@ def deployment():
     core = ChannelCore(HttpSubstrateClient(f"http://127.0.0.1:{sp}", "s-channel", "channel"),
                        REGISTRY, EventHub(), EveTap(decision_timeout_ms=2000))
     with _Server(substrate_app(Substrate(REGISTRY), tokens), sp), \
-         _Server(channel_app(core, {"alice": "c-alice", "bob": "c-bob"}, {"eve_url": "x"}), cp):
+         _Server(channel_app(core, {"alice": "c-alice", "bob": "c-bob"},
+                             {"eve_url": "x", "protocols": sorted(protos)}), cp):
         bob = PartyService("bob", env, protos, timeout=20)
         alice = PartyService("alice", env, protos, timeout=20)
         threading.Thread(target=bob.serve_forever, daemon=True).start()
@@ -210,3 +211,25 @@ def test_api_pace_validates_and_reports(deployment):
     assert r.status_code == 200 and r.json()["pace"] == {"delay_ms": 4000, "paused": False}
     assert httpx.get(f"{base}/api/status", trust_env=False).json()["pace"]["delay_ms"] == 4000
     httpx.post(f"{base}/api/pace", json={"delay_ms": 0}, trust_env=False)
+
+
+def test_protocol_switch_shared_by_stage_and_alice(deployment):
+    """Stage(Channel)與 Alice 畫面點標題切換的是同一個選擇;/api/run 不帶協定就跑選到的那個。"""
+    alice, bob = deployment["alice"], deployment["bob"]
+    stage = f"http://127.0.0.1:{deployment['channel']}"
+    base = f"http://127.0.0.1:{deployment['alice_port']}"
+    assert httpx.get(f"{stage}/api/info", trust_env=False).json()["selected"] == "cluster_dual_chain"
+    assert httpx.post(f"{stage}/api/protocol", json={"protocol": "nope"}, trust_env=False).status_code == 400
+
+    assert httpx.post(f"{stage}/api/protocol", json={"protocol": "case_chart"}, trust_env=False).json()["ok"]
+    assert httpx.get(f"{base}/api/status", trust_env=False).json()["selected"] == "case_chart"
+    assert httpx.post(f"{base}/api/protocol", json={"protocol": "cluster_dual_chain"},
+                      trust_env=False).json()["ok"]
+    assert httpx.get(f"{stage}/api/info", trust_env=False).json()["selected"] == "cluster_dual_chain"
+
+    httpx.post(f"{base}/api/protocol", json={"protocol": "case_chart"}, trust_env=False)
+    r = httpx.post(f"{base}/api/run", json={}, trust_env=False)
+    assert r.status_code == 200 and r.json()["ok"]
+    _wait_done(alice, bob)
+    assert alice.last is not None and alice.last.status == "ok", alice.last
+    assert bob.last is not None and bob.last.status == "ok" and alice.last.key == bob.last.key

@@ -5,9 +5,9 @@ import { PROTOCOL_VIEWS } from "../protocols";
 import { useEventStream } from "../lib/stream";
 import { fmt, ProtocolIntro, RoundTimeline, RuleSheet, S, StatTile } from "../ui";
 import { themes } from "../ui/tokens";
-import { ConnDot, PausedBadge, Rates, ResultTiles, useJson } from "./common";
+import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, ResultTiles, useJson } from "./common";
 
-type Info = { eve_url?: string; run_id?: string | null };
+type Info = { eve_url?: string; run_id?: string | null; protocols?: string[]; selected?: string | null };
 
 function eveUrl(info: Info | null): string {
   const fromServer = info?.eve_url;
@@ -30,9 +30,18 @@ function Qr({ url }: { url: string }) {
 export function Stage() {
   const { view, online } = useEventStream("public");
   const [sheet, setSheet] = useState(false);
-  const info = useJson<Info>("/api/info", 5000);
+  const info = useJson<Info>("/api/info", 2000);
   const url = eveUrl(info);
   const ph = phase(view);
+  // 點標題切換下次要跑的協定(存在 Channel,Alice 畫面同步);run 進行中鎖住
+  const ids = protocolIds(info?.protocols);
+  const [picked, setPicked] = useState<string | null>(null);
+  useEffect(() => setPicked(null), [info?.selected]);
+  const chosen = picked ?? info?.selected ?? view.protocol ?? "cluster_dual_chain";
+  const busy = ph === "transmit" || ph === "test" || ph === "post";
+  const shown = busy ? view.protocol ?? chosen : chosen;
+  const title = view.started && view.protocol === shown ? view.started.spec.display_name_zh
+    : PROTOCOL_VIEWS[shown]?.name ?? S.app;
   const n = view.started?.params.rounds_n ?? 0;
   const sent = view.currentRound;
   const chains = view.chainsPublic;
@@ -42,7 +51,10 @@ export function Stage() {
     <div className="flex h-full flex-col gap-4 p-5 pb-12 text-xl">
       <header className="flex items-end gap-6 pb-1">
         <div className="flex flex-col">
-          <h1 className="text-3xl font-bold">{view.started?.spec.display_name_zh ?? S.app}</h1>
+          {ids.length > 1
+            ? <h1><ProtocolSwitch large ids={ids} chosen={chosen} title={title} locked={busy}
+                                  onPick={(id) => { setPicked(id); void pickProtocol(id); }} /></h1>
+            : <h1 className="text-3xl font-bold">{title}</h1>}
           <span className="font-mono text-base text-fg-faint">{view.runId ?? S.header.idle}</span>
         </div>
         {view.paused && <PausedBadge large />}
@@ -77,7 +89,7 @@ export function Stage() {
         </aside>
       </div>
       {/* 公開畫面看不到 control bit,所以不亮任何一列 */}
-      {(view.protocol ? PROTOCOL_VIEWS[view.protocol]?.chained ?? true : true) && (
+      {(PROTOCOL_VIEWS[shown]?.chained ?? true) && (
         <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)} />
       )}
     </div>

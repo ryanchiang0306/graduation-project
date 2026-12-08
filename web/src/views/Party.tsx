@@ -8,12 +8,12 @@ import {
   MatrixView, PacketFlight, PacketInspector, Panel, Showcase, PanelSection, QuantumStory, QubitChip, RoundTimeline, S, Shell, StatTile,
   roundFocus, RuleSheet, STORY_PACE_MS, useReducedMotion,
 } from "../ui";
-import { ConnDot, PausedBadge, Rates, ResultTiles, useJson } from "./common";
+import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, ResultTiles, useJson } from "./common";
 
 type Pace = { delay_ms: number; paused: boolean };
 type Status = { role: string; running: boolean; progress: number; protocols: string[];
                 last: { status: string; reason: string | null; key_length: number } | null;
-                pace: Pace | null };
+                pace: Pace | null; selected?: string | null };
 
 /** 值變了不立刻換,距離上次換至少隔 holdMs;中間跳過的值直接略過,永遠追到最新 */
 function usePaced<T>(latest: T, holdMs: number): T {
@@ -63,48 +63,6 @@ function SideDetail({ r, who, chained }: { r: RoundView | null; who: "alice" | "
       </PanelSection>
       <PanelSection label={S.field.outcome}><BitString bits={s?.outcome ?? null} tiles /></PanelSection>
       <PanelSection label={S.field.bits}><BitString bits={s?.bits ?? null} tiles /></PanelSection>
-    </div>
-  );
-}
-
-/** Alice 畫面上方的協定名稱:點下去選協定(執行中鎖住,Bob 自動跟著 Alice 的選擇) */
-function ProtocolSwitch({ ids, chosen, title, locked, onPick }: {
-  ids: string[]; chosen: string; title: string; locked: boolean; onPick: (id: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
-  }, [open]);
-  useEffect(() => { if (locked) setOpen(false); }, [locked]);
-  return (
-    <div ref={box} className="relative">
-      <button type="button" aria-haspopup="listbox" aria-expanded={open} disabled={locked}
-              title={locked ? S.header.switchLocked : S.header.switchHint}
-              className="group flex items-center gap-2 rounded-md px-1 text-left text-xl font-bold hover:text-accent disabled:cursor-default disabled:hover:text-fg-primary"
-              onClick={() => setOpen((x) => !x)}>
-        {title}
-        {!locked && <span aria-hidden className="text-base text-fg-faint group-hover:text-accent">▾</span>}
-      </button>
-      {open && (
-        <ul role="listbox" aria-label={S.header.switchTitle}
-            className="glass absolute left-0 top-full z-30 mt-1 flex min-w-72 flex-col gap-1 rounded-lg border border-line p-1.5 shadow-panel">
-          {ids.map((id) => (
-            <li key={id} role="option" aria-selected={id === chosen}>
-              <button type="button"
-                      className={`w-full rounded-md px-3 py-2 text-left text-base ${id === chosen ? "bg-accent/15 font-bold text-accent" : "hover:bg-bg-raised"}`}
-                      onClick={() => { onPick(id); setOpen(false); }}>
-                {PROTOCOL_VIEWS[id]?.name ?? id}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }
@@ -172,10 +130,12 @@ export function Party({ role }: { role: "alice" | "bob" }) {
   const reduced = useReducedMotion();
   const status = useJson<Status>("/api/status", 2000);
   // Alice 選的協定:沒選過就跟著最近一次 run,再不然用協定 A
-  const ids = (status?.protocols ?? []).filter((id) => id in PROTOCOL_VIEWS)
-    .sort((x, y) => PROTOCOL_VIEWS[x].name.localeCompare(PROTOCOL_VIEWS[y].name));
+  const ids = protocolIds(status?.protocols);
+  // 選擇存在 Channel(Stage 投影畫面也能切換);點了先樂觀顯示,等 /api/status 帶回新值
   const [picked, setPicked] = useState<string | null>(null);
-  const chosen = picked ?? view.protocol ?? (ids.includes("cluster_dual_chain") ? "cluster_dual_chain" : ids[0] ?? "cluster_dual_chain");
+  useEffect(() => setPicked(null), [status?.selected]);
+  const chosen = picked ?? status?.selected ?? view.protocol ?? (ids.includes("cluster_dual_chain") ? "cluster_dual_chain" : ids[0] ?? "cluster_dual_chain");
+  const onPick = (id: string) => { setPicked(id); void pickProtocol(id); };
   const running = !!status?.running;
   const pv = PROTOCOL_VIEWS[view.started ? view.protocol ?? chosen : chosen];
   const chained = pv?.chained ?? true;
@@ -211,7 +171,7 @@ export function Party({ role }: { role: "alice" | "bob" }) {
         <span className="h-8 w-px bg-line" aria-hidden />
         <span className="flex flex-col leading-tight">
           {role === "alice" && ids.length > 1
-            ? <ProtocolSwitch ids={ids} chosen={chosen} title={title} locked={running} onPick={setPicked} />
+            ? <ProtocolSwitch ids={ids} chosen={chosen} title={title} locked={running} onPick={onPick} />
             : <span className="text-xl font-bold">{title}</span>}
           <span className="font-mono text-sm text-fg-faint">{view.runId ?? S.header.idle}</span>
         </span>
