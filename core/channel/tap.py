@@ -1,8 +1,9 @@
 """Eve tap(契約 §4)。手機連進來扮演 Eve。
 
-- 同一時間只有一支手機握有控制權;第一支連進來的拿到
-- 控制者斷線超過 control_timeout 才移交給下一支(短暫斷線可以回來)
-- 每輪 offer 一次,只接受控制者在截止前的第一個合法決定;逾時或沒有控制者 → 放行
+- 所有連線中的手機都能下決定;截止前**最後一個**合法決定生效(v0.8,原本是「第一支手機獨占」)
+- 每支在線手機都按過 → 提早結束,不用等滿截止時間;沒人按 → 逾時放行
+- 沒有在線手機,或 Stage 把 Eve 關掉(enabled=False)→ 直接放行,不等
+- 斷線在 control_timeout 內回來可保留 conn_id
 
 offer() 會阻塞到收到決定或逾時,所以要在工作執行緒裡呼叫。
 每支手機的 send() 必須是執行緒安全的(server 會把它轉回 event loop)。
@@ -70,7 +71,10 @@ class EveTap:
         self._pending: tuple[str, int] | None = None   # (run_id, round) 等待中的 offer
         self._deadline = 0.0
         self._decision: Decision | None = None
+        self._voters: set[int] = set()       # 本輪已經按過的連線
+        self._expected: set[int] = set()     # 本輪收到 offer 的連線
         self._decided = threading.Event()
+        self.enabled = True                  # Stage 可以關掉 Eve(出金鑰模式)
         self._done: set[tuple[str, int]] = set()
 
     # ------------------------------------------------------------ 連線管理
@@ -96,10 +100,29 @@ class EveTap:
             for c in self._queue:
                 if c.id == conn_id:
                     c.connected, c.left_at = False, self._clock()
+        self.disconnect_wakeup()
 
     def controller(self) -> int | None:
+        """相容舊 API:隊首(最早到的在線手機)。v0.8 起每支在線手機都能控制。"""
         with self._lock:
             return self._controller_locked()
+
+    def can_control(self, conn_id: int) -> bool:
+        with self._lock:
+            return self.enabled and any(c.id == conn_id and c.connected for c in self._queue)
+
+    def phones(self) -> int:
+        """目前在線的手機數(Stage 自檢燈號用)。"""
+        with self._lock:
+            return sum(1 for c in self._queue if c.connected)
+
+    def set_enabled(self, enabled: bool) -> None:
+        """Stage 的 Eve 開/關。關掉時每輪直接放行,手機進唯讀。"""
+        with self._lock:
+            self.enabled = enabled
+            targets = [c for c in self._queue if c.connected]
+        for c in targets:
+            c.send({"v": 1, "type": "tap.status", "enabled": enabled})
 
     def reset_for_new_run(self) -> None:
         """新 run:丟掉已離線的連線,依仍在線的到達順序重新分配控制權。"""
@@ -116,31 +139,29 @@ class EveTap:
 
     def _controller_locked(self) -> int | None:
         self._expire_locked()
-        return self._queue[0].id if self._queue else None
+        return next((c.id for c in self._queue if c.connected), None)
 
     # ------------------------------------------------------------ offer / decision
 
     def offer(self, run_id: str, round_: int, n_qubits: int) -> Decision:
         with self._lock:
-            ctrl = self._controller_locked()
-            ctrl_conn = next((c for c in self._queue if c.id == ctrl), None)
-            if ctrl_conn is None or not ctrl_conn.connected:
-                # 沒有在線的控制者 → 直接放行,不等
-                targets = [c for c in self._queue if c.connected]
-                self._pending = None
-                wait = False
-            else:
-                targets = [c for c in self._queue if c.connected]
+            self._expire_locked()
+            targets = [c for c in self._queue if c.connected]
+            wait = self.enabled and bool(targets)
+            if wait:
                 self._pending = (run_id, round_)
                 self._deadline = self._clock() + self.decision_timeout_ms / 1000
                 self._decision = None
+                self._voters = set()
+                self._expected = {c.id for c in targets}
                 self._decided.clear()
-                wait = True
+            else:
+                self._pending = None
         for c in targets:
             c.send({
                 "v": 1, "type": "tap.offer", "run_id": run_id, "round": round_,
                 "n_qubits": n_qubits, "deadline_ms": self.decision_timeout_ms if wait else 0,
-                "control": wait and c.id == ctrl,
+                "control": wait,
             })
         if not wait:
             return Decision.passed(by_control=False)
@@ -153,7 +174,7 @@ class EveTap:
         return d if d is not None else Decision.passed(by_control=False)
 
     def submit(self, conn_id: int, msg: object) -> bool:
-        """手機送來的決定。只接受:控制者、當前 run/round、截止前、第一次。"""
+        """手機送來的決定。接受:在線連線、Eve 開著、當前 run/round、截止前。後到的覆蓋先到的。"""
         d = parse_decision(msg)
         if d is None:
             return False
@@ -162,13 +183,26 @@ class EveTap:
             key = (msg.get("run_id"), msg.get("round"))
             if self._pending is None or key != self._pending or key in self._done:
                 return False
-            if conn_id != self._controller_locked():
+            if not self.enabled or not any(c.id == conn_id and c.connected for c in self._queue):
                 return False
-            if self._clock() > self._deadline or self._decision is not None:
+            if self._clock() > self._deadline:
                 return False
             self._decision = d
-            self._decided.set()
+            self._voters.add(conn_id)
+            # 本輪收到 offer、而且還在線的手機都按過了 → 不用等滿截止時間
+            online = {c.id for c in self._queue if c.connected}
+            if (self._expected & online) <= self._voters:
+                self._decided.set()
             return True
+
+    def disconnect_wakeup(self) -> None:
+        """有手機斷線時,檢查剩下的是否都已經按過。"""
+        with self._lock:
+            if self._pending is None or self._decision is None:
+                return
+            online = {c.id for c in self._queue if c.connected}
+            if (self._expected & online) <= self._voters:
+                self._decided.set()
 
     def broadcast(self, msg: dict) -> None:
         with self._lock:

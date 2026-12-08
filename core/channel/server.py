@@ -8,6 +8,8 @@ WebSocket 端點:
 HTTP:
 - /api/info   綁定 IP、Eve 網址(給 Stage 畫 QR code)、下次要跑的協定(selected)
 - /api/protocol  POST {protocol}:切換下次要跑的協定(Stage / Alice 畫面點標題)
+- /api/eve    POST {enabled}:Eve 開/關(出金鑰模式關掉,每輪不用等手機)
+- /api/health 開場自檢:Alice/Bob 是否連上 Channel、Substrate 是否連得到、在線手機數
 - 其他路徑    web/dist 的靜態檔(Stage 在 /、Eve 在 /eve)
 
 Channel 沒有 CLASSICAL_MAC_KEY:它只轉送古典訊息,改不了也偽造不了。
@@ -17,10 +19,12 @@ from __future__ import annotations
 import asyncio
 import hmac
 import json
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import httpx
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -208,7 +212,8 @@ def create_app(
         else:
             cid = tap.connect(send)
         await ws.send_json({"v": 1, "type": "tap.hello", "conn_id": cid,
-                            "control": tap.controller() == cid, "run_id": core.run_id})
+                            "control": tap.can_control(cid), "enabled": tap.enabled,
+                            "run_id": core.run_id})
         try:
             while True:
                 msg = json.loads(await ws.receive_text())
@@ -230,8 +235,42 @@ def create_app(
 
     @app.get("/api/info")
     def api_info() -> JSONResponse:
-        return JSONResponse({**(info or {}), "run_id": core.run_id,
-                             "eve_controller": tap.controller(), "selected": selected["id"]})
+        public = {k: v for k, v in (info or {}).items() if k != "substrate_url"}
+        return JSONResponse({**public, "run_id": core.run_id,
+                             "eve_controller": tap.controller(), "selected": selected["id"],
+                             "eve_enabled": tap.enabled})
+
+    @app.post("/api/eve")
+    def api_eve(body: dict | None = None) -> JSONResponse:
+        on = (body or {}).get("enabled")
+        if not isinstance(on, bool):
+            return JSONResponse({"ok": False, "error": "enabled 必須是 true/false"}, status_code=400)
+        tap.set_enabled(on)
+        return JSONResponse({"ok": True, "enabled": on})
+
+    sub_url = (info or {}).get("substrate_url")
+    sub_cache = {"at": 0.0, "ok": False}
+
+    def substrate_ok() -> bool:
+        # 只看連不連得到(任何 HTTP 回應都算);快取 3 秒,避免每個畫面輪詢都打一次
+        if not sub_url:
+            return True
+        now = time.monotonic()
+        if now - sub_cache["at"] > 3:
+            try:
+                httpx.get(f"{sub_url}/", timeout=0.5, trust_env=False)
+                sub_cache["ok"] = True
+            except httpx.HTTPError:
+                sub_cache["ok"] = False
+            sub_cache["at"] = now
+        return bool(sub_cache["ok"])
+
+    @app.get("/api/health")
+    def api_health() -> JSONResponse:
+        return JSONResponse({"alice": peers["alice"].ws is not None,
+                             "bob": peers["bob"].ws is not None,
+                             "substrate": substrate_ok(),
+                             "phones": tap.phones(), "eve_enabled": tap.enabled})
 
     @app.post("/api/protocol")
     def api_protocol(body: dict | None = None) -> JSONResponse:

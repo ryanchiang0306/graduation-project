@@ -46,28 +46,51 @@ def test_first_connection_controls():
     assert tap.controller() == a
 
 
-def test_controller_decision_accepted_viewer_ignored():
+def test_last_press_wins_among_phones():
+    """v0.8:每支在線手機都能按,截止前最後一個決定生效。"""
     tap = EveTap(decision_timeout_ms=2000)
     ids = {}
 
-    def ctrl_send(msg):
+    def first_send(msg):
         if msg["type"] == "tap.offer":
             assert msg["control"] is True
-            # 觀眾搶答無效
-            assert not tap.submit(ids["viewer"], decision(action="block"))
-            assert tap.submit(ids["ctrl"], decision(action="measure_resend", basis="Z",
-                                                    resend="as_measured"))
-            # 重複決定無效
-            assert not tap.submit(ids["ctrl"], decision(action="block"))
+            assert tap.submit(ids["a"], decision(action="block"))
 
-    def viewer_send(msg):
+    def second_send(msg):
         if msg["type"] == "tap.offer":
-            assert msg["control"] is False
+            assert msg["control"] is True
+            assert tap.submit(ids["b"], decision(action="measure_resend", basis="Z",
+                                                 resend="as_measured"))
 
-    ids["ctrl"] = tap.connect(ctrl_send)
-    ids["viewer"] = tap.connect(viewer_send)
+    ids["a"] = tap.connect(first_send)
+    ids["b"] = tap.connect(second_send)
     d = tap.offer(RUN, 1, 2)
     assert d == Decision("measure_resend", "Z", "as_measured", True)
+
+
+def test_all_phones_pressed_ends_early():
+    tap = EveTap(decision_timeout_ms=60_000)
+    ids = {}
+
+    def send(msg):
+        if msg["type"] == "tap.offer":
+            assert tap.submit(ids["a"], decision(action="block"))
+
+    ids["a"] = tap.connect(send)
+    assert tap.offer(RUN, 1, 2).action == "block"     # 不會卡 60 秒
+
+
+def test_disabled_eve_passes_without_waiting():
+    tap = EveTap(decision_timeout_ms=60_000)
+    got = []
+    cid = tap.connect(got.append)
+    tap.set_enabled(False)
+    assert got[-1] == {"v": 1, "type": "tap.status", "enabled": False}
+    assert not tap.can_control(cid)
+    assert tap.offer(RUN, 1, 2).action == "pass"
+    assert got[-1]["control"] is False and got[-1]["deadline_ms"] == 0
+    tap.set_enabled(True)
+    assert tap.can_control(cid)
 
 
 def test_wrong_round_or_late_rejected():
@@ -88,19 +111,19 @@ def test_timeout_passes_while_waiting():
     t.join()
 
 
-def test_control_handover_after_timeout():
+def test_reconnect_within_timeout_keeps_conn_id():
     clock = Clock()
     tap = EveTap(control_timeout_sec=10, clock=clock)
     a = tap.connect(lambda m: None)
-    b = tap.connect(lambda m: None)
+    tap.connect(lambda m: None)
+    assert tap.phones() == 2
     tap.disconnect(a)
+    assert tap.phones() == 1
     clock.t = 5
-    assert tap.controller() == a              # 短暫斷線還保留
-    assert tap.reconnect(a, lambda m: None)
+    assert tap.reconnect(a, lambda m: None)   # 短暫斷線可以回來
     tap.disconnect(a)
     clock.t = 16
-    assert tap.controller() == b              # 超過 10 秒 → 移交
-    assert not tap.reconnect(a, lambda m: None)
+    assert not tap.reconnect(a, lambda m: None)   # 超過 10 秒就當新連線
 
 
 def test_disconnected_controller_means_pass_without_waiting():

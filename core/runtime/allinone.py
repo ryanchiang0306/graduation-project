@@ -94,7 +94,8 @@ def main(mode: str = "all") -> None:
                control_timeout_sec=float(env.get("EVE_CONTROL_TIMEOUT_SEC", "10"))))
     eve_url = f"http://{public}:{ports['CHANNEL']}/eve"
     _serve(channel_app(core, {"alice": tok["c_alice"], "bob": tok["c_bob"]},
-                       {"eve_url": eve_url, "protocols": sorted(protos)}), bind, ports["CHANNEL"])
+                       {"eve_url": eve_url, "protocols": sorted(protos),
+                        "substrate_url": f"http://{local}:{ports['SUBSTRATE']}"}), bind, ports["CHANNEL"])
     lines = [f"Stage(投影)  http://{public}:{ports['CHANNEL']}/",
              f"Eve(手機)    {eve_url}",
              f"Alice        http://{public}:{ports['ALICE']}/"]
