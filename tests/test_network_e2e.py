@@ -71,7 +71,8 @@ def deployment():
                        REGISTRY, EventHub(), EveTap(decision_timeout_ms=2000))
     with _Server(substrate_app(Substrate(REGISTRY), tokens), sp), \
          _Server(channel_app(core, {"alice": "c-alice", "bob": "c-bob"},
-                             {"eve_url": "x", "protocols": sorted(protos)}), cp):
+                             {"eve_url": "x", "protocols": sorted(protos),
+                              "substrate_url": f"http://127.0.0.1:{sp}"}), cp):
         bob = PartyService("bob", env, protos, timeout=20)
         alice = PartyService("alice", env, protos, timeout=20)
         threading.Thread(target=bob.serve_forever, daemon=True).start()
@@ -233,3 +234,22 @@ def test_protocol_switch_shared_by_stage_and_alice(deployment):
     _wait_done(alice, bob)
     assert alice.last is not None and alice.last.status == "ok", alice.last
     assert bob.last is not None and bob.last.status == "ok" and alice.last.key == bob.last.key
+
+
+def test_health_and_eve_switch(deployment):
+    """Stage 開場自檢燈號 + Eve 開/關(出金鑰模式)。"""
+    base = f"http://127.0.0.1:{deployment['channel']}"
+    deadline = time.monotonic() + 10
+    while True:
+        h = httpx.get(f"{base}/api/health", trust_env=False).json()
+        if h["bob"] or time.monotonic() > deadline:
+            break
+        time.sleep(0.1)
+    assert h["bob"] is True and h["substrate"] is True
+    assert h["phones"] == 0 and h["eve_enabled"] is True
+    assert "substrate_url" not in httpx.get(f"{base}/api/info", trust_env=False).json()
+
+    r = httpx.post(f"{base}/api/eve", json={"enabled": False}, trust_env=False)
+    assert r.status_code == 200
+    assert httpx.get(f"{base}/api/health", trust_env=False).json()["eve_enabled"] is False
+    assert httpx.post(f"{base}/api/eve", json={"enabled": "no"}, trust_env=False).status_code == 400

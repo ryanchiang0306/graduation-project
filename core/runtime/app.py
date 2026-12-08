@@ -118,6 +118,15 @@ class PartyService:
             return False
         return r.status_code == 200
 
+    def set_eve(self, enabled: bool) -> bool:
+        """一鍵模式用:轉給 Channel 的 /api/eve(Alice 畫面跟 Channel 不同 origin)。"""
+        try:
+            r = httpx.post(f"{self._channel_http()}/api/eve", json={"enabled": enabled},
+                           timeout=2.0, trust_env=False)
+        except httpx.HTTPError:
+            return False
+        return r.status_code == 200
+
     def set_pace(self, delay_ms: int | None, paused: bool | None) -> None:
         """run 進行中改速度或暫停;沒在跑時只是記下來(下次開始會用新的 delay_ms)。"""
         self.pacer.set(None if delay_ms is None else min(max(delay_ms, 0), MAX_DELAY_MS) / 1000,
@@ -196,6 +205,16 @@ def create_app(service: PartyService, web_dist: Path = WEB_DIST) -> FastAPI:
             if not service.select_protocol(pid):
                 return JSONResponse({"ok": False, "error": "連不到 Channel"}, status_code=502)
             return JSONResponse({"ok": True, "selected": pid})
+
+        @app.post("/api/eve")
+        def eve(body: dict | None = None) -> JSONResponse:
+            on = (body or {}).get("enabled")
+            if not isinstance(on, bool):
+                return JSONResponse({"ok": False, "error": "enabled 必須是 true/false"},
+                                    status_code=400)
+            if not service.set_eve(on):
+                return JSONResponse({"ok": False, "error": "連不到 Channel"}, status_code=502)
+            return JSONResponse({"ok": True, "enabled": on})
 
         @app.post("/api/pace")
         def pace(body: dict | None = None) -> JSONResponse:

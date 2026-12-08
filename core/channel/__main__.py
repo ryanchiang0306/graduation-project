@@ -38,7 +38,8 @@ def main() -> None:
     core = ChannelCore(substrate, REGISTRY, EventHub(), tap)
     host, port = env["CHANNEL_HOST"], int(env["CHANNEL_PORT"])
     info = {"channel_host": host, "channel_port": port,
-            "eve_url": f"http://{host}:{port}/eve", "protocols": sorted(protos)}
+            "eve_url": f"http://{host}:{port}/eve", "protocols": sorted(protos),
+            "substrate_url": f"http://{env['SUBSTRATE_HOST']}:{env['SUBSTRATE_PORT']}"}
     app = create_app(core, {"alice": env["CHANNEL_TOKEN_ALICE"],
                             "bob": env["CHANNEL_TOKEN_BOB"]}, info)
     uvicorn.run(app, host=host, port=port, ws=WS_IMPL)

@@ -15,6 +15,7 @@ export function Eve() {
   const { view } = useEventStream("public");
   const [online, setOnline] = useState(false);
   const [control, setControl] = useState(false);
+  const [sent, setSent] = useState<string | null>(null);
   const [offer, setOffer] = useState<Offer | null>(null);
   const [step, setStep] = useState<"choose" | "basis">("choose");
   const [result, setResult] = useState<Result | null>(null);
@@ -34,14 +35,19 @@ export function Eve() {
         if (msg.type === "tap.hello") {
           sessionStorage.setItem("eve_conn_id", String(msg.conn_id));
           setControl(!!msg.control);
+        } else if (msg.type === "tap.status") {
+          setControl(!!msg.enabled);
+          if (!msg.enabled) setOffer(null);
         } else if (msg.type === "tap.offer") {
           setControl(!!msg.control);
           setStep("choose");
+          setSent(null);
           setOffer(msg.control && msg.deadline_ms > 0
             ? { run_id: msg.run_id, round: msg.round, deadline: Date.now() + msg.deadline_ms, control: true }
             : null);
         } else if (msg.type === "tap.result") {
           setResult({ round: msg.round, outcome: msg.outcome, note: msg.note });
+          setSent(null);
           setOffer((o) => (o && o.round === msg.round ? null : o));
         }
       };
@@ -67,6 +73,7 @@ export function Eve() {
       basis: action === "measure_resend" ? basis : null,
       resend: action === "measure_resend" ? "as_measured" : null,
     }));
+    setSent(action === "measure_resend" ? `${S.tap.measure}(${basis})` : action === "pass" ? S.tap.pass : S.tap.block);
     setOffer(null);
   };
 
@@ -98,7 +105,10 @@ export function Eve() {
           <div className="text-center text-sm text-fg-muted">{fmt(S.eve.deadline, { s: left })}</div>
         </div>
       )}
-      {!offer && ph !== "done" && ph !== "aborted" && (
+      {sent && !offer && (
+        <div className="rounded-lg bg-bg-panel p-4 text-center text-base">{fmt(S.eve.sent, { a: sent })}</div>
+      )}
+      {!offer && !sent && ph !== "done" && ph !== "aborted" && (
         <div className="anim-waiting text-center text-fg-muted">{S.eve.waiting}</div>
       )}
 

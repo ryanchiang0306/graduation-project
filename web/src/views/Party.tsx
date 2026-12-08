@@ -96,9 +96,27 @@ function StartControl({ status, transmitting, protocol }: { status: Status | nul
   };
   // 速度隨時可以換:沒在跑就是下次開始用的速度,在跑就立刻生效
   const pick = (ms: number) => { setDelay(ms); if (running) void pace({ delay_ms: ms }); };
+  // 一鍵模式:輪數 + 速度 + Eve 開關一次設好(不會自動開始,主持人按「開始」)
+  const mode = async (rounds: string, ms: number, eve: boolean) => {
+    setErr(null);
+    setN(rounds);
+    setDelay(ms);
+    const r = await fetch("/api/eve", { method: "POST", headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({ enabled: eve }) }).catch(() => null);
+    if (!r?.ok) setErr(S.control.modeFailed);
+  };
+  const slow = S.control.speeds[S.control.speeds.length - 1].ms;
+  const fast = S.control.speeds[0].ms;
 
   return (
     <div className="ml-auto flex items-center gap-2">
+      <span className="text-sm text-fg-muted">{S.control.modes}</span>
+      <button type="button" disabled={running} title={S.control.modeTeachHint}
+              className="rounded-full border border-line px-3 py-0.5 text-sm font-bold text-fg-muted hover:text-fg-primary disabled:opacity-40"
+              onClick={() => void mode("16", slow, true)}>{S.control.modeTeach}</button>
+      <button type="button" disabled={running} title={S.control.modeKeyHint}
+              className="mr-2 rounded-full border border-line px-3 py-0.5 text-sm font-bold text-fg-muted hover:text-fg-primary disabled:opacity-40"
+              onClick={() => void mode("1024", fast, false)}>{S.control.modeKey}</button>
       <label className="text-sm text-fg-muted" htmlFor="rounds">{S.control.rounds}</label>
       <input id="rounds" className="w-24 rounded-md border border-line bg-bg-base/60 px-3 py-1 font-mono focus:border-accent focus:outline-none disabled:opacity-50" inputMode="numeric"
              value={n} disabled={running} onChange={(e) => setN(e.target.value.replace(/\D/g, ""))} />

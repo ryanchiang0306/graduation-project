@@ -1,6 +1,6 @@
 # 契約:封包 / 事件 / 協定介面
 
-> 狀態:**草案 v0.7** — 2026-12-03 依階段 1 實作補齊介面、部署協定與後處理；新增 `run.pace`，待 LJLiu review；後處理安全界限為暫定
+> 狀態:**草案 v0.8** — 2026-12-09 Eve 改多人最後一按為準、新增 Eve 開/關與自檢；待 LJLiu review；後處理安全界限為暫定
 > 架構決定:**採用 Substrate 版**。理由見 [`40-decisions.md`](40-decisions.md) ADR-001。
 > **凍結後任何改動都必須兩人同意並開 PR。** 這份檔案是兩人程式能對接的唯一依據。
 
@@ -423,7 +423,7 @@ function canonical(msg: Record<string, unknown>): string {
 
 ## 4. Eve tap(手機)
 
-手機 → Channel,WebSocket `/ws/eve`(不用認證)。連上先收到 `{v:1, type:"tap.hello", conn_id, control, run_id}`;斷線重連帶 `?conn_id=` 可保留隊列位置。每個 `tap.decision` 回 `{v:1, type:"tap.ack", accepted, round}`。
+手機 → Channel,WebSocket `/ws/eve`(不用認證)。連上先收到 `{v:1, type:"tap.hello", conn_id, control, enabled, run_id}`;斷線重連帶 `?conn_id=` 可保留隊列位置。每個 `tap.decision` 回 `{v:1, type:"tap.ack", accepted, round}`。
 
 ### 4.1 Channel → Eve:本輪有封包經過
 
@@ -432,7 +432,7 @@ function canonical(msg: Record<string, unknown>): string {
   "n_qubits":2, "deadline_ms":3000, "control":true }
 ```
 
-`control: true` 代表這支手機**握有控制權**,可以下決定;`false` 只能看。
+`control: true` 代表這支手機可以下決定;`false` 只能看(Eve 被關掉時)。
 
 ### 4.2 Eve → Channel:決定
 
@@ -449,9 +449,9 @@ function canonical(msg: Record<string, unknown>): string {
 
 `resend` ∈ `"as_measured"`(照測到的結果重送) | `"random"`(隨機重送)。
 
-`pass`／`block` 時 `basis`、`resend` 必須為 `null`；`measure_resend` 時兩者必須有有效值。決定只在當前 run／round、截止前、持有控制權的連線上接受一次；逾時視為 `pass`，遲到或重播決定丟棄。
+`pass`／`block` 時 `basis`、`resend` 必須為 `null`；`measure_resend` 時兩者必須有有效值。決定只在當前 run／round、截止前、在線連線上接受；**同一輪可以有多個決定,最後一個生效**(後到的覆蓋先到的)。逾時沒人按視為 `pass`，遲到或重播決定丟棄。
 
-沒有已連線的控制者時直接放行；若控制者在 offer 期間斷線，該輪依既定 deadline 逾時放行。下一位控制者只接收仍有效的新 offer，不可重作已決定的輪次。
+收到該輪 offer 且仍在線的手機都按過 → 提早結束該輪,不等滿 deadline。沒有在線手機,或 Eve 被關掉時,直接放行不等。已結束的輪次不可重作。
 
 ### 4.3 Channel → Eve:結果回饋
 
@@ -463,12 +463,18 @@ function canonical(msg: Record<string, unknown>): string {
 
 > `eve_guess_correct` 僅能依已公開的測試結果回填；對未公開 KEY 位元始終為 `null`。最終金鑰與私有原始位元不得回傳。放行／丟棄時 `outcome` 為 `null`，`note` 依實際動作產生，不顯示「已塌縮」。
 
-### 4.4 控制權規則
+### 4.4 控制權規則(v0.8)
 
-- 同一個 run 只有 **一支**手機有 `control: true`
-- 第一支連進來的拿到控制權；新 run 依仍連線的到達順序重新分配
-- 控制權持有者斷線超過 `EVE_CONTROL_TIMEOUT_SEC`（預設 10 秒）→ 移交給隊列中下一支；決定截止時間由 `EVE_DECISION_TIMEOUT_MS` 決定
-- 其他手機進唯讀模式,畫面上要明確標示「觀眾模式」
+- 所有在線手機都能下決定,截止前**最後一個**合法決定生效(現場多人一起玩)
+- 斷線在 `EVE_CONTROL_TIMEOUT_SEC`（預設 10 秒）內帶 `?conn_id=` 回來,沿用原本的連線 id;決定截止時間由 `EVE_DECISION_TIMEOUT_MS` 決定
+- `tap.result` 廣播給所有在線手機
+
+### 4.5 Eve 開/關(v0.8)
+
+`POST /api/eve {"enabled": bool}`(Channel,不用認證,與 `/api/protocol` 同級)。關掉時每輪直接放行,手機收到
+`{v:1, type:"tap.status", enabled:false}` 並進唯讀;再打開送 `enabled:true`。用途:跑大樣本拿金鑰時不用等手機。
+
+`GET /api/health` → `{alice, bob, substrate, phones, eve_enabled}`,給 Stage 開場自檢;不含任何協定資料。
 
 ---
 
@@ -798,3 +804,4 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | 2026-12-03 | v0.5 | §1.0 Substrate 認證（Bearer token）、角色與保管權；§1.7 `/handoff`；§1.8 `/run/start`、`/run/end`；統一錯誤格式與狀態碼 | 待 LJLiu review |
 | 2026-12-03 | v0.6 | §2.1 Channel `/ws/peer` 部署協定；§3.4 補 `verify.result`、`run.complete` 與欄位；§4、§5 訂閱端點；§6 介面與共用型別依實作定稿、§6.1 後處理（安全界限暫定）；§7 逾時 | 待 LJLiu review |
 | 2026-12-03 | v0.7 | §3.4 新增 `run.pace`(傳輸中暫停/繼續,收方不放進協定佇列、暫停期間不計封包逾時) | 待 LJLiu review |
+| 2026-12-09 | v0.8 | §4 Eve 改成多支手機都能按、截止前最後一個決定生效,全部按過提早結束;新增 §4.5 Eve 開/關(`/api/eve`、`tap.status`)與 `/api/health` | 待 LJLiu review |
