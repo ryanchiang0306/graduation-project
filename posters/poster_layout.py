@@ -16,20 +16,33 @@ def draw(p):
     p.text(65,292,'學生｜劉隆進、江建瑩',20,ink,True)
     p.text(1135,292,'指導教授｜郭崇韋 老師',20,ink,True,'right')
 
-    p.text(65,350,'把製備與解碼交給 Alice，兩套協定共用輕量接收端',34,ink,True)
-    draw_icon(p,'server',112,477,84,blue)
-    p.text(175,427,'Alice｜傳送端',26,blue,True)
-    p.text(175,471,'製備 4 顆，保留 2 顆',21,ink)
-    p.text(175,510,'暫存並解碼',18,muted)
-    p.text(603,425,'單向傳送 2 顆',21,teal,True,'center')
-    p.arrow(450,482,750,482,teal,3)
-    draw_icon(p,'qubit',600,482,45,teal)
-    draw_icon(p,'measure',816,477,78,teal)
-    p.text(875,427,'Bob｜接收端',26,teal,True)
-    p.text(875,471,'I/H 操作與 Z 量測',21,ink)
-    p.text(875,510,'免製備、反射與重排',18,muted)
+    # Large semantic illustration replaces paragraphs about participant roles.
+    p.text(65,354,'把複雜交給 Alice，讓 Bob 輕裝上陣。',45,teal,True,max_width=1070)
+    p.text(65,419,'四量子位元，雙協定設計。',27,ink)
+    draw_icon(p,'server',240,540,148,blue)
+    draw_icon(p,'measure',960,540,148,teal)
+    p.arrow(385,540,815,540,teal,3)
+    draw_icon(p,'qubit',555,540,54,teal)
+    draw_icon(p,'qubit',645,540,54,teal)
+    p.text(600,479,'單向傳送 2 顆',22,teal,True,'center')
+    p.text(600,594,'每組 4 量子位元，Alice 保留 2 顆',21,muted,align='center')
+    p.text(240,625,'Alice',29,blue,True,'center')
+    p.text(240,665,'製備・暫存・解碼',20,muted,align='center')
+    p.text(960,625,'Bob',29,teal,True,'center')
+    p.text(960,665,'I/H 操作・Z 量測',20,muted,align='center')
 
-    p.text(65,593,'一套逐回合查表，一套讓前次結果決定下次操作',31,ink,True)
+    # Benefits: one icon, one short headline, one line of support each.
+    benefits=[
+        (250,'chip','接收更精簡','不必製備・反射・重排'),
+        (600,'send','傳輸更直接','Alice → Bob 單向傳送'),
+        (950,'split','分工更聰明','複雜操作集中於 Alice'),
+    ]
+    for cx,icon,title,note in benefits:
+        draw_icon(p,icon,cx,759,78,teal)
+        p.text(cx,817,title,27,ink,True,'center')
+        p.text(cx,858,note,20,muted,align='center')
+
+    p.text(65,927,'兩套協定，各有巧思',31,ink,True)
 
     def workflow(y,number,title,note,footnote,steps,color,background):
         p.rect(65,y,1070,232,background,radius=10)
@@ -48,52 +61,27 @@ def draw(p):
             if i<3:p.arrow(cx+62,cy,centers[i+1]-62,cy,color,2)
 
     # Shared preparation is the large Alice→Bob graphic above both workflows.
-    workflow(654,'01','案例表協定','各回合獨立解碼','含 Bell 量測情境',[
+    workflow(984,'01','案例表協定','公開紀錄判讀','含 Bell 量測情境',[
         ('measure','I/H + Z 量測','Bob'),
         ('log','公開操作紀錄','Bob'),
         ('grid','案例表解碼','Alice'),
         ('shield','抽樣檢查','雙方核對'),
     ],blue,soft)
-    workflow(910,'02','雙控制鏈協定','兩條鏈分別更新','金鑰鏈 / 檢查鏈',[
+    workflow(1250,'02','雙控制鏈協定','前次結果銜接','KEY / CHECK',[
         ('split','選鏈與量測','Bob'),
-        ('chains','決定下次操作','Bob・依該鏈量測值'),
+        ('chains','更新控制鏈','Bob'),
         ('rebuild','重建兩條鏈','Alice・依公開資訊'),
         ('double_check','兩階段檢查','CHECK → KEY 抽樣'),
     ],teal,pale)
 
-    p.text(65,1174,'雙控制鏈｜檢查幾個受攻擊回合，能發現攔截重送？',32,ink,True)
-    p.text(65,1225,'理論偵測率｜竊聽者以 Z 基底量測後重送，各受攻擊的檢查回合彼此獨立。',20,muted)
-    left, right, top, bottom = 150, 685, 1310, 1488
-    for percent in (0, 50, 100):
-        y = bottom - (bottom-top)*percent/100
-        p.line(left,y,right,y,rule,1)
-        p.text(left-12,y-12,str(percent)+'%',16,muted,align='right')
-    for c in (0,2,4,6,8):
-        x = left+(right-left)*c/8
-        p.text(x,1494,str(c),17,muted,align='center')
-    p.text(415,1520,'受攻擊且已檢查的回合數',18,ink,align='center')
-    for detection,color in ((0.50,teal),(0.25,"#A04F27")):
-        previous = None
-        for c in range(9):
-            probability = 1-(1-detection)**c
-            x = left+(right-left)*c/8
-            y = bottom-(bottom-top)*probability
-            if previous:
-                p.line(*previous,x,y,color,3)
-            p.circle(x,y,4,color)
-            previous = (x,y)
-    p.text(738,1282,'8 回合至少偵測一次的機率',23,ink,True)
-    for y,color,label,value in ((1334,teal,'每回合攔截兩顆','99.61%'),
-                               (1387,'#A04F27','每回合攔截一顆','89.99%')):
-        p.line(739,y+15,767,y+15,color,4)
-        p.text(780,y,label,20,ink)
-        p.text(1130,y-3,value,24,color,True,'right')
-    p.text(738,1450,'單回合偵測率分別為 50% 與 25%。',18,muted)
-    p.text(738,1482,'兩種操作組合等機率，竊聽者無法預測。',18,muted)
-    p.rect(65,1565,1070,102,pale,radius=10)
-    draw_icon(p,'key',122,1616,62,teal)
-    p.text(187,1580,'檢查異常就中止，通過才保留候選金鑰',26,ink,True)
-    p.text(187,1624,'候選金鑰仍須經過資訊協調、金鑰驗證與隱私放大，才能用於後續通訊。',19,muted)
+    # One common outcome line replaces four branching boxes and crossing arrows.
+    draw_icon(p,'check',210,1517,31,teal)
+    p.text(239,1504,'通過：候選金鑰',20,ink)
+    draw_icon(p,'abort',765,1517,31,muted)
+    p.text(794,1504,'異常：中止',20,ink)
 
-
-
+    # Promote this project's concrete design choices rather than the research field.
+    draw_icon(p,'key',110,1624,92,teal)
+    p.text(200,1554,'本專題亮點',18,teal,True)
+    p.text(200,1587,'我們把量子分工，設計得更聰明。',35,ink,True,max_width=935)
+    p.text(200,1639,'四量子位元 × 雙協定 × 單向傳輸',24,muted,max_width=935)
