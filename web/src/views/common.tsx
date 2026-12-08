@@ -74,8 +74,9 @@ export async function pickProtocol(id: string): Promise<boolean> {
 
 /** 依顯示名稱排序(協定 A 在前),只留前端有畫面的協定 */
 export function protocolIds(ids: string[] | undefined): string[] {
-  return (ids ?? []).filter((id) => id in PROTOCOL_VIEWS)
-    .sort((x, y) => PROTOCOL_VIEWS[x].name.localeCompare(PROTOCOL_VIEWS[y].name));
+  // 依 PROTOCOL_VIEWS 登記順序(協定 A 在前)
+  const want = new Set(ids ?? []);
+  return Object.keys(PROTOCOL_VIEWS).filter((id) => want.has(id));
 }
 
 /** 畫面上方的協定名稱:點下去選下次要跑的協定(執行中鎖住;Bob 自動跟著 Alice 跑的協定) */

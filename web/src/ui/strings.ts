@@ -305,14 +305,14 @@ export const S = {
   // 協定專屬文字也集中在這裡(UI 規則 §5)
   proto: {
     cluster_dual_chain: {
-      name: "協定 A:雙鏈",
+      name: "叢集態雙鏈輕量化量子金鑰分配",
       resource: "量子資源:四量子位元 cluster state",
       order: "順序 qA1, qA2, qB1, qB2;Alice 留 qA,送出 qB",
       announced: "Bob 公布的資訊",
       rounds: "輪",
     },
     case_chart: {
-      name: "協定 B:案例表",
+      name: "兩方輕量化叢集態量子金鑰分配(案例表)",
       resource: "量子資源:四量子位元 cluster state",
       order: "順序 S1, S2, S3, S4;Alice 留 S3、S4,送出 S1、S2(下式依 S3S4 | S1S2 排列)",
       table: "編碼表(表 3.1)",
