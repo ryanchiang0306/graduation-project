@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import type { LqkdEvent } from "../lib/types";
 import { actorText } from "./ActorAvatar";
 import { S } from "./strings";
@@ -16,27 +16,35 @@ function summary(e: LqkdEvent): string {
   }
 }
 
-export function EventLog({ events, defaultOpen = false }: { events: LqkdEvent[]; defaultOpen?: boolean }) {
+/** 一筆日誌。事件物件不會被改,同一筆就不用重畫(傳輸中每秒進來幾十筆,只畫新的那筆) */
+const Row = memo(function Row({ e }: { e: LqkdEvent }) {
+  return (
+    <li className="flex items-baseline gap-3 rounded-sm px-1 py-0.5 even:bg-bg-raised/40">
+      <span className={`w-12 shrink-0 font-bold ${actorText(e.actor)}`}>{S.role[e.actor]}</span>
+      <span className="w-10 shrink-0 font-mono text-fg-faint">{e.round != null ? `#${e.round}` : ""}</span>
+      <span className="truncate">{summary(e) || e.event}</span>
+    </li>
+  );
+});
+
+export const EventLog = memo(function EventLog({ events, defaultOpen = false }: { events: LqkdEvent[]; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const shown = events.slice(-80).reverse();
   return (
     <div className="flex min-h-0 flex-col gap-1">
-      <button className="self-start rounded-sm bg-bg-raised px-3 py-1 text-sm" onClick={() => setOpen(!open)}>
-        {S.panel.log} · {open ? S.log.hide : S.log.show}
-      </button>
+      <div className="flex items-center gap-2">
+        <span className="text-sm text-fg-muted">{S.panel.log}</span>
+        <button className="ml-auto rounded-full border border-line px-3 py-0.5 text-sm text-fg-muted hover:text-fg-primary"
+                onClick={() => setOpen(!open)}>
+          {open ? S.log.hide : S.log.show}
+        </button>
+      </div>
       {open && (
-        <ol className="min-h-0 overflow-auto font-mono text-sm">
+        <ol className="flex min-h-0 flex-col gap-0.5 overflow-auto text-sm">
           {shown.length === 0 && <li className="text-fg-faint">{S.log.empty}</li>}
-          {shown.map((e) => (
-            <li key={`${e.run_id}-${e.seq}`} className="flex gap-2">
-              <span className="w-12 shrink-0 text-right text-fg-faint">{e.seq}</span>
-              <span className={`w-14 shrink-0 ${actorText(e.actor)}`}>{e.actor}</span>
-              <span className="shrink-0 text-fg-muted">{e.event}{e.round != null ? ` #${e.round}` : ""}</span>
-              <span className="truncate">{summary(e)}</span>
-            </li>
-          ))}
+          {shown.map((e) => <Row key={`${e.run_id}-${e.seq}`} e={e} />)}
         </ol>
       )}
     </div>
   );
-}
+});

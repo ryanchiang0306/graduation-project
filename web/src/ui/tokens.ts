@@ -14,44 +14,66 @@ type Palette = {
   "state-ok": string; "state-warn": string; "state-danger": string;
   "amp-pos": string; "amp-neg": string;
   line: string;
+  /** 主色漸層的第二色(藍 → 紫),只用在按鈕、標題重點字、選中的高光 */
+  "accent-2": string;
 };
 
+/*
+ * 風格:深藍玻璃卡片(參考 ui-ux-pro-max 的 digital-banking 示範:海軍藍漸層底、
+ * 白 8% 半透明卡片 + 白 10% 細邊、大圓角、藍色漸層主按鈕、藍紫光暈)。
+ * 文字對比:深色主題三層背景都 ≥ 4.5:1。accent 是藍色,所以 Bob 改用天青色避免撞色。
+ */
 export const themes: Record<"dark" | "light", Palette> = {
   // 深色為主(投影機環境)
   dark: {
-    "bg-base": "#0b1020", "bg-panel": "#121a2e", "bg-raised": "#1c2742",
-    "fg-primary": "#eef2fa", "fg-muted": "#a9b3c8", "fg-faint": "#6f7a93",
-    accent: "#7cc4ff",
-    "chain-key": "#f5b942", "chain-check": "#3fd0c0",
-    "actor-alice": "#ff7aa8", "actor-bob": "#6ea8ff", "actor-eve": "#c08cff",
-    "state-ok": "#3ddc84", "state-warn": "#ffcc4d", "state-danger": "#ff5c5c",
-    "amp-pos": "#5ab0ff", "amp-neg": "#ff8a5c",
-    line: "#2a3654",
+    "bg-base": "#0a1628", "bg-panel": "#16253c", "bg-raised": "#1f3150",
+    "fg-primary": "#f1f5fb", "fg-muted": "#a3b3c9", "fg-faint": "#8f9fb8",
+    accent: "#5b9cff", "accent-2": "#8b7cf6",
+    "chain-key": "#ffb547", "chain-check": "#a3e635",
+    "actor-alice": "#ff7ab6", "actor-bob": "#4cc9f0", "actor-eve": "#b98cff",
+    "state-ok": "#3ddc84", "state-warn": "#ffd166", "state-danger": "#ff6b7a",
+    "amp-pos": "#5b9cff", "amp-neg": "#ff8a5c",
+    line: "#2a3b57",
   },
   light: {
-    "bg-base": "#f4f6fb", "bg-panel": "#ffffff", "bg-raised": "#e9edf6",
-    "fg-primary": "#121826", "fg-muted": "#4a5570", "fg-faint": "#8590a8",
-    accent: "#1769c2",
-    "chain-key": "#b77800", "chain-check": "#00877a",
-    "actor-alice": "#c2185b", "actor-bob": "#1e5bd6", "actor-eve": "#7b3fd1",
-    "state-ok": "#13863f", "state-warn": "#a86b00", "state-danger": "#c62828",
-    "amp-pos": "#1769c2", "amp-neg": "#c4501a",
-    line: "#d3d9e6",
+    "bg-base": "#f3f6fb", "bg-panel": "#ffffff", "bg-raised": "#e8edf6",
+    "fg-primary": "#0f1424", "fg-muted": "#4a5570", "fg-faint": "#5e6984",
+    accent: "#0052cc", "accent-2": "#6554c0",
+    "chain-key": "#8a5700", "chain-check": "#44700d",
+    "actor-alice": "#c2185b", "actor-bob": "#0b6e99", "actor-eve": "#7b3fd1",
+    "state-ok": "#0f7a38", "state-warn": "#8a5a00", "state-danger": "#c62828",
+    "amp-pos": "#0052cc", "amp-neg": "#b0440f",
+    line: "#d3dae7",
   },
 };
 
 export const font = {
-  // 本機系統字體堆疊,不走 CDN
-  sans: '"Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif',
-  mono: 'ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace',
+  // 字體檔隨 bundle 打包(@fontsource),不走 CDN。中文落到系統字體
+  display: '"Space Grotesk", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif',
+  sans: '"DM Sans", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif',
+  mono: '"JetBrains Mono", "Cascadia Mono", Consolas, "Microsoft JhengHei", monospace',
 };
 
 /** 字級(px)。最小 14。stage 是一般畫面 1.5 倍。 */
 export const size = { sm: 14, md: 16, lg: 20, xl: 28, "2xl": 40, "3xl": 56 } as const;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, "2xl": 32 } as const;
-export const radius = { sm: 4, md: 8, lg: 14, pill: 999 } as const;
-export const shadow = { panel: "0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.18)" } as const;
-export const motion = { fast: 150, normal: 250, slow: 400 } as const;
+// 大圓角卡片
+export const radius = { sm: 8, md: 12, lg: 20, pill: 999 } as const;
+export const shadow = {
+  panel: "0 4px 6px -1px rgba(0,0,0,.4), 0 2px 4px -2px rgba(0,0,0,.3)",
+  /** 主色光暈:只給「現在的焦點」 */
+  glow: "0 0 48px rgba(0,82,204,.35)",
+  /** 主按鈕 */
+  button: "0 4px 14px rgba(0,82,204,.4)",
+} as const;
+/** story:一個物理事件的完整演出(塌縮、光子飛行);drama:整場一次的大事件(UI 規則 §4) */
+export const motion = { fast: 150, normal: 250, slow: 400, story: 700, drama: 1600 } as const;
+/** 每種曲線只對應一種意義:travel = 在空間中移動、settle = 狀態落定、snap = 有彈性的確定感 */
+export const ease = {
+  travel: "cubic-bezier(0.65, 0, 0.35, 1)",
+  settle: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+  snap: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+} as const;
 
 export type ColorToken = keyof Palette;
 
@@ -61,13 +83,15 @@ export function tokenVar(name: ColorToken): string {
 
 export function applyTokens(theme: "dark" | "light", root: HTMLElement = document.documentElement) {
   for (const [k, v] of Object.entries(themes[theme])) root.style.setProperty(`--tk-${k}`, v);
+  root.style.setProperty("--tk-font-display", font.display);
   root.style.setProperty("--tk-font-sans", font.sans);
   root.style.setProperty("--tk-font-mono", font.mono);
   for (const [k, v] of Object.entries(size)) root.style.setProperty(`--tk-size-${k}`, `${v}px`);
   for (const [k, v] of Object.entries(space)) root.style.setProperty(`--tk-space-${k}`, `${v}px`);
   for (const [k, v] of Object.entries(radius)) root.style.setProperty(`--tk-radius-${k}`, `${v}px`);
-  root.style.setProperty("--tk-shadow-panel", shadow.panel);
+  for (const [k, v] of Object.entries(shadow)) root.style.setProperty(`--tk-shadow-${k}`, v);
   for (const [k, v] of Object.entries(motion)) root.style.setProperty(`--tk-motion-${k}`, `${v}ms`);
+  for (const [k, v] of Object.entries(ease)) root.style.setProperty(`--tk-ease-${k}`, v);
   root.dataset.theme = theme;
 }
 

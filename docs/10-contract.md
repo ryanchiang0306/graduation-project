@@ -1,6 +1,6 @@
 # 契約:封包 / 事件 / 協定介面
 
-> 狀態:**草案 v0.6** — 2026-12-03 依階段 1 實作補齊介面、部署協定與後處理，待 LJLiu review；後處理安全界限為暫定
+> 狀態:**草案 v0.7** — 2026-12-03 依階段 1 實作補齊介面、部署協定與後處理；新增 `run.pace`，待 LJLiu review；後處理安全界限為暫定
 > 架構決定:**採用 Substrate 版**。理由見 [`40-decisions.md`](40-decisions.md) ADR-001。
 > **凍結後任何改動都必須兩人同意並開 PR。** 這份檔案是兩人程式能對接的唯一依據。
 
@@ -403,6 +403,7 @@ function canonical(msg: Record<string, unknown>): string {
 |---|---|---|
 | `run.params` | alice | 開跑前公布 N、門檻值等參數 |
 | `run.ack` | bob | 確認接受這個 run,Alice 收到才開始量子傳輸 |
+| `run.pace` | alice | 只在量子傳輸期間、兩輪之間:`{paused: true\|false}`。demo 暫停/繼續用,不是協定步驟:收方**不放進協定訊息佇列**;Bob 收到 `paused: true` 後停止倒數封包逾時(暫停上限 30 分鐘,超過以 `transport_timeout` 中止),收到 `false` 重新倒數。改速度不送訊息 |
 | `transmission.complete` | bob | 全部輪次收完;`{rounds, announcements}`,`announcements` 是緊接著要送的公布訊息數 |
 | `announce.initial_settings` | bob | 公布初始 control bit |
 | `announce.chains` | bob | 公布鏈分配 |
@@ -796,3 +797,4 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | 2026-11-29 | v0.4 | 校正奈秒字串、run_id／矩陣格式、測量語意、資源欄位、MAC 輸入限制；補角色權限、公開事件遮蔽、移除公開指紋、run 啟動例外與本地後處理；明列未定稿型別及安全參數 | 待 ryanchiang、LJLiu review |
 | 2026-12-03 | v0.5 | §1.0 Substrate 認證（Bearer token）、角色與保管權；§1.7 `/handoff`；§1.8 `/run/start`、`/run/end`；統一錯誤格式與狀態碼 | 待 LJLiu review |
 | 2026-12-03 | v0.6 | §2.1 Channel `/ws/peer` 部署協定；§3.4 補 `verify.result`、`run.complete` 與欄位；§4、§5 訂閱端點；§6 介面與共用型別依實作定稿、§6.1 後處理（安全界限暫定）；§7 逾時 | 待 LJLiu review |
+| 2026-12-03 | v0.7 | §3.4 新增 `run.pace`(傳輸中暫停/繼續,收方不放進協定佇列、暫停期間不計封包逾時) | 待 LJLiu review |

@@ -19,6 +19,7 @@ from core.channel.tap import EveTap
 from core.protocol_base.registry import load_protocols
 from core.runtime.app import PartyService
 from core.runtime.app import create_app as party_app
+from core.runtime.pace import MAX_DELAY_MS
 from core.substrate.app import create_app as substrate_app
 from core.substrate.client import HttpSubstrateClient
 from core.substrate.resources import REGISTRY
@@ -189,3 +190,23 @@ def test_peer_socket_rejects_bad_token(deployment):
         with connect(f"ws://127.0.0.1:{deployment['channel']}/ws/peer",
                      additional_headers={"Authorization": "Bearer nope"}, proxy=None) as ws:
             ws.recv(timeout=2)
+
+
+def test_api_run_rejects_bad_delay(deployment):
+    url = f"http://127.0.0.1:{deployment['alice_port']}/api/run"
+    for bad in (-1, MAX_DELAY_MS + 1, "300", 1.5, True):
+        r = httpx.post(url, json={"delay_ms": bad}, trust_env=False)
+        assert r.status_code == 400, bad
+        assert "delay_ms" in r.json()["error"]
+
+
+def test_api_pace_validates_and_reports(deployment):
+    """沒在跑也能設(下次開始用);壞值 400;回應與 /api/status 都看得到目前節奏。"""
+    base = f"http://127.0.0.1:{deployment['alice_port']}"
+    for bad in ({"delay_ms": -1}, {"delay_ms": MAX_DELAY_MS + 1}, {"delay_ms": "300"},
+                {"paused": "yes"}, {"paused": 1}):
+        assert httpx.post(f"{base}/api/pace", json=bad, trust_env=False).status_code == 400, bad
+    r = httpx.post(f"{base}/api/pace", json={"delay_ms": 4000}, trust_env=False)
+    assert r.status_code == 200 and r.json()["pace"] == {"delay_ms": 4000, "paused": False}
+    assert httpx.get(f"{base}/api/status", trust_env=False).json()["pace"]["delay_ms"] == 4000
+    httpx.post(f"{base}/api/pace", json={"delay_ms": 0}, trust_env=False)

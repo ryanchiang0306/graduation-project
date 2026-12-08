@@ -10,6 +10,10 @@ export function wsUrl(path: string): string {
 /**
  * 訂閱事件串流。斷線自動重連,帶 run_id + from_seq 補發(契約 §5)。
  * stream.reset → 清空畫面,不混接不同 run。
+ *
+ * 一幀最多更新一次畫面(最多每秒 60 次):收到的事件先排隊,下一個 animation frame 一次套用(順序不變)。
+ * 「快」速度一秒幾十則事件,逐則 setState 會讓整個儀表板(含 1024 格時間軸)每則都重畫一次。
+ * 分頁在背景時瀏覽器不跑 animation frame,事件就先存著,切回來一次補上。
  */
 export function useEventStream(stream: "public" | "alice" | "bob"): { view: RunView; online: boolean } {
   const [view, setView] = useState<RunView>(emptyView);
@@ -21,6 +25,24 @@ export function useEventStream(stream: "public" | "alice" | "bob"): { view: RunV
     let stopped = false;
     let retry = 0;
     let timer: number | undefined;
+    // 待套用的事件;{ reset } 代表 stream.reset(要清空畫面)
+    let pending: (LqkdEvent | { reset: string | null })[] = [];
+    let frame = 0;
+    let last = 0;
+    const flush = (now: number) => {
+      // 高刷新率螢幕每秒 120–240 幀,資料更新不需要那麼密:距上次不到一幀(60 fps)就等下一幀
+      if (now - last < 1000 / 60 - 1) { frame = window.requestAnimationFrame(flush); return; }
+      last = now;
+      frame = 0;
+      const batch = pending;
+      pending = [];
+      setView((v0) => batch.reduce<RunView>(
+        (v, x) => ("reset" in x ? { ...emptyView(), runId: x.reset } : reduce(v, x)), v0));
+    };
+    const enqueue = (x: LqkdEvent | { reset: string | null }) => {
+      pending.push(x);
+      if (!frame) frame = window.requestAnimationFrame(flush);
+    };
 
     const open = () => {
       const { runId, seq } = cursor.current;
@@ -32,13 +54,14 @@ export function useEventStream(stream: "public" | "alice" | "bob"): { view: RunV
         const msg = JSON.parse(m.data as string);
         if (msg.type === "stream.reset") {
           cursor.current = { runId: msg.run_id ?? null, seq: 0 };
-          setView({ ...emptyView(), runId: msg.run_id ?? null });
+          pending = [];   // 舊 run 還沒畫的事件不用畫了
+          enqueue({ reset: msg.run_id ?? null });
           return;
         }
         const e = msg as LqkdEvent;
         if (e.run_id === cursor.current.runId && e.seq <= cursor.current.seq) return;   // 重複
         cursor.current = { runId: e.run_id, seq: e.seq };
-        setView((v) => reduce(v, e));
+        enqueue(e);
       };
       ws.onclose = () => {
         setOnline(false);
@@ -48,7 +71,7 @@ export function useEventStream(stream: "public" | "alice" | "bob"): { view: RunV
       };
     };
     open();
-    return () => { stopped = true; window.clearTimeout(timer); ws?.close(); };
+    return () => { stopped = true; window.clearTimeout(timer); window.cancelAnimationFrame(frame); ws?.close(); };
   }, [stream]);
 
   return { view, online };

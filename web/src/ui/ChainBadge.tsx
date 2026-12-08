@@ -4,20 +4,20 @@ import { S } from "./strings";
 export function ChainBadge({ chain, full = false }: { chain: string | null; full?: boolean }) {
   if (chain === "KEY") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-sm border-2 border-chain-key px-2 font-mono font-bold text-chain-key">
+      <span className="inline-flex items-center gap-1 rounded-full border-2 border-chain-key bg-chain-key/10 px-3 font-mono font-bold text-chain-key">
         <span aria-hidden>■</span>{full ? S.chain.keyFull : S.chain.KEY}
       </span>
     );
   }
   if (chain === "CHECK") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-sm border-2 border-dashed border-chain-check px-2 font-mono font-bold text-chain-check">
+      <span className="inline-flex items-center gap-1 rounded-full border-2 border-dashed border-chain-check bg-chain-check/10 px-3 font-mono font-bold text-chain-check">
         <span aria-hidden>◆</span>{full ? S.chain.checkFull : S.chain.CHECK}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center rounded-sm border-2 border-line px-2 font-mono text-fg-faint">
+    <span className="inline-flex items-center rounded-full border-2 border-line px-3 font-mono text-fg-faint">
       {chain ?? S.chain.hidden}
     </span>
   );
