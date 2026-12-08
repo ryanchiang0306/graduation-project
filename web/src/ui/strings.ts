@@ -10,7 +10,8 @@ export const S = {
     log: "事件日誌",
     rates: "錯誤率 (QBER)",
   },
-  header: { run: "run", round: "第 {i} 輪 / 共 {n} 輪", idle: "等待 Alice 開始", ip: "Eve 網址" },
+  header: { run: "run", round: "第 {i} 輪 / 共 {n} 輪", idle: "等待 Alice 開始", ip: "Eve 網址",
+            switchHint: "點名稱切換協定", switchLocked: "執行中不能切換協定", switchTitle: "選擇協定" },
   chain: { label: "鏈", KEY: "KEY", CHECK: "CHECK", keyFull: "金鑰鏈 (KEY chain)", checkFull: "檢查鏈 (CHECK chain)", hidden: "未公開" },
   field: {
     controlBit: "control bit",
@@ -124,6 +125,7 @@ export const S = {
     s2block: "Eve 把封包丟掉了,Bob 什麼都沒收到",
     s3: "Bob 套閘",
     s3note: "control bit = {s} → 套 {gate}。套完後,把整個態依 Bob 的 qubit 分組:",
+    s3noteFlat: "Bob 隨機選 {gate}。套完後,把整個態依 Bob 的 qubit 分組:",
     colBob: "Bob 會測到",
     colProb: "機率",
     colAlice: "Alice 手上跟著變成",
@@ -133,6 +135,7 @@ export const S = {
     s4next: "這條鏈的 control bit 更新",
     s5: "Alice 解碼",
     s5note: "傳輸全部結束、Bob 公布初始 control bit 之後才做",
+    s5noteFlat: "傳輸全部結束、Bob 公布操作紀錄之後,Alice 查編碼表決定怎麼量",
     s5line: "套 {gate},測到 {a} → 換算成 {k}",
     waitBob: "等 Bob 收到並測量…",
     measuring: "Bob 測量中:四種結果還同時存在…",
@@ -302,9 +305,27 @@ export const S = {
   // 協定專屬文字也集中在這裡(UI 規則 §5)
   proto: {
     cluster_dual_chain: {
+      name: "協定 A:雙鏈",
       resource: "量子資源:四量子位元 cluster state",
       order: "順序 qA1, qA2, qB1, qB2;Alice 留 qA,送出 qB",
       announced: "Bob 公布的資訊",
+      rounds: "輪",
+    },
+    case_chart: {
+      name: "協定 B:案例表",
+      resource: "量子資源:四量子位元 cluster state",
+      order: "順序 S1, S2, S3, S4;Alice 留 S3、S4,送出 S1、S2(下式依 S3S4 | S1S2 排列)",
+      table: "編碼表(表 3.1)",
+      colBob: "Bob 對 S1、S2",
+      colAlice: "Alice 對 S3、S4",
+      colRule: "換算 Bob 的兩位元",
+      rows: [
+        { bob: "I⊗I", alice: "I⊗I,Z 測量", rule: "m1=m4、m2=m3" },
+        { bob: "H⊗I", alice: "I⊗H,Z 測量", rule: "m2=m3、m1=m4⊕m2" },
+        { bob: "I⊗H", alice: "H⊗I,Z 測量", rule: "m1=m4、m2=m3⊕m1" },
+        { bob: "H⊗H", alice: "S3 施加 H,Bell 量測", rule: "Φ+/Φ−/Ψ+/Ψ− → 00/10/01/11" },
+      ],
+      announced: "Bob 公布的操作紀錄",
       rounds: "輪",
     },
   },

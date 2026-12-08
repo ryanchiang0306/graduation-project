@@ -90,6 +90,7 @@ _SUMMARY: dict[str, str] = {
     "transmission.complete": "全部輪次收完",
     "announce.initial_settings": "公布初始 control bit",
     "announce.chains": "公布鏈分配",
+    "announce.ops": "公布操作紀錄",
     "decode.complete": "解碼完成",
     "disclose.check": "公布 CHECK 輪結果",
     "test.check_result": "回報 CHECK 錯誤率",

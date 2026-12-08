@@ -1,6 +1,7 @@
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { chainOf, phase } from "../lib/runView";
+import { PROTOCOL_VIEWS } from "../protocols";
 import { useEventStream } from "../lib/stream";
 import { fmt, ProtocolIntro, RoundTimeline, RuleSheet, S, StatTile } from "../ui";
 import { themes } from "../ui/tokens";
@@ -76,7 +77,9 @@ export function Stage() {
         </aside>
       </div>
       {/* 公開畫面看不到 control bit,所以不亮任何一列 */}
-      <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)} />
+      {(view.protocol ? PROTOCOL_VIEWS[view.protocol]?.chained ?? true : true) && (
+        <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)} />
+      )}
     </div>
   );
 }
