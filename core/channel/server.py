@@ -251,7 +251,8 @@ def create_app(
             f = (web_dist / path).resolve()
             if path and f.is_file() and web_dist.resolve() in f.parents:
                 return FileResponse(f)
-            return FileResponse(web_dist / "index.html")
+            # index.html 不快取:前端重建後瀏覽器才會拿到新的 bundle(assets 檔名有雜湊,可以快取)
+            return FileResponse(web_dist / "index.html", headers={"Cache-Control": "no-cache"})
 
     return app
 
