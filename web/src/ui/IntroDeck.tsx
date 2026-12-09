@@ -594,6 +594,7 @@ const SLIDES: Slide[] = [
             <div className="grid grid-cols-2 gap-2">{D.sqkd.caps.map((c, k) => <LitChip key={c.name} i={k + 2}>{c.name}</LitChip>)}</div></div>} />
         <div className="flex min-h-0 flex-1 gap-6">
           <div className="flex flex-1 flex-col gap-2">
+            <In i={6} className="text-xl font-bold">{D.sqkd.lead}</In>
             <In i={6} className="text-base text-fg-faint">{D.sqkd.unit}</In>
             {D.sqkd.caps.map((c, k) => (
               <In key={c.name} i={k + 7} className="grid grid-cols-[10rem_1fr_8rem] items-center gap-3">

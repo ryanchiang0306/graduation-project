@@ -248,7 +248,7 @@ export const S = {
     },
     sqkd: {
       title: "SQKD:半量子(Boyer 等 2007)— Bob 降為「經典使用者」",
-      lead: "經典使用者只能做四件事:",
+      lead: "經典使用者的能力限制在這四種,常見的 SQKD 協定用其中三種:",
       quantum: "量子使用者",
       classical: "經典使用者",
       caps: [
@@ -268,7 +268,7 @@ export const S = {
       memNote: "2022 年報導的歷史售價,不代表所有量子記憶體,也不是我們省下的金額",
     },
     kinds: {
-      title: "兩種 SQKD:經典使用者還是要不少能力",
+      title: "兩種 SQKD:四種能力選三種",
       cols: ["Bob 的能力", "量測重送 SQKD", "隨機化 SQKD"],
       rows: [
         { cap: "Z 基底量測", a: true, b: true },
