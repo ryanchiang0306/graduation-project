@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { phase, type RunView } from "../lib/runView";
 import { PROTOCOL_VIEWS } from "../protocols";
 import { ErrorRateGauge, S, StatTile } from "../ui";
@@ -77,47 +77,5 @@ export function protocolIds(ids: string[] | undefined): string[] {
   // 依 PROTOCOL_VIEWS 登記順序(協定 A 在前)
   const want = new Set(ids ?? []);
   return Object.keys(PROTOCOL_VIEWS).filter((id) => want.has(id));
-}
-
-/** 畫面上方的協定名稱:點下去選下次要跑的協定(執行中鎖住;Bob 自動跟著 Alice 跑的協定) */
-export function ProtocolSwitch({ ids, chosen, title, locked, onPick, large = false }: {
-  ids: string[]; chosen: string; title: string; locked: boolean; onPick: (id: string) => void; large?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
-  }, [open]);
-  useEffect(() => { if (locked) setOpen(false); }, [locked]);
-  return (
-    <div ref={box} className="relative">
-      <button type="button" aria-haspopup="listbox" aria-expanded={open} disabled={locked}
-              title={locked ? S.header.switchLocked : S.header.switchHint}
-              className={`group flex items-center gap-2 rounded-md px-1 text-left font-bold ${large ? "text-3xl" : "text-xl"} hover:text-accent disabled:cursor-default disabled:hover:text-fg-primary`}
-              onClick={() => setOpen((x) => !x)}>
-        {title}
-        {!locked && <span aria-hidden className="text-base text-fg-faint group-hover:text-accent">▾</span>}
-      </button>
-      {open && (
-        <ul role="listbox" aria-label={S.header.switchTitle}
-            className="absolute left-0 top-full z-30 mt-1 flex min-w-72 flex-col gap-1 rounded-lg border border-line bg-bg-base p-1.5 shadow-panel">
-          {ids.map((id) => (
-            <li key={id} role="option" aria-selected={id === chosen}>
-              <button type="button"
-                      className={`w-full rounded-md px-3 py-2 text-left ${large ? "text-xl" : "text-base"} ${id === chosen ? "bg-accent/15 font-bold text-accent" : "hover:bg-bg-raised"}`}
-                      onClick={() => { onPick(id); setOpen(false); }}>
-                {PROTOCOL_VIEWS[id]?.name ?? id}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
 }
 

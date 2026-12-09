@@ -9,7 +9,7 @@ import {
   STORY_PACE_MS, usePaced, useReducedMotion,
 } from "../ui";
 import { PartyPixel } from "./PartyPixel";
-import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, ResultTiles, useJson } from "./common";
+import { ConnDot, PausedBadge, protocolIds, Rates, ResultTiles, useJson } from "./common";
 
 export type Pace = { delay_ms: number; paused: boolean; step?: boolean };
 export type Status = { role: string; running: boolean; progress: number; protocols: string[];
@@ -52,7 +52,7 @@ function SideDetail({ r, who, chained }: { r: RoundView | null; who: "alice" | "
           {handles?.map((h) => <QubitChip key={h} handle={h} side={who} collapsed={!!s?.outcome} />)}
         </span>
       </div>
-      <PanelSection label={S.chain.label}><ChainBadge chain={s?.chain ?? r?.publicChain ?? null} full /></PanelSection>
+      <PanelSection label={chained ? S.chain.label : S.chain.flatLabel}><ChainBadge chain={s?.chain ?? r?.publicChain ?? null} full flat={!chained} /></PanelSection>
       {chained && (
         <PanelSection label={S.field.controlBit}>
           <ControlBitView from={s?.control_bit ?? null} to={s?.next_bit ?? null} />
@@ -203,11 +203,7 @@ function PartyDashboard({ role, onPixel }: { role: "alice" | "bob"; onPixel: () 
   // Alice 選的協定:沒選過就跟著最近一次 run,再不然用協定 A
   const ids = protocolIds(status?.protocols);
   // 選擇存在 Channel(Stage 投影畫面也能切換);點了先樂觀顯示,等 /api/status 帶回新值
-  const [picked, setPicked] = useState<string | null>(null);
-  useEffect(() => setPicked(null), [status?.selected]);
-  const chosen = picked ?? status?.selected ?? view.protocol ?? (ids.includes("cluster_dual_chain") ? "cluster_dual_chain" : ids[0] ?? "cluster_dual_chain");
-  const onPick = (id: string) => { setPicked(id); void pickProtocol(id); };
-  const running = !!status?.running;
+  const chosen = status?.selected ?? view.protocol ?? (ids.includes("cluster_dual_chain") ? "cluster_dual_chain" : ids[0] ?? "cluster_dual_chain");
   const viewing = useViewRound(status, view.runId, view.paused);
   const pv = PROTOCOL_VIEWS[view.started ? view.protocol ?? chosen : chosen];
   const chained = pv?.chained ?? true;
@@ -240,9 +236,7 @@ function PartyDashboard({ role, onPixel }: { role: "alice" | "bob"; onPixel: () 
         <Showcase open={show} viewer={role} onClose={() => setShow(false)} />
         <span className="h-8 w-px bg-line" aria-hidden />
         <span className="flex flex-col leading-tight">
-          {role === "alice" && ids.length > 1
-            ? <ProtocolSwitch ids={ids} chosen={chosen} title={title} locked={running} onPick={onPick} />
-            : <span className="text-xl font-bold">{title}</span>}
+          <span className="text-xl font-bold">{title}</span>
           <span className="font-mono text-sm text-fg-faint">{view.runId ?? S.header.idle}</span>
         </span>
         {n > 0 && <span className="rounded-full border border-accent/50 bg-accent/10 px-3 py-0.5 font-mono text-accent">{fmt(S.header.round, { i: view.currentRound, n })}</span>}

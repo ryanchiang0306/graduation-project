@@ -102,10 +102,11 @@ export function PxBox({ title, children, className = "" }: { title?: ReactNode; 
 }
 
 /** 五個階段的格子:做完的填滿、現在的亮起來、還沒到的空心 */
-export function StepChips({ step, large = false }: { step: number; large?: boolean }) {
+export function StepChips({ step, large = false, flat = false }: { step: number; large?: boolean; flat?: boolean }) {
+  const steps = flat ? S.px.stepsFlat : S.px.steps;
   return (
     <ol className={`flex flex-wrap items-center gap-2 font-pixel-zh ${large ? "text-xl" : "text-base"}`}>
-      {S.px.steps.map((label, i) => (
+      {steps.map((label, i) => (
         <li key={label} className="flex items-center gap-2">
           <span className={`border-2 px-2.5 py-0.5 ${
             i < step ? "border-fg-muted bg-fg-muted/25 text-fg-primary"
@@ -113,7 +114,7 @@ export function StepChips({ step, large = false }: { step: number; large?: boole
                 : "border-line text-fg-faint"}`}>
             {i + 1}. {label}
           </span>
-          {i < S.px.steps.length - 1 && <span aria-hidden className="text-fg-faint">▶</span>}
+          {i < steps.length - 1 && <span aria-hidden className="text-fg-faint">▶</span>}
         </li>
       ))}
     </ol>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { chainOf, phase, type RunView } from "../lib/runView";
 import { useEventStream } from "../lib/stream";
 import type { Bit } from "../lib/types";
@@ -8,18 +8,19 @@ import {
   Showcase, StationScene, StepChips,
 } from "../ui";
 import { actorText } from "../ui/ActorAvatar";
-import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, useJson } from "./common";
+import { ConnDot, PausedBadge, protocolIds, Rates, useJson } from "./common";
 import { lastWith, StartControl, type Status, useViewRound } from "./Party";
 import { screenLines, usePartyBeats } from "./pixelBeats";
 
 /** 「現在」大字 + 五個階段 */
-export function NowBox({ view, viewer, large = false }: { view: RunView; viewer: "alice" | "bob" | "public"; large?: boolean }) {
+/** chained = false:非鏈式協定,第三格寫「公布回合用途」 */
+export function NowBox({ view, viewer, large = false, chained = true }: { view: RunView; viewer: "alice" | "bob" | "public"; large?: boolean; chained?: boolean }) {
   const n = narrate(view, viewer);
   const tone = n.tone === "danger" ? "text-state-danger" : n.tone === "ok" ? "text-state-ok"
     : n.tone === "warn" ? "text-state-warn" : "text-fg-primary";
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <StepChips step={n.step} large={large} />
+      <StepChips step={n.step} large={large} flat={!chained} />
       <div className="flex items-baseline gap-3">
         <span className={`shrink-0 font-pixel-zh ${large ? "text-2xl" : "text-xl"} ${actorText(n.actor)}`}>▶ {S.px.now}</span>
         <h2 key={n.title} className={`anim-pop font-pixel-zh leading-tight ${large ? "text-5xl" : "text-3xl"} ${tone}`}>{n.title}</h2>
@@ -47,7 +48,7 @@ function RoundFacts({ view, role, chained, focus = null }: { view: RunView; role
             : <span className="font-mono text-fg-faint">—</span>}
         </span>
       </div>
-      <div className={cell}><span className={label}>{S.chain.label}</span><ChainBadge chain={r ? chainOf(r, role) : null} full /></div>
+      <div className={cell}><span className={label}>{chained ? S.chain.label : S.chain.flatLabel}</span><ChainBadge chain={r ? chainOf(r, role) : null} full flat={!chained} /></div>
       {chained && (
         <div className={cell}><span className={label}>{S.field.controlBit}</span>
           <ControlBitView from={s?.control_bit ?? null} to={s?.next_bit ?? null} /></div>
@@ -69,11 +70,7 @@ export function PartyPixel({ role, onDashboard }: { role: "alice" | "bob"; onDas
   const { view, online } = useEventStream(role);
   const status = useJson<Status>("/api/status", 2000);
   const ids = protocolIds(status?.protocols);
-  const [picked, setPicked] = useState<string | null>(null);
-  useEffect(() => setPicked(null), [status?.selected]);
-  const chosen = picked ?? status?.selected ?? view.protocol ?? (ids.includes("cluster_dual_chain") ? "cluster_dual_chain" : ids[0] ?? "cluster_dual_chain");
-  const onPick = (id: string) => { setPicked(id); void pickProtocol(id); };
-  const running = !!status?.running;
+  const chosen = status?.selected ?? view.protocol ?? (ids.includes("cluster_dual_chain") ? "cluster_dual_chain" : ids[0] ?? "cluster_dual_chain");
   const pv = PROTOCOL_VIEWS[view.started ? view.protocol ?? chosen : chosen];
   const chained = pv?.chained ?? true;
   const title = view.started && view.protocol === chosen ? view.started.spec.display_name_zh
@@ -92,9 +89,7 @@ export function PartyPixel({ role, onDashboard }: { role: "alice" | "bob"; onDas
         <Showcase open={show} viewer={role} onClose={() => setShow(false)} />
         <span className="h-8 w-px bg-line" aria-hidden />
         <span className="flex flex-col leading-tight">
-          {role === "alice" && ids.length > 1
-            ? <ProtocolSwitch ids={ids} chosen={chosen} title={title} locked={running} onPick={onPick} />
-            : <span className="text-xl font-bold">{title}</span>}
+          <span className="text-xl font-bold">{title}</span>
           <span className="font-mono text-sm text-fg-faint">{view.runId ?? S.header.idle}</span>
         </span>
         {n > 0 && <span className="rounded-full border border-accent/50 bg-accent/10 px-3 py-0.5 font-mono text-accent">{fmt(S.header.round, { i: view.currentRound, n })}</span>}
@@ -111,7 +106,7 @@ export function PartyPixel({ role, onDashboard }: { role: "alice" | "bob"; onDas
 
       <PxBox className="grid shrink-0 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-6 px-6 py-5">
         <div className="flex min-w-0 flex-col gap-4">
-          <NowBox view={view} viewer={role} />
+          <NowBox view={view} viewer={role} chained={chained} />
           <Rates view={view} />
         </div>
         <RoundFacts view={view} role={role} chained={chained} focus={viewing.round} />

@@ -101,7 +101,7 @@ export function Monitor() {
       <div className="flex min-h-0 min-w-0 flex-col gap-3">
       <PxBox className="grid shrink-0 grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-8 px-8 py-6">
         <div className="flex min-w-0 flex-col gap-5">
-          <NowBox view={view} viewer="public" large />
+          <NowBox view={view} viewer="public" large chained={PROTOCOL_VIEWS[shown]?.chained ?? true} />
           <div className="grid grid-cols-3 gap-3">
             <StatTile big label={S.px.progress} value={n ? `${view.currentRound} / ${n}` : "—"} />
             <StatTile big label={S.tap.mark} value={fmt(S.stage.eveCount, { n: view.eveRounds })}
