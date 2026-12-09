@@ -96,6 +96,8 @@ export const S = {
     modeFailed: "Eve 開關沒切成功(連不到 Channel)",
   },
   stage: {
+    backToDeck: "↺ 回到簡報",
+    backToDeckHint: "從第一頁重播開場簡報(只換這個畫面,不影響執行中的 Demo);下一次開始 Demo 時會自動切回來",
     scan: "掃 QR code 扮演竊聽者 Eve",
     progress: "傳輸進度",
     chainsHidden: "鏈分配在傳輸結束後才公布",
