@@ -108,7 +108,7 @@ export function pickTheme(): "dark" | "light" {
  */
 export type DeckStyle = "neon" | "plate";
 
-const deckPalettes: Record<"neon" | "plateInk" | "platePaper", Partial<Palette>> = {
+const deckPalettes: Record<"neon" | "plateInk", Partial<Palette>> = {
   neon: {
     "bg-base": "#060a14", "bg-panel": "#0c1324", "bg-raised": "#141f38",
     "fg-primary": "#f4f7ff", "fg-muted": "#aab7d4", "fg-faint": "#8391b0",
@@ -125,15 +125,6 @@ const deckPalettes: Record<"neon" | "plateInk" | "platePaper", Partial<Palette>>
     "state-ok": "#eee9df", "state-warn": "#a29d93", "state-danger": "#ff4d12",
     "actor-alice": "#eee9df", "actor-bob": "#eee9df", "actor-eve": "#ff4d12",
     line: "#3a3936",
-  },
-  // 反轉:骨白紙、黑線
-  platePaper: {
-    "bg-base": "#eee9df", "bg-panel": "#e5dfd3", "bg-raised": "#dbd4c6",
-    "fg-primary": "#0a0a0b", "fg-muted": "#48453f", "fg-faint": "#5f5b54",
-    accent: "#ff4d12", "accent-2": "#ff4d12",
-    "state-ok": "#0a0a0b", "state-warn": "#5f5b54", "state-danger": "#ff4d12",
-    "actor-alice": "#0a0a0b", "actor-bob": "#0a0a0b", "actor-eve": "#ff4d12",
-    line: "#b5ad9e",
   },
 };
 
@@ -153,9 +144,9 @@ const deckShadows: Record<DeckStyle, { glow: string; panel: string }> = {
   plate: { glow: "0 0 18px rgba(255,77,18,.45)", panel: "none" },
 };
 
-/** IntroDeck 根節點的 CSS 變數;paper = 02 風格的反轉頁 */
-export function deckVars(style: DeckStyle, paper = false): Record<string, string> {
-  const pal = style === "neon" ? deckPalettes.neon : paper ? deckPalettes.platePaper : deckPalettes.plateInk;
+/** IntroDeck 根節點的 CSS 變數(02 整場都是黑底,不做骨白紙反轉:使用者不要黑白交替) */
+export function deckVars(style: DeckStyle): Record<string, string> {
+  const pal = style === "neon" ? deckPalettes.neon : deckPalettes.plateInk;
   const vars: Record<string, string> = {};
   for (const [k, v] of Object.entries(pal)) vars[`--tk-${k}`] = v as string;
   const f = deckFonts[style];
