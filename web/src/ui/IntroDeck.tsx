@@ -3,7 +3,6 @@ import {
   Channel, CountUp, CrackLock, DeckStyleCtx, DeckTitle, DropChip, Envelope, LitChip, Node, RunnerDot, STAGGER, TravelOnce,
   useDeckStyle, useFlowWalker,
 } from "./deckFx";
-import { StatTile } from "./Panel";
 import { fmt, S } from "./strings";
 import { deckVars, type DeckStyle } from "./tokens";
 
@@ -248,25 +247,6 @@ function Src({ children }: { children: ReactNode }) {
     : <div className="text-sm text-fg-faint">{D.src}:{children}</div>;
 }
 
-/** 論文還沒有、或版本未確認的內容:明確標「待補」,不放猜的數字 */
-function Todo({ what, className = "" }: { what: string; className?: string }) {
-  const style = useDeckStyle();
-  if (style === "plate") {
-    // 02:橡皮印章
-    return (
-      <div className={`flex items-center gap-4 px-1 py-3 text-lg ${className}`}>
-        <span className="deck-stamp inline-block -rotate-3 border-2 border-accent px-3 py-0.5 font-mono font-bold tracking-widest text-accent">{D.todo}</span>
-        <span className="font-mono text-fg-muted">{what}</span>
-      </div>
-    );
-  }
-  return (
-    <div className={`flex items-center gap-3 rounded-lg border-2 border-dashed border-state-warn/60 px-5 py-4 text-lg ${className}`}>
-      <span className="rounded-full bg-state-warn/20 px-3 py-0.5 font-bold text-state-warn">{D.todo}</span>
-      <span className="text-fg-muted">{what}</span>
-    </div>
-  );
-}
 
 function Mark({ on, i }: { on: boolean; i: number }) {
   return on
@@ -393,25 +373,88 @@ function FlowSlide({ steps, aside }: { steps: readonly { who: string; t: string;
   );
 }
 
-function CmpSlide() {
+/** 與現有協定比較:表格逐列出現,本研究那一列標成重點(數字來自書面報告表 2.2、4.7) */
+function CmpTable({ cols, rows, ours }: { cols: readonly string[]; rows: readonly (readonly string[])[]; ours: readonly string[] }) {
   return (
-    <div className="flex flex-col gap-4">
-      <table className="w-full border-collapse text-left text-lg">
-        <thead>
-          <tr className="deck-in border-b border-line text-fg-muted" style={delay(1)}>
-            {D.cmp.cols.map((c) => <th key={c} className="px-3 py-2 font-normal">{c}</th>)}
+    <table className="w-full border-collapse text-left text-lg">
+      <thead>
+        <tr className="deck-in border-b border-line text-fg-muted" style={delay(1)}>
+          {cols.map((c) => <th key={c} className="px-3 py-2 font-normal">{c}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, k) => (
+          <tr key={r[0]} className="deck-in border-b border-line/60" style={delay(k + 2)}>
+            {r.map((c, n) => <td key={n} className={`px-3 py-2 ${n === 0 ? "font-bold" : ""}`}>{c}</td>)}
           </tr>
-        </thead>
-        <tbody>
-          {[...D.cmp.rows, D.cmp.ours].map((r, k) => (
-            <tr key={r} className={`deck-in border-b border-line/60 ${r === D.cmp.ours ? "font-bold text-accent" : ""}`} style={delay(k + 2)}>
-              <td className="px-3 py-2">{r}</td>
-              {D.cmp.cols.slice(1).map((c) => <td key={c} className="px-3 py-2 text-state-warn">{D.todo}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <In i={D.cmp.rows.length + 3}><Todo what={D.cmp.note} /></In>
+        ))}
+        <tr className="deck-alarm border-b border-accent/60 bg-accent/10 font-bold text-accent" style={delay(rows.length + 3)}>
+          {ours.map((c, n) => <td key={n} className="px-3 py-3">{c}</td>)}
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+function CmpA() {
+  const c = D.cmp;
+  return (
+    <div className="flex flex-col gap-5">
+      <CmpTable cols={c.colsA} rows={c.rowsA.map((r) => [r.who, r.res, r.how, r.set, r.eta])}
+                ours={[c.oursA.who, c.oursA.res, c.oursA.how, c.oursA.set, c.oursA.eta]} />
+      <In i={7} className="text-lg text-fg-muted">{c.noteA}</In>
+      <In i={8}><Src>{c.src}</Src></In>
+    </div>
+  );
+}
+
+function CmpB() {
+  const c = D.cmp;
+  return (
+    <div className="flex flex-col gap-5">
+      <CmpTable cols={c.colsB} rows={c.rowsB.map((r) => [r.who, r.res, r.how, r.rel])}
+                ours={[c.oursB.who, c.oursB.res, c.oursB.how, c.oursB.rel]} />
+      <In i={8} className="text-lg text-fg-muted">{c.noteB}</In>
+      <In i={9}><Src>{c.src}</Src></In>
+    </div>
+  );
+}
+
+/** 效率:定義兩條公式 → 原始 1/2 一路檢查到最後的效率,長條跟著縮短(書面報告 §4.4.1) */
+function EffSlide({ steps, note }: { steps: readonly { label: string; set: string; frac: number; value: string }[]; note: string }) {
+  const e = D.eff;
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="grid grid-cols-2 gap-6">
+        <In i={1}><Card className="h-full">
+          <Formula big>{e.def}</Formula>
+          <div className="mt-1 text-base text-fg-muted">{e.defNote}</div>
+        </Card></In>
+        <In i={2}><Card className="h-full">
+          <Formula big>{e.general}</Formula>
+          <div className="mt-1 text-base text-fg-muted">{e.generalNote}</div>
+        </Card></In>
+      </div>
+      <div className="flex items-stretch gap-4">
+        {steps.map((st, k) => (
+          <div key={st.label} className="contents">
+            {k > 0 && <div className="deck-pop self-center text-3xl font-bold text-accent" style={delay(3 + k * 2)}>→</div>}
+            <div className="deck-pop flex-1" style={delay(4 + k * 2)}>
+              <Card className={`h-full ${k === steps.length - 1 ? "border-accent/60 shadow-glow" : ""}`}>
+                <div className="text-lg text-fg-muted">{st.label}</div>
+                <div className={`font-display text-3xl font-bold ${k === steps.length - 1 ? "text-accent" : ""}`}>η = {st.value}</div>
+                <div className="font-mono text-base text-fg-faint">{st.set}</div>
+                <div className="relative mt-3 h-3 rounded-sm bg-bg-raised">
+                  <div className="deck-grow absolute inset-y-0 left-0 rounded-sm bg-accent" style={{ width: `${st.frac * 200}%`, ...delay(5 + k * 2) }} />
+                </div>
+              </Card>
+            </div>
+          </div>
+        ))}
+      </div>
+      <In i={10} className="text-lg">{note}</In>
+      <div className="deck-alarm text-lg font-bold text-state-warn" style={delay(11)}>{e.caveat}</div>
+      <In i={12}><Src>{e.src}</Src></In>
     </div>
   );
 }
@@ -644,42 +687,55 @@ const SLIDES: Slide[] = [
   {
     sec: "a", title: D.secA.title,
     body: (
-      <div className="flex flex-col gap-2">
-        <Channel eve left={<Node who="alice" size="md" />} right={<Node who="bob" size="md" />} />
-        <In i={1} className="mt-5 text-xl">{D.secA.fig}</In>
-        <In i={1} className="flex gap-6 text-base text-fg-muted">
-          <span className="flex items-center gap-2"><span className="inline-block h-3 w-6 rounded-sm bg-state-danger" />{S.sheet.t3Cols[1]}</span>
-          <span className="flex items-center gap-2"><span className="inline-block h-3 w-6 rounded-sm bg-state-warn" />{S.sheet.t3Cols[2]}</span>
-        </In>
-        {TABLE3.map((r, k) => (
-          <In key={r.s} i={k + 2} className="grid grid-cols-[6rem_1fr] items-center gap-3">
-            <span className="font-mono text-lg text-fg-muted">{r.s}</span>
-            <div className="flex flex-col gap-0.5">
-              <Bar i={k + 2} frac={r.d} cls="bg-state-danger" />
-              <Bar i={k + 2} frac={r.q} cls="bg-state-warn" />
-            </div>
+      <div className="grid h-full grid-cols-[1.1fr_1fr] gap-6">
+        <div className="flex flex-col gap-2">
+          <Channel eve left={<Node who="alice" size="md" />} right={<Node who="bob" size="md" />} />
+          <In i={1} className="text-lg">{D.secA.fig}</In>
+          <In i={1} className="flex gap-6 text-base text-fg-muted">
+            <span className="flex items-center gap-2"><span className="inline-block h-3 w-6 rounded-sm bg-state-danger" />{S.sheet.t3Cols[1]}</span>
+            <span className="flex items-center gap-2"><span className="inline-block h-3 w-6 rounded-sm bg-state-warn" />{S.sheet.t3Cols[2]}</span>
           </In>
-        ))}
-        <div className="deck-alarm text-2xl font-bold text-state-ok" style={delay(8)}>{D.secA.claim}</div>
-        <In i={9}><Todo what={D.secA.formula} /></In>
-        <In i={10}><Src>{D.secA.src}</Src></In>
+          {TABLE3.map((r, k) => (
+            <In key={r.s} i={k + 2} className="grid grid-cols-[5rem_1fr] items-center gap-3">
+              <span className="font-mono text-lg text-fg-muted">{r.s}</span>
+              <div className="flex flex-col gap-0.5">
+                <Bar i={k + 2} frac={r.d} cls="bg-state-danger" />
+                <Bar i={k + 2} frac={r.q} cls="bg-state-warn" />
+              </div>
+            </In>
+          ))}
+          <div className="deck-alarm text-xl font-bold text-state-ok" style={delay(8)}>{D.secA.claim}</div>
+        </div>
+        <div className="flex flex-col gap-4">
+          <In i={9}><Card>
+            <div className="text-xl font-bold">{D.secA.ir}</div>
+            <div className="mt-2 text-base text-fg-muted">{D.secA.irTwo}</div>
+            <Formula big>P<sub>D</sub> = 1 − (1/2)<sup>c</sup></Formula>
+            <div className="mt-1 text-base text-fg-muted">{D.secA.irOne}</div>
+            <Formula big>P<sub>D</sub> = 1 − (3/4)<sup>c</sup></Formula>
+            <div className="mt-1 text-sm text-fg-faint">{D.secA.irNote}</div>
+          </Card></In>
+          <In i={11}><Card>
+            <div className="text-xl font-bold">{D.secA.ca}</div>
+            <div className="mt-1 font-mono text-base">{D.secA.caOp}</div>
+            <div className="mt-2 text-base text-fg-muted">① {D.secA.caStep1}</div>
+            <div className="mt-1 text-base text-fg-muted">② {D.secA.caStep2}</div>
+            <div className="deck-alarm mt-2 text-lg font-bold text-accent" style={delay(14)}>{D.secA.caEnd}</div>
+          </Card></In>
+          <In i={15}><Src>{D.secA.src}</Src></In>
+        </div>
       </div>
     ),
   },
   {
     sec: "a", title: D.eff.titleA,
-    body: (
-      <div className="flex flex-col gap-6">
-        <div className="grid grid-cols-2 gap-6">
-          <div className="deck-pop" style={delay(1)}><StatTile big label={D.eff.prep} value="→ 1/8" /></div>
-          <div className="deck-pop" style={delay(3)}><StatTile big label={D.eff.tx} value="→ 1/4" /></div>
-        </div>
-        <In i={5}><Todo what={D.eff.defs} /></In>
-        <In i={6}><Src>{D.eff.srcA}</Src></In>
-      </div>
-    ),
+    body: <EffSlide note={D.eff.noteA} steps={[
+      { label: D.eff.raw, set: D.eff.rawSet, frac: 1 / 2, value: "1/2" },
+      { label: D.eff.afterA1, set: D.eff.afterA1Set, frac: 1 / 4, value: "1/4" },
+      { label: D.eff.afterA2, set: D.eff.afterA2Set, frac: 1 / 8, value: "1/8" },
+    ]} />,
   },
-  { sec: "a", title: D.cmp.titleA, body: <CmpSlide /> },
+  { sec: "a", title: D.cmp.titleA, body: <CmpA /> },
   // ---- 協定 B
   {
     sec: "b", title: D.flow.titleB,
@@ -713,9 +769,9 @@ const SLIDES: Slide[] = [
         <div className="flex flex-col gap-2">
           <In i={1} className="text-xl font-bold">{D.secB.ir}</In>
           <Channel eve left={<Node who="alice" size="md" />} right={<Node who="bob" size="md" />} />
-          <In i={2} className="mt-6 text-base text-fg-muted">{D.secB.irWhy}</In>
+          <In i={2} className="text-base text-fg-muted">{D.secB.irWhy}</In>
           <div className="deck-pop origin-left" style={delay(3)}><Formula big>P<sub>detected</sub> = 1 − (½)<sup>n/2</sup></Formula></div>
-          <In i={4}><DetectCurve i={5} /></In>
+          <In i={4} className="max-w-[620px]"><DetectCurve i={5} /></In>
           <div className="deck-alarm text-xl font-bold text-state-ok" style={delay(16)}>{D.secB.lim}</div>
         </div>
         <div className="flex flex-col gap-4">
@@ -726,7 +782,7 @@ const SLIDES: Slide[] = [
             <div className="text-base text-fg-muted">{D.secB.ueMore}</div>
             <div className="deck-pop mt-2 origin-left font-mono text-lg font-bold text-accent" style={delay(9)}>{D.secB.cond}</div>
           </Card></In>
-          <In i={10}><Todo what={D.secB.caMore} /></In>
+          <div className="deck-alarm text-lg font-bold text-accent" style={delay(10)}>{D.secB.caEnd}</div>
           <In i={11}><Card>
             <div className="text-xl font-bold">{D.secB.trojan}</div>
             <div className="mt-1 text-lg text-fg-muted">{D.secB.trojanWhy}</div>
@@ -736,8 +792,14 @@ const SLIDES: Slide[] = [
       </div>
     ),
   },
-  { sec: "b", title: D.eff.titleB, body: <In i={1}><Todo what={D.eff.todoB} /></In> },
-  { sec: "b", title: D.cmp.titleB, body: <CmpSlide /> },
+  {
+    sec: "b", title: D.eff.titleB,
+    body: <EffSlide note={D.eff.noteB} steps={[
+      { label: D.eff.raw, set: D.eff.rawSet, frac: 1 / 2, value: "1/2" },
+      { label: D.eff.afterB, set: D.eff.afterBSet, frac: 1 / 4, value: "1/4" },
+    ]} />,
+  },
+  { sec: "b", title: D.cmp.titleB, body: <CmpB /> },
   {
     sec: "demo", title: D.end.title,
     body: (

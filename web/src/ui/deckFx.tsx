@@ -99,7 +99,8 @@ export function Channel({ left, right, thread = false, eve = false, photons = 3 
   left: ReactNode; right: ReactNode; thread?: boolean; eve?: boolean; photons?: number;
 }) {
   return (
-    <div className="grid grid-cols-[auto_1fr_auto] items-center gap-4">
+    // 有 Eve 時她的圖示與名字掛在通道下方,底下多留空間,下一行字才不會被蓋到
+    <div className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 ${eve ? "mb-14" : ""}`}>
       {left}
       <div className="relative h-16">
         <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-line" />
