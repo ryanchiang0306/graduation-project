@@ -25,7 +25,7 @@ export function NowBox({ view, viewer, large = false }: { view: RunView; viewer:
         <h2 key={n.title} className={`anim-pop font-pixel-zh leading-tight ${large ? "text-5xl" : "text-3xl"} ${tone}`}>{n.title}</h2>
       </div>
       {/* 固定兩行高:說明長短不同時,下面的動畫不會跟著跳 */}
-      <p className={`min-h-[2.6em] font-pixel-zh leading-snug ${n.tone === "danger" ? "text-state-danger" : "text-fg-muted"} ${large ? "text-2xl" : "text-lg"}`}>{n.detail}</p>
+      <p className={`min-h-[2.6em] font-pixel-zh leading-snug ${n.tone === "danger" ? "text-state-danger" : "text-fg-muted"} ${large ? "text-xl" : "text-lg"} line-clamp-2`}>{n.detail}</p>
     </div>
   );
 }

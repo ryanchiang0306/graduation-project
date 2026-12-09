@@ -88,7 +88,7 @@ export function narrate(v: RunView, viewer: Viewer): Narration {
         : S.px.doBobWait,
     };
   }
-  return { step: 0, tone: "default", actor: "alice", title: S.px.idle, detail: S.header.idle };
+  return { step: 0, tone: "default", actor: "alice", title: S.px.idle, detail: viewer === "public" ? S.px.idleDetail : S.header.idle };
 }
 
 /** 像素粗框;title 壓在框線上 */

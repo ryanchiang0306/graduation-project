@@ -1,41 +1,55 @@
+import { useEffect, useState } from "react";
 import { useEventStream } from "../lib/stream";
 import { phase } from "../lib/runView";
 import { PROTOCOL_VIEWS } from "../protocols";
-import { fmt, MonitorScene, PxBox, S, StatTile } from "../ui";
+import { fmt, MonitorScene, PxBox, RuleSheet, S, StatTile } from "../ui";
 import { actorText } from "../ui/ActorAvatar";
-import { ConnDot, PausedBadge, Rates, useJson } from "./common";
+import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, useJson } from "./common";
+import { type Health, type Info, StageAside } from "./StageAside";
 import { NowBox } from "./PartyPixel";
 import { screenLines, useMonitorBeats } from "./pixelBeats";
 
-type Health = { eve_enabled: boolean };
-type Info = { selected?: string | null };
-
 /**
- * 監控畫面(Channel 的 /monitor):左 Alice、中間量子通道與古典通道、右 Bob,上面是大字說明。
- * 只訂閱公開串流 —— 和 Stage、Eve 的手機看到的一樣,私有位元、control bit 不會出現(畫成「?」)。
+ * 監控畫面 = Demo 投影畫面(Channel 的 / 與 /monitor;舊版 Stage 留在 /stage):
+ * 左 Alice、中間量子通道與古典通道、右 Bob,上面是大字說明,右上是手機掃的 QR、Eve 開關、連線自檢。
+ * 只訂閱公開串流 —— 和 Eve 的手機看到的一樣,私有位元、control bit 不會出現(畫成「?」)。
  */
 export function Monitor() {
   const { view, online } = useEventStream("public");
-  const health = useJson<Health>("/api/health", 3000);
-  const info = useJson<Info>("/api/info", 3000);
+  const health = useJson<Health>("/api/health", 2000);
+  const info = useJson<Info>("/api/info", 2000);
+  const [sheet, setSheet] = useState(false);
   const beats = useMonitorBeats(view);
   const a = screenLines(view, "alice");
   const b = screenLines(view, "bob");
   const n = view.started?.params.rounds_n ?? 0;
-  const title = view.started?.spec.display_name_zh ?? PROTOCOL_VIEWS[info?.selected ?? "cluster_dual_chain"]?.name ?? S.app;
   const msgs = view.announcements.slice(-4).reverse();
   const ph = phase(view);
+  const busy = ph === "transmit" || ph === "test" || ph === "post";
+  // 點標題切換下次要跑的協定(存在 Channel,Alice 畫面同步);run 進行中鎖住
+  const ids = protocolIds(info?.protocols);
+  const [picked, setPicked] = useState<string | null>(null);
+  useEffect(() => setPicked(null), [info?.selected]);
+  const chosen = picked ?? info?.selected ?? view.protocol ?? "cluster_dual_chain";
+  const shown = busy ? view.protocol ?? chosen : chosen;
+  const title = view.started && view.protocol === shown ? view.started.spec.display_name_zh
+    : PROTOCOL_VIEWS[shown]?.name ?? S.app;
 
   return (
-    <div className="flex h-full flex-col gap-3 p-4">
+    <div className="flex h-full flex-col gap-3 p-4 pb-12">
       <header className="flex flex-wrap items-end gap-x-6 gap-y-1">
-        <h1 className="font-pixel-zh text-2xl">{S.px.monitor} · {title}</h1>
+        {ids.length > 1
+          ? <h1><ProtocolSwitch large ids={ids} chosen={chosen} title={title} locked={busy}
+                                onPick={(id) => { setPicked(id); void pickProtocol(id); }} /></h1>
+          : <h1 className="text-3xl font-bold">{title}</h1>}
         <span className="font-mono text-base text-fg-faint">{view.runId ?? S.header.idle}</span>
         {view.paused && <PausedBadge large />}
         <span className="ml-auto text-base text-fg-faint">{S.px.monitorHint}</span>
         <ConnDot online={online} />
       </header>
 
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-4">
+      <div className="flex min-h-0 min-w-0 flex-col gap-3">
       <PxBox className="grid shrink-0 grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-8 px-8 py-6">
         <div className="flex min-w-0 flex-col gap-5">
           <NowBox view={view} viewer="public" large />
@@ -63,11 +77,17 @@ export function Monitor() {
           </div>
         </div>
       </PxBox>
-
       <PxBox className="min-h-0 flex-1 overflow-hidden">
         <MonitorScene alice={beats.alice} bob={beats.bob} channel={beats.channel} mail={beats.mail}
                       aliceLines={a.lines} bobLines={b.lines} tone={a.tone} eveOn={health?.eve_enabled ?? true} />
       </PxBox>
+      </div>
+      <StageAside info={info} health={health} busy={busy} compact />
+      </div>
+      {/* 公開畫面看不到 control bit,所以不亮任何一列 */}
+      {(PROTOCOL_VIEWS[shown]?.chained ?? true) && (
+        <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)} />
+      )}
     </div>
   );
 }
