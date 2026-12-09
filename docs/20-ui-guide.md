@@ -1,6 +1,6 @@
 # UI 規則
 
-> 狀態:**草案 v0.6**（2026-12-09 新增 8-bit 畫面與監控畫面）;原 **v0.5**（2026-12-03 §3 元件已實作於 `web/src/ui/`；§4 放寬動畫規則，待 LJLiu review）
+> 狀態:**草案 v0.7**（2026-12-10 監控畫面取代 Stage 成為投影畫面）;原 **v0.5**（2026-12-03 §3 元件已實作於 `web/src/ui/`；§4 放寬動畫規則，待 LJLiu review）
 > 目標:兩個協定做出來的畫面必須**看起來是同一個系統**,而且在投影機上好看。
 
 ---
@@ -176,7 +176,9 @@ accent 是藍色，所以 Bob 用天青色、CHECK 鏈用萊姆綠，避免撞�
 
 ---
 
-## 7. Stage 投影畫面
+## 7. 投影畫面(監控畫面)
+
+> 2026-12-10 起 Channel 首頁 `/`(與 `/monitor`)是**監控畫面**:上面大字說明現在在做什麼、右上是手機掃的 QR code、Eve 開/關、連線自檢(還沒開始時)、標題可切換協定;下面是 `<MonitorScene>`(左 Alice、中間通道與 Eve、右 Bob)。舊版 Stage 保留在 `/stage` 當備援,以下規則對兩者都適用。
 
 給全場看的大螢幕,唯讀:
 
@@ -209,6 +211,7 @@ accent 是藍色，所以 Bob 用天青色、CHECK 鏈用萊姆綠，避免撞�
 |---|---|---|---|
 | 2026-11-28 | v0.1 | 初版草案 | — |
 | 2026-11-29 | v0.2 | 校正角色資料權限、教學態顯示、字體與靜態檢查範圍；固定數值改為示例 | 待 ryanchiang、LJLiu review |
+| 2026-12-10 | v0.7 | 監控畫面取代 Stage 成為 Channel 首頁 `/`(舊 Stage 移到 `/stage`);監控畫面加上 QR code、Eve 開/關、連線自檢、協定切換、規則抽屜(右側欄抽成共用的 `views/StageAside.tsx`);§7 標題改「投影畫面(監控畫面)」 | 待 LJLiu review |
 | 2026-12-09 | v0.6 | Alice / Bob 畫面預設改成 8-bit 版面(上半部:現在在做什麼 + 這一輪細節 + 錯誤率;下半部:`<StationScene>` 動畫),右上「儀表板」可切回原本的三欄版面(記在 localStorage);新增監控畫面 Channel `/monitor`(左 Alice、中間通道、右 Bob,只訂閱公開串流;Stage 標題列有連結);§3 加 `<StationScene>`/`<MonitorScene>`/`<PxBox>`/`<StepChips>`;§4 加第 5 項;tokens 加 `pixel` 調色盤、`pixelBeat`、像素字體(Press Start 2P、俐方體 11 號,皆 npm 打包) | 待 LJLiu review |
 | 2026-12-03 | v0.5 | §4 由「動畫只有兩個」改為「動畫 = 物理事件」:新增分支塌縮(`QuantumStory` 第 3–4 步)與 Stage 開場 `<ProtocolIntro>`;tokens 新增 `motion.story/drama` 與 `ease.travel/settle/snap`;通道面板跟隨最新一輪時以 `STORY_PACE_MS` 放慢換輪;§7 待機時顯示開場;`<PacketFlight>` 改成每個封包一顆點飛到底;傳輸中可換速度、可暫停,暫停時各畫面顯示「已暫停」,通道面板可「打開封包」(`<PacketInspector>`);左上角 A / B 可播待機展示(`<Showcase>`),底部可拉出論文的規則與表(`<RuleSheet>`,待機展示、儀表板、Stage 都有) | 待 LJLiu review |
 | 2026-12-03 | v0.4 | 新增 `<QuantumStory>`、時間軸可點選鎖定一輪;時間軸/底列高度上限 22vh/28vh → 16vh/24vh,讓三欄多一點高度;改成深藍玻璃卡片風格(參考 ui-ux-pro-max digital-banking;accent 藍、Bob 天青、CHECK 萊姆綠;深色主題文字對比全部 ≥ 4.5:1)、打包 Space Grotesk / DM Sans / JetBrains Mono;視覺整理:面板改細框 + 圓點標題、標籤—值對齊成規格表、測量結果畫成位元方塊、矩陣預設收合、日誌改顯示人看得懂的摘要、Eve 紅框加粗 | 待 LJLiu review |

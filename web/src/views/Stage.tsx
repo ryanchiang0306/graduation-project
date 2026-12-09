@@ -1,80 +1,10 @@
-import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { chainOf, phase } from "../lib/runView";
 import { PROTOCOL_VIEWS } from "../protocols";
 import { useEventStream } from "../lib/stream";
 import { fmt, RoundTimeline, RuleSheet, S, StatTile } from "../ui";
-import { themes } from "../ui/tokens";
+import { type Health, type Info, StageAside } from "./StageAside";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, ResultTiles, useJson } from "./common";
-
-type Health = { alice: boolean; bob: boolean; substrate: boolean; phones: number; eve_enabled: boolean };
-
-/** 開場自檢:三條連線 + 手機數。全綠才開始(對應 demo 腳本的檢查表) */
-function HealthLights({ h }: { h: Health | null }) {
-  const items: [string, boolean | null][] = [
-    [S.stage.hSubstrate, h ? h.substrate : null],
-    [S.stage.hAlice, h ? h.alice : null],
-    [S.stage.hBob, h ? h.bob : null],
-  ];
-  const allOk = !!h && h.substrate && h.alice && h.bob;
-  return (
-    <div className="flex w-full flex-col gap-1.5 text-base">
-      <div className="text-sm text-fg-muted">{S.stage.health}</div>
-      {items.map(([label, ok]) => (
-        <div key={label} className="flex items-center gap-2">
-          <span aria-hidden className={ok ? "text-state-ok" : "text-state-danger"}>●</span>
-          <span>{label}</span>
-          <span className={`ml-auto text-sm ${ok ? "text-state-ok" : "text-state-danger"}`}>{ok ? S.conn.online : S.conn.offline}</span>
-        </div>
-      ))}
-      <div className="flex items-center gap-2">
-        <span aria-hidden className="text-actor-eve">●</span>
-        <span>{fmt(S.stage.hPhones, { n: h?.phones ?? 0 })}</span>
-      </div>
-      <div className={`mt-1 text-center text-sm font-bold ${allOk ? "text-state-ok" : "text-state-danger"}`}>
-        {allOk ? S.stage.hAllOk : S.stage.hBad}
-      </div>
-    </div>
-  );
-}
-
-/** Eve 開/關:跑大樣本拿金鑰前關掉,每輪不用等手機 */
-function EveSwitch({ enabled }: { enabled: boolean | null }) {
-  const [mine, setMine] = useState<boolean | null>(null);
-  useEffect(() => setMine(null), [enabled]);
-  const on = mine ?? enabled ?? true;
-  const flip = async () => {
-    setMine(!on);
-    await fetch("/api/eve", { method: "POST", headers: { "Content-Type": "application/json" },
-                              body: JSON.stringify({ enabled: !on }) }).catch(() => setMine(null));
-  };
-  return (
-    <button type="button" aria-pressed={on} title={S.stage.eveToggle} onClick={() => void flip()}
-            className={`w-full rounded-full border px-4 py-2 text-base font-bold ${
-              on ? "border-actor-eve bg-actor-eve/15 text-actor-eve" : "border-line text-fg-muted"}`}>
-      {on ? S.stage.eveOn : S.stage.eveOff}
-    </button>
-  );
-}
-
-type Info = { eve_url?: string; run_id?: string | null; protocols?: string[]; selected?: string | null };
-
-function eveUrl(info: Info | null): string {
-  const fromServer = info?.eve_url;
-  if (fromServer && !fromServer.includes("0.0.0.0")) return fromServer;
-  return `${window.location.origin}/eve`;
-}
-
-function Qr({ url }: { url: string }) {
-  const [svg, setSvg] = useState("");
-  useEffect(() => {
-    // 本機產生,不用線上 QR 服務。深色碼、淺色底,手機才掃得到
-    QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M",
-                           color: { dark: themes.dark["bg-base"], light: themes.dark["fg-primary"] } })
-      .then(setSvg).catch(() => setSvg(""));
-  }, [url]);
-  return <div className="w-56 rounded-md" dangerouslySetInnerHTML={{ __html: svg }} />;
-}
 
 /** 投影畫面:只放兩條鏈的進展、錯誤率、Eve 介入;字級 1.5 倍(UI 規則 §7) */
 export function Stage() {
@@ -82,7 +12,6 @@ export function Stage() {
   const [sheet, setSheet] = useState(false);
   const info = useJson<Info>("/api/info", 2000);
   const health = useJson<Health>("/api/health", 2000);
-  const url = eveUrl(info);
   const ph = phase(view);
   // 點標題切換下次要跑的協定(存在 Channel,Alice 畫面同步);run 進行中鎖住
   const ids = protocolIds(info?.protocols);
@@ -108,7 +37,7 @@ export function Stage() {
           <span className="font-mono text-base text-fg-faint">{view.runId ?? S.header.idle}</span>
         </div>
         {view.paused && <PausedBadge large />}
-        <a href="/monitor" target="_blank" rel="noreferrer"
+        <a href="/monitor"
            className="whitespace-nowrap rounded-full border border-accent/60 px-4 py-1 text-base text-accent hover:bg-accent/10">
           {S.px.openMonitor}
         </a>
@@ -138,13 +67,7 @@ export function Stage() {
           <div className="glass rounded-lg p-6 shadow-panel"><Rates view={view} large /></div>
         </div>
         )}
-        <aside className="glass relative flex w-72 flex-col items-center gap-4 self-start rounded-lg p-6 shadow-glow">
-          <div className="text-center text-lg font-bold text-actor-eve">{S.stage.scan}</div>
-          <Qr url={url} />
-          <div className="break-all text-center font-mono text-sm text-fg-muted">{url}</div>
-          <EveSwitch enabled={health?.eve_enabled ?? null} />
-          {!busy && <HealthLights h={health} />}
-        </aside>
+        <StageAside info={info} health={health} busy={busy} />
       </div>
       {/* 公開畫面看不到 control bit,所以不亮任何一列 */}
       {(PROTOCOL_VIEWS[shown]?.chained ?? true) && (

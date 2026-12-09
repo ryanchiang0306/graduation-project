@@ -154,6 +154,7 @@ export const S = {
     progress: "進度",
     // 標題(大字)
     idle: "等待 Alice 開始",
+    idleDetail: "掃右邊的 QR code 扮演竊聽者 Eve;Alice 按「開始」就會出發",
     roundTitle: "第 {i} / {n} 輪:傳送光子",
     pausedTitle: "已暫停 — 第 {i} / {n} 輪",
     // 說明(小字),依視角
