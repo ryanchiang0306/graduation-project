@@ -16,6 +16,8 @@ class Pacer:
         self._cond = threading.Condition()
         self._delay = max(0.0, delay_s)
         self._paused = False
+        self._steps = 0
+        self.steps_taken = 0      # 逐輪放行了幾輪(測試用)
 
     def set(self, delay_s: float | None = None, paused: bool | None = None) -> None:
         with self._cond:
@@ -23,7 +25,26 @@ class Pacer:
                 self._delay = max(0.0, delay_s)
             if paused is not None:
                 self._paused = paused
+                if not paused:
+                    self._steps = 0
             self._cond.notify_all()
+
+    def step(self) -> bool:
+        """暫停中多送一輪(「下一輪」按鈕)。沒在暫停就不做事,回 False。"""
+        with self._cond:
+            if not self._paused:
+                return False
+            self._steps = min(self._steps + 1, 1)   # 連按不累積,一次只放一輪
+            self._cond.notify_all()
+            return True
+
+    def take_step(self) -> bool:
+        with self._cond:
+            if self._steps > 0:
+                self._steps -= 1
+                self.steps_taken += 1
+                return True
+            return False
 
     def snapshot(self) -> tuple[float, bool]:
         with self._cond:

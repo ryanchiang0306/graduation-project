@@ -117,6 +117,7 @@ class _Party:
         self._accepted: collections.deque[dict] = collections.deque()    # 已驗證的 payload
         self._packets: collections.deque[Any] = collections.deque()
         self.peer_paused = False   # 對方送了 run.pace {paused: true}:傳輸暫停中,不倒數封包逾時
+        self.paused_since: float | None = None   # 自己這邊(Alice)暫停中:已通知過 Bob,逐輪送時不再重送
 
     # ---- 古典
     def send(self, payload: dict, public_extra: dict | None = None, summary: str | None = None) -> None:
@@ -220,22 +221,23 @@ class _Party:
 def _pace(party: _Party, pacer: Pacer) -> None:
     """兩輪之間依 Pacer 停頓。暫停 / 繼續時通知 Bob(run.pace),等待中持續收訊息以及早發現中止。"""
     start = time.monotonic()
-    paused_at: float | None = None
     while True:
         delay, paused = pacer.snapshot()
         now = time.monotonic()
         if paused:
-            if paused_at is None:
-                paused_at = now
+            if party.paused_since is None:
+                party.paused_since = now
                 party.send({"kind": "run.pace", "paused": True}, public_extra={"paused": True},
                            summary="Alice 暫停傳輸")
-            if now - paused_at > MAX_PAUSE_S:
+            if pacer.take_step():
+                return   # 暫停中按「下一輪」:只送一輪,送完繼續停著(Bob 那邊也維持暫停,不倒數逾時)
+            if now - party.paused_since > MAX_PAUSE_S:
                 raise AbortRun("transport_timeout", "傳輸暫停太久")
             party.poll()
             pacer.wait_change(0.5)
             continue
-        if paused_at is not None:
-            paused_at = None
+        if party.paused_since is not None:
+            party.paused_since = None
             party.send({"kind": "run.pace", "paused": False}, public_extra={"paused": False},
                        summary="Alice 繼續傳輸")
             return   # 剛繼續就直接送下一輪,不再多停一次
@@ -362,11 +364,10 @@ def run_alice(
         _step(party, "verify", f"{sec.t_ver} 位元 tag 一致")
 
         tested = check.samples + key_samples
-        errors = check.errors + key_errors
-        length = pp.final_length(n, tested, errors, len(syn), sec)
+        # 不套安全界限(2026-12-10 決定拿掉):最終金鑰長度 = raw key 長度(公開抽查的位元已排除)。
+        # 協調、驗證、隱私放大照做;錯誤率超標仍由上面的 CHECK / KEY 門檻中止
+        length = n
         out.stats.update(final_length=length, tested_bits=tested)
-        if length <= 0:
-            raise AbortRun("no_positive_key_length", f"安全界限算出 l = {length}")
         seed_pa = pp.new_seed(pp.toeplitz_seed_bits(n, length))
         party.send({"kind": "amplify.seed", "seed": seed_pa, "length": length})
         key = pp.toeplitz_hash(x, length, seed_pa)

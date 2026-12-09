@@ -86,10 +86,21 @@ export function screenLines(v: RunView, who: Side): { lines: string[]; tone: "de
 }
 
 /** Alice / Bob 自己的畫面 */
-export function usePartyBeats(v: RunView, role: Side): { beat: StationBeat | null; mail: MailBeat | null } {
+export function usePartyBeats(v: RunView, role: Side, focus: number | null = null): { beat: StationBeat | null; mail: MailBeat | null } {
   const sentNo = usePaced(v.currentRound || 0, pixelBeat);
   const mineNo = usePaced(lastWith(v.rounds, role)?.round ?? 0, pixelBeat);
   const mail = useMail(v, MAIL_FLY.station + 500);
+  const f = focus ? v.rounds[focus - 1] : null;
+  if (f) {
+    // 暫停時回看某一輪:重演那一輪(key 加 v,從最新切過來也會重播)
+    const mine = f[role];
+    const beat: StationBeat | null = role === "alice"
+      ? mine ? { key: `${v.runId}-v${focus}`, kind: "decode", gate: null, bits: bitsOf(f, "alice"), chain: chainOf(f, "alice") }
+             : { key: `${v.runId}-v${focus}`, kind: "prep", gate: S.px.prepGate, bits: null, chain: null }
+      : mine ? { key: `${v.runId}-v${focus}`, kind: "recv", gate: f.bob?.matrix?.label ?? null, bits: f.bob?.outcome ?? null, chain: chainOf(f, "bob") }
+             : null;
+    return { beat, mail };
+  }
   let beat: StationBeat | null = null;
   if (role === "alice") {
     const r = mineNo ? v.rounds[mineNo - 1] : null;
@@ -113,14 +124,18 @@ export function usePartyBeats(v: RunView, role: Side): { beat: StationBeat | nul
 export const MONITOR_HOLD = 3400;
 
 /** 監控畫面:Alice 製備送出 → 通道(Eve)→ Bob 測量,串成一段 */
-export function useMonitorBeats(v: RunView): {
+export function useMonitorBeats(v: RunView, focus: number | null = null): {
   alice: StationBeat | null; bob: StationBeat | null; channel: ChannelBeat | null; mail: MailBeat | null;
 } {
-  const no = usePaced(v.currentRound || 0, MONITOR_HOLD);
-  const decNo = usePaced(lastWith(v.rounds, "alice")?.round ?? 0, pixelBeat);
+  const pacedNo = usePaced(v.currentRound || 0, MONITOR_HOLD);
+  const pacedDec = usePaced(lastWith(v.rounds, "alice")?.round ?? 0, pixelBeat);
   const mail = useMail(v, MAIL_FLY.monitor + 500);
+  // 暫停時回看某一輪:整段(Alice 送出 → 通道 → Bob)重演那一輪
+  const viewing = !!(focus && v.rounds[focus - 1]);
+  const no = viewing ? focus! : pacedNo;
+  const decNo = viewing ? 0 : pacedDec;
   const r = no ? v.rounds[no - 1] : null;
-  const key = r ? `${v.runId}-c${no}` : null;
+  const key = r ? `${v.runId}-c${no}${viewing ? "v" : ""}` : null;
   const t0 = useStamp(key);
   // 沒有 packet.tapped 但 Bob 已經量到了 → 當作放行(Eve 關掉時)
   const action = r ? r.tapped?.action ?? (r.bob ? "pass" : null) : null;

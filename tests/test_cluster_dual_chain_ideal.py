@@ -90,12 +90,12 @@ def test_raw_length_matches_eq48():
     assert r.alice.stats["key_samples"] == 2 * (n_k // 2)
 
 
-def test_small_n_aborts_consistently_not_silently():
-    # 64 輪的安全界限給不出正長度 → 正確結果是中止,不能為了 demo 跳過檢查
+def test_small_n_still_gives_matching_key():
+    # 2026-12-10 拿掉安全界限:小輪數也出金鑰,長度 = raw key 長度(公開抽查的位元已排除)
     r = run_local(ClusterDualChain, P(64))
-    assert r.alice.status == r.bob.status == "aborted"
-    assert r.alice.reason == r.bob.reason == "no_positive_key_length"
-    assert r.alice.key is None and r.bob.key is None
+    assert r.alice.status == r.bob.status == "ok"
+    assert r.alice.key == r.bob.key
+    assert len(r.alice.key) == r.alice.stats["final_length"] == r.alice.stats["n_raw"] > 0
 
 
 def test_insufficient_chain_rounds():

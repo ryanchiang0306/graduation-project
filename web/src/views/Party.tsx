@@ -11,10 +11,30 @@ import {
 import { PartyPixel } from "./PartyPixel";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, ResultTiles, useJson } from "./common";
 
-export type Pace = { delay_ms: number; paused: boolean };
+export type Pace = { delay_ms: number; paused: boolean; step?: boolean };
 export type Status = { role: string; running: boolean; progress: number; protocols: string[];
                 last: { status: string; reason: string | null; key_length: number } | null;
-                pace: Pace | null; selected?: string | null };
+                pace: Pace | null; selected?: string | null;
+                view?: { run_id: string | null; round: number | null } | null };
+
+/**
+ * 暫停時正在回看哪一輪(null = 跟著最新的)。存在 Alice 程式(轉給 Channel,監控畫面跟著看),
+ * 按下去先樂觀顯示,等 /api/status 帶回來。
+ */
+export type ViewRound = { round: number | null; set: (round: number | null) => void };
+
+export function useViewRound(status: Status | null, runId: string | null, paused: boolean): ViewRound {
+  const server = status?.view && status.view.run_id === runId ? status.view.round : null;
+  const [pending, setPending] = useState<number | null | undefined>(undefined);
+  useEffect(() => setPending(undefined), [server]);
+  const round = paused ? (pending !== undefined ? pending : server) : null;
+  const set = (r: number | null) => {
+    setPending(r);
+    void fetch("/api/view", { method: "POST", headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ run_id: runId, round: r }) }).catch(() => null);
+  };
+  return { round, set };
+}
 
 export function lastWith(rounds: RoundView[], who: "alice" | "bob"): RoundView | null {
   for (let i = rounds.length - 1; i >= 0; i--) if (rounds[i][who]) return rounds[i];
@@ -55,7 +75,11 @@ function SideDetail({ r, who, chained }: { r: RoundView | null; who: "alice" | "
   );
 }
 
-export function StartControl({ status, transmitting, protocol }: { status: Status | null; transmitting: boolean; protocol: string }) {
+export function StartControl({ status, transmitting, protocol, latest = 0, viewing }: {
+  status: Status | null; transmitting: boolean; protocol: string;
+  latest?: number;          // 已經送到第幾輪
+  viewing?: ViewRound;      // 暫停時回看哪一輪
+}) {
   const [n, setN] = useState("1024");
   const [delay, setDelay] = useState<number>(S.control.speeds[1].ms);
   // 伺服器目前的節奏:POST 回應立刻更新,輪詢 /api/status 補上別的分頁改的
@@ -93,6 +117,20 @@ export function StartControl({ status, transmitting, protocol }: { status: Statu
                                         body: JSON.stringify({ enabled: eve }) }).catch(() => null);
     if (!r?.ok) setErr(S.control.modeFailed);
   };
+  const togglePause = () => {
+    if (paused) viewing?.set(null);     // 繼續就回到最新
+    void pace({ paused: !paused });
+  };
+  const at = viewing?.round ?? latest;
+  const prev = () => { if (viewing && at > 1) viewing.set(at - 1); };
+  const next = () => {
+    if (viewing?.round != null && viewing.round < latest) {
+      viewing.set(viewing.round + 1 >= latest ? null : viewing.round + 1);
+    } else {
+      viewing?.set(null);
+      void pace({ step: true });   // 已經在最新一輪:真的多送一輪
+    }
+  };
   const slow = S.control.speeds[S.control.speeds.length - 1].ms;
   const fast = S.control.speeds[0].ms;
 
@@ -119,9 +157,20 @@ export function StartControl({ status, transmitting, protocol }: { status: Statu
       <button type="button" aria-pressed={paused} disabled={!transmitting}
               className={`min-w-20 rounded-full border px-4 py-1 text-sm font-bold disabled:opacity-40 ${
                 paused ? "border-state-warn bg-state-warn/15 text-state-warn" : "border-line text-fg-muted hover:text-fg-primary"}`}
-              onClick={() => void pace({ paused: !paused })}>
+              onClick={togglePause}>
         <span aria-hidden className="mr-1.5">{paused ? "▶" : "❚❚"}</span>{paused ? S.control.resume : S.control.pause}
       </button>
+      {paused && viewing && (
+        <span className="flex items-center gap-1" title={S.control.stepHint}>
+          <button type="button" disabled={at <= 1}
+                  className="rounded-full border border-line px-3 py-1 text-sm font-bold text-fg-muted hover:text-fg-primary disabled:opacity-40"
+                  onClick={prev}><span aria-hidden className="mr-1">◀</span>{S.control.prevRound}</button>
+          <span className="min-w-24 text-center font-mono text-sm text-state-warn">{fmt(S.control.roundOf, { i: at, n: latest })}</span>
+          <button type="button"
+                  className="rounded-full border border-line px-3 py-1 text-sm font-bold text-fg-muted hover:text-fg-primary"
+                  onClick={next}>{S.control.nextRound}<span aria-hidden className="ml-1">▶</span></button>
+        </span>
+      )}
       <button className="btn-primary rounded-md px-5 py-1.5 font-bold disabled:opacity-50"
               disabled={running || !n} onClick={start}>
         {running ? S.control.running : S.control.start}
@@ -159,6 +208,7 @@ function PartyDashboard({ role, onPixel }: { role: "alice" | "bob"; onPixel: () 
   const chosen = picked ?? status?.selected ?? view.protocol ?? (ids.includes("cluster_dual_chain") ? "cluster_dual_chain" : ids[0] ?? "cluster_dual_chain");
   const onPick = (id: string) => { setPicked(id); void pickProtocol(id); };
   const running = !!status?.running;
+  const viewing = useViewRound(status, view.runId, view.paused);
   const pv = PROTOCOL_VIEWS[view.started ? view.protocol ?? chosen : chosen];
   const chained = pv?.chained ?? true;
   const title = view.started && view.protocol === chosen ? view.started.spec.display_name_zh
@@ -200,7 +250,8 @@ function PartyDashboard({ role, onPixel }: { role: "alice" | "bob"; onPixel: () 
         {n > 0 && <span className="rounded-full border border-accent/50 bg-accent/10 px-3 py-0.5 font-mono text-accent">{fmt(S.header.round, { i: view.currentRound, n })}</span>}
         {view.paused && <PausedBadge />}
         <ConnDot online={online} />
-        {role === "alice" && <StartControl status={status} transmitting={phase(view) === "transmit"} protocol={chosen} />}
+        {role === "alice" && <StartControl status={status} transmitting={phase(view) === "transmit"} protocol={chosen}
+                                           latest={view.currentRound} viewing={viewing} />}
         <button type="button" title={S.px.viewHint} onClick={onPixel}
                 className={`${role === "alice" ? "" : "ml-auto"} rounded-full border border-line px-3 py-0.5 text-sm text-fg-muted hover:text-fg-primary`}>
           {S.px.viewPixel}

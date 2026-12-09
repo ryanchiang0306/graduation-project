@@ -1,6 +1,6 @@
 # 契約:封包 / 事件 / 協定介面
 
-> 狀態:**草案 v0.8** — 2026-12-09 Eve 改多人最後一按為準、新增 Eve 開/關與自檢；待 LJLiu review；後處理安全界限為暫定
+> 狀態:**草案 v0.9** — 2026-12-10 拿掉後處理安全界限(最終長度 = raw key 長度)、暫停時可逐輪送與回看；待 LJLiu review
 > 架構決定:**採用 Substrate 版**。理由見 [`40-decisions.md`](40-decisions.md) ADR-001。
 > **凍結後任何改動都必須兩人同意並開 PR。** 這份檔案是兩人程式能對接的唯一依據。
 
@@ -476,6 +476,11 @@ function canonical(msg: Record<string, unknown>): string {
 
 `GET /api/health` → `{alice, bob, substrate, phones, eve_enabled}`,給 Stage 開場自檢;不含任何協定資料。
 
+**逐輪(v0.9)**:Alice `POST /api/pace {"step": true}` 只在暫停中有效(否則 409),放行**一輪**後繼續暫停;連按不累積,
+也不重送 `run.pace`(Bob 維持暫停狀態、不倒數逾時)。回看哪一輪只是畫面:Alice `POST /api/view {run_id, round|null}`
+轉給 Channel 的同名端點,Channel `GET /api/info` 帶 `view_round`(run_id 不符時為 `null`),Alice `/api/status` 帶 `view`。
+不是協定步驟、不進事件串流。
+
 ---
 
 ## 5. 事件串流(UI 唯一資料來源)
@@ -705,8 +710,9 @@ raw_bits()                              raw_bits()
 
 1. **協調**:Alice 送 Hamming 症候群 `reconcile.syndrome {n, syndrome}`(第 j 欄 = j+1 的二進位),Bob 修正至多 1 位元錯誤;洩漏 `leak_ec` = 症候群長度
 2. **驗證**:Alice 送 Toeplitz 雜湊 `verify.tag {seed, tag}`(長度 `t_ver`);Bob 比對,不符 → `verification_failed`
-3. **長度**(**暫定公式,待指導教授確認**):`e_u` = 觀測錯誤率 + √(ln(2^eps_pe_log2)/(2k))(Hoeffding),
-   `l = ⌊n_raw·(1−h2(e_u)) − leak_ec − t_ver − 2·(eps_pa_log2−1)⌋`;`l ≤ 0` → `no_positive_key_length`
+3. **長度**(v0.9 起**不套安全界限**):`l = n_raw`(公開抽查的位元本來就不在 raw key 裡)。
+   `n_raw = 0` → `no_positive_key_length`。錯誤率超標仍由 CHECK / KEY 門檻中止。
+   原本的暫定公式 `l = ⌊n_raw·(1−h2(e_u)) − leak_ec − t_ver − 2·(eps_pa_log2−1)⌋` 留在 `postprocess.final_length`,runtime 不呼叫
 4. **隱私放大**:Alice 送 `amplify.seed {seed, length}`,雙方各自算 Toeplitz 雜湊得最終金鑰;Bob 回 `run.complete`
 
 種子都是 hex 字串(密碼學隨機數)。最終金鑰只留在雙方本地,不進事件、不進 `/api/status`。
@@ -722,7 +728,7 @@ raw_bits()                              raw_bits()
 
 `raw_bits()` 只回傳本地結果。實際兩台電腦各自只持有自己的 raw key，不得將 Alice／Bob 的兩串 raw key 一起送到同一端；以已認證訊息交換 syndrome、驗證 tag 與公開種子。
 
-v0.6 起以上介面與型別依實作定稿;安全界限公式仍為暫定。
+v0.6 起以上介面與型別依實作定稿;v0.9 起不套安全界限。
 
 ---
 
@@ -776,7 +782,7 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | `round_index_mismatch` | 任一方 | 輪次對不上(封包遺失 / 被 Eve 丟棄) |
 | `reconciliation_failed` | bob | 協調解碼失敗 |
 | `verification_failed` | bob | 金鑰驗證 tag 不符 |
-| `no_positive_key_length` | alice | 安全界限算出來 l ≤ 0 |
+| `no_positive_key_length` | alice | raw key 為空(v0.9 起不再因安全界限中止) |
 | `contract_violation` | system | 程式違反契約(例如封包含 Alice 側 handle) |
 | `operator_reset` | alice | 現場按了重設 |
 | `transport_timeout` | 任一方 | 等待 ack、封包、必要訊息或補發逾時／連線中斷 |
@@ -804,4 +810,5 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | 2026-12-03 | v0.5 | §1.0 Substrate 認證（Bearer token）、角色與保管權；§1.7 `/handoff`；§1.8 `/run/start`、`/run/end`；統一錯誤格式與狀態碼 | 待 LJLiu review |
 | 2026-12-03 | v0.6 | §2.1 Channel `/ws/peer` 部署協定；§3.4 補 `verify.result`、`run.complete` 與欄位；§4、§5 訂閱端點；§6 介面與共用型別依實作定稿、§6.1 後處理（安全界限暫定）；§7 逾時 | 待 LJLiu review |
 | 2026-12-03 | v0.7 | §3.4 新增 `run.pace`(傳輸中暫停/繼續,收方不放進協定佇列、暫停期間不計封包逾時) | 待 LJLiu review |
+| 2026-12-10 | v0.9 | §6.1 拿掉安全界限(`l = n_raw`),`no_positive_key_length` 只剩 raw key 為空;§4.5 暫停時逐輪送(`/api/pace {step}`)與回看(`/api/view`、`view_round`) | 待 LJLiu review |
 | 2026-12-09 | v0.8 | §4 Eve 改成多支手機都能按、截止前最後一個決定生效,全部按過提早結束;新增 §4.5 Eve 開/關(`/api/eve`、`tap.status`)與 `/api/health` | 待 LJLiu review |

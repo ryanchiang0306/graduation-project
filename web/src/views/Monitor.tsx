@@ -17,9 +17,10 @@ import { mailContent, screenLines, useMonitorBeats } from "./pixelBeats";
 export function Monitor() {
   const { view, online } = useEventStream("public");
   const health = useJson<Health>("/api/health", 2000);
-  const info = useJson<Info>("/api/info", 2000);
+  const info = useJson<Info>("/api/info", 700);   // 快一點:暫停時 Alice 按上一輪/下一輪,這裡要跟上
   const [sheet, setSheet] = useState(false);
-  const beats = useMonitorBeats(view);
+  const focus = view.paused && info?.run_id === view.runId ? info?.view_round ?? null : null;
+  const beats = useMonitorBeats(view, focus);
   const a = screenLines(view, "alice");
   const b = screenLines(view, "bob");
   const n = view.started?.params.rounds_n ?? 0;
@@ -44,6 +45,7 @@ export function Monitor() {
           : <h1 className="text-3xl font-bold">{title}</h1>}
         <span className="font-mono text-base text-fg-faint">{view.runId ?? S.header.idle}</span>
         {view.paused && <PausedBadge large />}
+        {focus && <span className="font-pixel-zh text-xl text-state-warn">{fmt(S.control.viewing, { i: focus })}</span>}
         <span className="ml-auto text-base text-fg-faint">{S.px.monitorHint}</span>
         <ConnDot online={online} />
       </header>
