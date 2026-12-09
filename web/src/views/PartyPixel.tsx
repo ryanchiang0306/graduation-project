@@ -9,7 +9,7 @@ import {
 } from "../ui";
 import { actorText } from "../ui/ActorAvatar";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, useJson } from "./common";
-import { lastWith, StartControl, type Status } from "./Party";
+import { lastWith, StartControl, type Status, useViewRound } from "./Party";
 import { screenLines, usePartyBeats } from "./pixelBeats";
 
 /** 「現在」大字 + 五個階段 */
@@ -31,8 +31,8 @@ export function NowBox({ view, viewer, large = false }: { view: RunView; viewer:
 }
 
 /** 這一輪自己這一側的細節(上半部右邊) */
-function RoundFacts({ view, role, chained }: { view: RunView; role: "alice" | "bob"; chained: boolean }) {
-  const r = lastWith(view.rounds, role) ?? view.rounds[view.currentRound - 1] ?? null;
+function RoundFacts({ view, role, chained, focus = null }: { view: RunView; role: "alice" | "bob"; chained: boolean; focus?: number | null }) {
+  const r = (focus ? view.rounds[focus - 1] : null) ?? lastWith(view.rounds, role) ?? view.rounds[view.currentRound - 1] ?? null;
   const s = r?.[role] ?? null;
   const handles = role === "alice" ? r?.aliceHandles : r?.bobHandles;
   const mine: Bit[] = view.rounds.flatMap((x) => x[role]?.bits ?? []);
@@ -81,7 +81,8 @@ export function PartyPixel({ role, onDashboard }: { role: "alice" | "bob"; onDas
   const n = view.started?.params.rounds_n ?? 0;
   const [show, setShow] = useState(false);
   const [sheet, setSheet] = useState(false);
-  const { beat, mail } = usePartyBeats(view, role);
+  const viewing = useViewRound(status, view.runId, view.paused);
+  const { beat, mail } = usePartyBeats(view, role, viewing.round);
   const scr = screenLines(view, role);
   const focus = lastWith(view.rounds, role);
   const transmitting = phase(view) === "transmit";
@@ -100,8 +101,10 @@ export function PartyPixel({ role, onDashboard }: { role: "alice" | "bob"; onDas
         </span>
         {n > 0 && <span className="rounded-full border border-accent/50 bg-accent/10 px-3 py-0.5 font-mono text-accent">{fmt(S.header.round, { i: view.currentRound, n })}</span>}
         {view.paused && <PausedBadge />}
+        {viewing.round && <span className="font-pixel-zh text-lg text-state-warn">{fmt(S.control.viewing, { i: viewing.round })}</span>}
         <ConnDot online={online} />
-        {role === "alice" && <StartControl status={status} transmitting={transmitting} protocol={chosen} />}
+        {role === "alice" && <StartControl status={status} transmitting={transmitting} protocol={chosen}
+                                           latest={view.currentRound} viewing={viewing} />}
         <button type="button" title={S.px.viewHint} onClick={onDashboard}
                 className={`${role === "alice" ? "" : "ml-auto"} rounded-full border border-line px-3 py-0.5 text-sm text-fg-muted hover:text-fg-primary`}>
           {S.px.viewDash}
@@ -113,7 +116,7 @@ export function PartyPixel({ role, onDashboard }: { role: "alice" | "bob"; onDas
           <NowBox view={view} viewer={role} />
           <Rates view={view} />
         </div>
-        <RoundFacts view={view} role={role} chained={chained} />
+        <RoundFacts view={view} role={role} chained={chained} focus={viewing.round} />
       </PxBox>
 
       <PxBox className="min-h-0 flex-1 overflow-hidden">

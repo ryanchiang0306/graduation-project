@@ -233,12 +233,28 @@ def create_app(
     selected = {"id": "cluster_dual_chain" if "cluster_dual_chain" in protocols
                 else (protocols[0] if protocols else None)}
 
+    # 暫停時回看哪一輪(Alice 畫面按「上一輪 / 下一輪」,轉來這裡讓監控畫面同步)。
+    # 只是畫面要看哪一格,不是協定步驟;換了 run 就失效
+    viewing: dict = {"run_id": None, "round": None}
+
     @app.get("/api/info")
     def api_info() -> JSONResponse:
         public = {k: v for k, v in (info or {}).items() if k != "substrate_url"}
+        view_round = viewing["round"] if viewing["run_id"] == core.run_id else None
         return JSONResponse({**public, "run_id": core.run_id,
                              "eve_controller": tap.controller(), "selected": selected["id"],
-                             "eve_enabled": tap.enabled})
+                             "eve_enabled": tap.enabled, "view_round": view_round})
+
+    @app.post("/api/view")
+    def api_view(body: dict | None = None) -> JSONResponse:
+        body = body or {}
+        rid, rnd = body.get("run_id"), body.get("round")
+        if rid is not None and not isinstance(rid, str):
+            return JSONResponse({"ok": False, "error": "run_id 必須是字串"}, status_code=400)
+        if rnd is not None and (not isinstance(rnd, int) or isinstance(rnd, bool) or rnd < 1):
+            return JSONResponse({"ok": False, "error": "round 必須是正整數或 null"}, status_code=400)
+        viewing.update(run_id=rid, round=rnd)
+        return JSONResponse({"ok": True})
 
     @app.post("/api/eve")
     def api_eve(body: dict | None = None) -> JSONResponse:

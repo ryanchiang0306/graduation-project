@@ -7,7 +7,7 @@ import { actorText } from "../ui/ActorAvatar";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, useJson } from "./common";
 import { type Health, type Info, StageAside } from "./StageAside";
 import { NowBox } from "./PartyPixel";
-import { screenLines, useMonitorBeats } from "./pixelBeats";
+import { mailContent, screenLines, useMonitorBeats } from "./pixelBeats";
 
 /**
  * 監控畫面 = Demo 投影畫面(Channel 的 / 與 /monitor;舊版 Stage 留在 /stage):
@@ -17,9 +17,10 @@ import { screenLines, useMonitorBeats } from "./pixelBeats";
 export function Monitor() {
   const { view, online } = useEventStream("public");
   const health = useJson<Health>("/api/health", 2000);
-  const info = useJson<Info>("/api/info", 2000);
+  const info = useJson<Info>("/api/info", 700);   // 快一點:暫停時 Alice 按上一輪/下一輪,這裡要跟上
   const [sheet, setSheet] = useState(false);
-  const beats = useMonitorBeats(view);
+  const focus = view.paused && info?.run_id === view.runId ? info?.view_round ?? null : null;
+  const beats = useMonitorBeats(view, focus);
   const a = screenLines(view, "alice");
   const b = screenLines(view, "bob");
   const n = view.started?.params.rounds_n ?? 0;
@@ -44,6 +45,7 @@ export function Monitor() {
           : <h1 className="text-3xl font-bold">{title}</h1>}
         <span className="font-mono text-base text-fg-faint">{view.runId ?? S.header.idle}</span>
         {view.paused && <PausedBadge large />}
+        {focus && <span className="font-pixel-zh text-xl text-state-warn">{fmt(S.control.viewing, { i: focus })}</span>}
         <span className="ml-auto text-base text-fg-faint">{S.px.monitorHint}</span>
         <ConnDot online={online} />
       </header>
@@ -70,8 +72,9 @@ export function Monitor() {
             {msgs.length === 0 && <span className="font-pixel-zh text-lg text-fg-faint">{S.px.noMsg}</span>}
             {msgs.map((m, i) => (
               <div key={view.announcements.length - i} className={`flex items-baseline gap-2 font-pixel-zh text-lg ${i ? "opacity-60" : ""}`}>
-                <span className={actorText(m.actor)}>{m.actor === "alice" ? "Alice → Bob" : m.actor === "bob" ? "Bob → Alice" : S.role.system}</span>
-                <span className="truncate">{m.summary}</span>
+                <span className={`shrink-0 whitespace-nowrap ${actorText(m.actor)}`}>{m.actor === "alice" ? "Alice → Bob" : m.actor === "bob" ? "Bob → Alice" : S.role.system}</span>
+                <span className="shrink-0">{m.summary}</span>
+                {mailContent(view, m) && <span className="truncate font-mono text-base text-accent">{mailContent(view, m)}</span>}
               </div>
             ))}
           </div>

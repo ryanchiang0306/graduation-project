@@ -72,6 +72,7 @@ class PartyService:
         self.link = WsPeerLink(f"{self.channel_url}/ws/peer", self.token, role)
         self.last: Outcome | None = None
         self.progress = 0
+        self.view: dict[str, Any] = {"run_id": None, "round": None}   # 暫停時回看哪一輪(只是畫面)
         self.busy = threading.Lock()
         self.pacer = Pacer()
         self._stop = threading.Event()
@@ -127,6 +128,16 @@ class PartyService:
             return False
         return r.status_code == 200
 
+    def set_view(self, run_id: str | None, round_: int | None) -> bool:
+        """暫停時「上一輪 / 下一輪」回看哪一輪:轉給 Channel,讓投影的監控畫面跟著看同一輪。"""
+        self.view = {"run_id": run_id, "round": round_}
+        try:
+            r = httpx.post(f"{self._channel_http()}/api/view", json={"run_id": run_id, "round": round_},
+                           timeout=2.0, trust_env=False)
+        except httpx.HTTPError:
+            return False
+        return r.status_code == 200
+
     def set_pace(self, delay_ms: int | None, paused: bool | None) -> None:
         """run 進行中改速度或暫停;沒在跑時只是記下來(下次開始會用新的 delay_ms)。"""
         self.pacer.set(None if delay_ms is None else min(max(delay_ms, 0), MAX_DELAY_MS) / 1000,
@@ -160,7 +171,8 @@ class PartyService:
         return {"role": self.role, "running": self.busy.locked(), "progress": self.progress,
                 "protocols": sorted(self.protocols), "last": last,
                 "selected": self.selected_protocol() if self.role == "alice" else None,
-                "pace": self.pacer.to_json() if self.role == "alice" else None}
+                "pace": self.pacer.to_json() if self.role == "alice" else None,
+                "view": self.view if self.role == "alice" else None}
 
 
 def create_app(service: PartyService, web_dist: Path = WEB_DIST) -> FastAPI:
@@ -227,8 +239,26 @@ def create_app(service: PartyService, web_dist: Path = WEB_DIST) -> FastAPI:
                                     status_code=400)
             if paused is not None and not isinstance(paused, bool):
                 return JSONResponse({"ok": False, "error": "paused 必須是 true / false"}, status_code=400)
+            step = body.get("step")
+            if step is not None and not isinstance(step, bool):
+                return JSONResponse({"ok": False, "error": "step 必須是 true / false"}, status_code=400)
             service.set_pace(delay, paused)
+            if step and not service.pacer.step():
+                return JSONResponse({"ok": False, "error": "暫停中才能一輪一輪送",
+                                     "pace": service.pacer.to_json()}, status_code=409)
             return JSONResponse({"ok": True, "error": None, "pace": service.pacer.to_json()})
+
+        @app.post("/api/view")
+        def view(body: dict | None = None) -> JSONResponse:
+            body = body or {}
+            rid, rnd = body.get("run_id"), body.get("round")
+            if rid is not None and not isinstance(rid, str):
+                return JSONResponse({"ok": False, "error": "run_id 必須是字串"}, status_code=400)
+            if rnd is not None and (not isinstance(rnd, int) or isinstance(rnd, bool) or rnd < 1):
+                return JSONResponse({"ok": False, "error": "round 必須是正整數或 null"}, status_code=400)
+            if not service.set_view(rid, rnd):
+                return JSONResponse({"ok": False, "error": "連不到 Channel"}, status_code=502)
+            return JSONResponse({"ok": True})
 
     @app.websocket("/ws/events")
     async def events(ws: WebSocket) -> None:

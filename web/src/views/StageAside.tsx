@@ -57,7 +57,8 @@ export function EveSwitch({ enabled }: { enabled: boolean | null }) {
   );
 }
 
-export type Info = { eve_url?: string; run_id?: string | null; protocols?: string[]; selected?: string | null };
+export type Info = { eve_url?: string; run_id?: string | null; protocols?: string[]; selected?: string | null;
+                     view_round?: number | null };
 
 export function eveUrl(info: Info | null): string {
   const fromServer = info?.eve_url;

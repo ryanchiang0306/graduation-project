@@ -88,7 +88,7 @@
 ### 做完了
 
 - GitHub 私有 repo:`ryanchiang0306/graduation-project`
-- 計畫、契約(**v0.8**)、UI 規則(v0.5)、demo 腳本、決策紀錄
+- 計畫、契約(**v0.9**)、UI 規則(v0.5)、demo 腳本、決策紀錄
 - `tools/check_contract.py` + GitHub Actions CI(後端 pytest/ruff、前端 tsc/vitest/build)
 - **階段 1 全部**:`core/qmath`、`core/substrate`、`core/channel`(MAC、封包檢查、Eve tap、事件串流、`/ws/peer` 伺服器)、
   `core/protocol_base`(介面、型別、後處理)、`core/runtime`(兩方流程、Alice/Bob 程式)、`web/`(tokens、共用元件、四區塊版面、Stage/Eve/Alice/Bob 畫面)
@@ -102,7 +102,7 @@
 ### 還沒做 / 要注意
 
 - **LJL 還沒 review** 契約 v0.5–v0.8、UI 規則 v0.4–v0.5 與 `core/`、`web/src/ui/` 的共用程式
-- **後處理安全界限是暫定公式**(`core/protocol_base/postprocess.py` 的 `final_length`),待指導教授確認;預設參數下 N=64 一定中止,N≥1024 才有金鑰
+- **後處理已不套安全界限**(2026-12-10 決定,契約 v0.9):最終長度 = raw key 長度,小輪數也出金鑰。原暫定公式 `final_length` 還在但 runtime 不呼叫
 - 協定 B 已有 `case_chart` 實作,但 `CONTRIBUTING.md` 擁有權表寫協定 B 歸 LJL、`protocols/README.md` 寫 `case_chart` 歸 ryanchiang,兩邊不一致;`README.md`、`docs/00-plan.md` 也還寫「協定 B 待定」
 - **發表日 2026-12-11(五)**:每組 20 分鐘(成果+Demo 12 分、提問 8 分)
 - 階段 3:效率比較圖表(UI 規則 §8 尚未定規格)
