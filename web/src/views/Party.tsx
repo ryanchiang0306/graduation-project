@@ -209,7 +209,8 @@ function PartyDashboard({ role, onPixel }: { role: "alice" | "bob"; onPixel: () 
   const onPick = (id: string) => { setPicked(id); void pickProtocol(id); };
   const running = !!status?.running;
   const viewing = useViewRound(status, view.runId, view.paused);
-  const pv = PROTOCOL_VIEWS[view.started ? view.protocol ?? chosen : chosen];
+  const pid = view.started ? view.protocol ?? chosen : chosen;
+  const pv = PROTOCOL_VIEWS[pid];
   const chained = pv?.chained ?? true;
   const title = view.started && view.protocol === chosen ? view.started.spec.display_name_zh
     : role === "alice" ? PROTOCOL_VIEWS[chosen]?.name ?? S.app : view.started?.spec.display_name_zh ?? S.app;
@@ -314,9 +315,9 @@ function PartyDashboard({ role, onPixel }: { role: "alice" | "bob"; onPixel: () 
         {status?.last && <div className="text-sm text-fg-muted">{S.control.lastKey}:{status.last.key_length}</div>}
       </>}
     />
-    {chained && <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)}
+    <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)} protocol={pid} rules={chained}
                focus={roundFocus(sheetRound?.[role] ?? null, role)}
-               nowLabel={fmt(S.sheet.nowRound, { i: sheetRound?.round ?? "—" })} />}
+               nowLabel={fmt(S.sheet.nowRound, { i: sheetRound?.round ?? "—" })} />
     </div>
   );
 }

@@ -70,9 +70,8 @@ export function Stage() {
         <StageAside info={info} health={health} busy={busy} />
       </div>
       {/* 公開畫面看不到 control bit,所以不亮任何一列 */}
-      {(PROTOCOL_VIEWS[shown]?.chained ?? true) && (
-        <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)} />
-      )}
+      <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)}
+                 protocol={shown} rules={PROTOCOL_VIEWS[shown]?.chained ?? true} />
     </div>
   );
 }
