@@ -49,17 +49,31 @@ if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyCon
 }
 
 # ---- Python
-if (-not (Get-Command python -ErrorAction SilentlyContinue)) { Fail "找不到 python,請先安裝 Python 3.12 以上" }
-python -c "import fastapi, uvicorn, websockets, numpy, httpx, dotenv" 2>$null
+# 明確挑 python.exe:PATH 上可能有 Cygwin/MSYS 的無副檔名 python,PowerShell 會把它當文件開而失敗。
+# 有 repo 內的 .venv 就優先用。
+$venvPy = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
+$py = if (Test-Path $venvPy) { $venvPy } else {
+    Get-Command python.exe -CommandType Application -ErrorAction SilentlyContinue |
+        Select-Object -First 1 -ExpandProperty Source
+}
+if (-not $py) { Fail "找不到 python,請先安裝 Python 3.12 以上" }
+& $py -c "import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)" 2>$null
+if ($LASTEXITCODE -ne 0) { Fail "Python 無法執行或版本低於 3.12:$py" }
+Say "使用 Python:$py"
+& $py -c "import fastapi, uvicorn, websockets, numpy, httpx, dotenv" 2>$null
 if ($LASTEXITCODE -ne 0) {
     Say "安裝 Python 套件(第一次才會)"
-    python -m pip install -r requirements.txt
+    & $py -m pip install -r requirements.txt
     if ($LASTEXITCODE -ne 0) { Fail "pip install 失敗" }
 }
 
-# ---- 前端:沒建過或 web/src 有改過才建
+# ---- 前端:沒建過、web/src 有改過或套件有變才建
 $dist = Join-Path $PSScriptRoot "web\dist\index.html"
-$needBuild = $Rebuild -or -not (Test-Path $dist)
+# package-lock.json 比 node_modules 新 = 有人加了套件,要重裝,不然建出來的 JS 會留下解析不了的 import(黑畫面)
+$lock = Join-Path $PSScriptRoot "web\package-lock.json"
+$installed = Join-Path $PSScriptRoot "web\node_modules\.package-lock.json"
+$needInstall = -not (Test-Path $installed) -or ((Get-Item $lock).LastWriteTime -gt (Get-Item $installed).LastWriteTime)
+$needBuild = $Rebuild -or $needInstall -or -not (Test-Path $dist)
 if (-not $needBuild) {
     $built = (Get-Item $dist).LastWriteTime
     $newer = Get-ChildItem web\src, web\index.html, web\package.json -Recurse -File |
@@ -70,7 +84,7 @@ if ($needBuild) {
     if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { Fail "找不到 npm,請先安裝 Node.js 22 以上" }
     Say "建置前端"
     Push-Location web
-    if (-not (Test-Path node_modules)) { npm ci; if ($LASTEXITCODE -ne 0) { Pop-Location; Fail "npm ci 失敗" } }
+    if ($needInstall) { npm ci; if ($LASTEXITCODE -ne 0) { Pop-Location; Fail "npm ci 失敗" } }
     npm run build
     $ok = $LASTEXITCODE -eq 0
     Pop-Location
@@ -104,7 +118,7 @@ Start-Job -ArgumentList $port, $urls -ScriptBlock {
 
 Say "啟動中…Windows 跳出防火牆視窗請按「允許」(手機才連得到)"
 switch ($Mode) {
-    "local" { python -m core.runtime all }
-    "pc1"   { python -m core.runtime pc1 }
-    "pc2"   { python -m core.runtime bob }
+    "local" { & $py -m core.runtime all }
+    "pc1"   { & $py -m core.runtime pc1 }
+    "pc2"   { & $py -m core.runtime bob }
 }
