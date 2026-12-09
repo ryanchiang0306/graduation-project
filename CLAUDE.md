@@ -83,7 +83,7 @@
 
 ## 目前進度
 
-> 更新日期:2026-12-03
+> 更新日期:2026-12-09
 
 ### 做完了
 
@@ -93,6 +93,8 @@
 - **階段 1 全部**:`core/qmath`、`core/substrate`、`core/channel`(MAC、封包檢查、Eve tap、事件串流、`/ws/peer` 伺服器)、
   `core/protocol_base`(介面、型別、後處理)、`core/runtime`(兩方流程、Alice/Bob 程式)、`web/`(tokens、共用元件、四區塊版面、Stage/Eve/Alice/Bob 畫面)
 - **協定 A** `cluster_dual_chain`:ideal(N≥1024 金鑰一致)、intercept(Table 3、必被抓)、真網路 e2e 測試都通過
+- **協定 B** `case_chart`(兩方輕量化叢集態,案例表):依專題書面報告 §3.3 表 3.1,由 ryanchiang 實作;ideal(N≥1024 金鑰一致)、intercept 測試通過。Alice 畫面與 Stage 標題可切換協定
+- **Demo 加強**:Stage 開場簡報(一按換一頁、全螢幕、兩種風格,最後一頁才出 QR)、Eve 多人最後一按為準、Eve 開/關、一鍵模式(教學/出金鑰)、連線自檢。流程見 `docs/30-demo-runbook.md`(v0.4)
 - `qmath` 慣例:qubit 索引 0 = 張量積最左 = 最高位元,容差 `1e-12`
 
 啟動:雙擊 `demo.cmd`(單機)或 `demo-pc1.cmd` / `demo-pc2.cmd`(兩台)。底層是 `start.ps1` → `python -m core.runtime all|pc1|bob`。
@@ -101,15 +103,17 @@
 
 - **LJL 還沒 review** 契約 v0.5–v0.8、UI 規則 v0.4–v0.5 與 `core/`、`web/src/ui/` 的共用程式(規則上要對方 review)
 - **後處理安全界限是暫定公式**(`core/protocol_base/postprocess.py` 的 `final_length`),待指導教授確認;預設參數下 N=64 一定中止,N≥1024 才有金鑰
-- 協定 B 還沒選,`protocols/<協定B>/`、`web/src/protocols/<協定B>/` 都還沒有
+- 協定 B 已有 `case_chart` 實作,但 `CONTRIBUTING.md` 擁有權表寫協定 B 歸 LJL、`protocols/README.md` 寫 `case_chart` 歸 ryanchiang,兩邊不一致;`README.md`、`docs/00-plan.md` 也還寫「協定 B 待定」
+- **發表日 2026-12-11(五)**:每組 20 分鐘(成果+Demo 12 分、提問 8 分)
 - 階段 3:效率比較圖表(UI 規則 §8 尚未定規格)
 
 ### 待決(不要自己決定)
 
 | 項目 | 卡住誰 |
 |---|---|
-| **協定 B 選哪個** | 組員 + 指導教授。候選:Yang 2022 Bell-state 鏈 / Lin & Liao 2025 單光子鏈 / BB84 |
-| 口試 / demo 日期 | 指導教授 |
+| 協定 B 是否就定 `case_chart`、擁有權歸誰 | 兩人 + 指導教授 |
+| 現場 Demo 跑 A、B 或兩個都跑 | 兩人演練後決定 |
+| 分組時段與教室 | 校方 |
 
 ### 契約已知還沒補的洞
 
