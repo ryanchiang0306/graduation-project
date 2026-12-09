@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  Channel, CountUp, CrackLock, DropChip, Envelope, LitChip, Node, RunnerDot, STAGGER, TitleChars, TravelOnce,
-  useFlowWalker,
+  Channel, CountUp, CrackLock, DeckStyleCtx, DeckTitle, DropChip, Envelope, LitChip, Node, RunnerDot, STAGGER, TravelOnce,
+  useDeckStyle, useFlowWalker,
 } from "./deckFx";
 import { StatTile } from "./Panel";
 import { fmt, S } from "./strings";
+import { deckVars, type DeckStyle } from "./tokens";
 
 const D = S.deck;
 
@@ -22,6 +23,12 @@ type Slide = { sec: Sec; title: string; body: ReactNode };
 export function IntroDeck({ onEnd }: { onEnd?: (atEnd: boolean) => void }) {
   const [page, setPage] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
+  const [style, setStyle] = useState<DeckStyle>(() => (localStorage.getItem(STYLE_KEY) === "plate" ? "plate" : "neon"));
+  const flip = () => setStyle((s) => {
+    const next = s === "neon" ? "plate" : "neon";
+    localStorage.setItem(STYLE_KEY, next);
+    return next;
+  });
   const last = SLIDES.length - 1;
   const goto = useCallback((p: number) => {
     setPage((cur) => {
@@ -53,14 +60,32 @@ export function IntroDeck({ onEnd }: { onEnd?: (atEnd: boolean) => void }) {
   }, [go]);
 
   const slide = SLIDES[page];
+  const paper = style === "plate" && PAPER.has(slide.sec);
+  // 01:放大衝入/橫甩/直甩輪流;02:硬切(從 1.03 倍縮回,不閃白、不震動)
+  const enter = style === "plate" ? "deck-cut"
+    : ["deck-zoom", dir > 0 ? "deck-whip-next" : "deck-whip-prev", "deck-whip-y"][page % 3];
   return (
-    <section className="flex h-full min-h-0 flex-col gap-4 overflow-hidden" aria-roledescription={D.label}>
-      <div className="flex items-baseline gap-4">
-        <span key={`s${slide.sec}`} className="deck-pop rounded-full border border-line px-3 py-0.5 text-base text-fg-muted">{D.sections[slide.sec]}</span>
+    <DeckStyleCtx.Provider value={style}>
+    {/* 蓋住外層卡片的內距,整塊換成這個風格的底 */}
+    <section className={`deck-${style} relative isolate -m-8 flex h-[calc(100%+4rem)] min-h-0 flex-col gap-4 overflow-hidden rounded-lg p-8 text-fg-primary`}
+             style={{ ...deckVars(style, paper), fontFamily: "var(--tk-font-sans)" } as CSSProperties}
+             aria-roledescription={D.label}>
+      <div aria-hidden key={`bg${style}${paper}${slide.sec}`}
+           className={`deck-fade absolute inset-0 -z-10 ${style === "neon" ? "deck-bg-neon" : paper ? "deck-bg-plate deck-bg-grid" : "deck-bg-plate"}`}
+           style={{ ["--deck-glow" as string]: GLOW[slide.sec] }} />
+      <div className="flex items-center gap-4">
+        <span key={`s${slide.sec}`} className={`deck-pop rounded-full border border-line px-3 py-0.5 text-base text-fg-muted ${
+          style === "plate" ? "font-mono uppercase tracking-widest" : ""}`}>{D.sections[slide.sec]}</span>
+        <button type="button" onClick={flip} title={D.style.hint}
+                className="rounded-full border border-accent/60 px-3 py-0.5 text-base text-accent hover:bg-accent/10">
+          {D.style[style]} ⇄
+        </button>
         <span className="ml-auto font-mono text-base text-fg-faint">{page + 1} / {SLIDES.length}</span>
       </div>
-      <div key={page} className={`flex min-h-0 flex-1 flex-col gap-4 ${dir > 0 ? "deck-page-next" : "deck-page-prev"}`}>
-        <h2 className="font-display text-3xl font-bold leading-tight"><TitleChars text={slide.title} /></h2>
+      <div key={`${page}-${style}`} className={`flex min-h-0 flex-1 flex-col gap-4 ${enter}`}>
+        <h2 className={`font-display text-3xl font-bold leading-tight ${style === "plate" ? "font-extrabold" : "deck-neon-title"}`}>
+          <DeckTitle text={slide.title} />
+        </h2>
         <div className="min-h-0 flex-1 overflow-auto" aria-live="polite">{slide.body}</div>
       </div>
       <nav className="flex items-center gap-3">
@@ -82,8 +107,18 @@ export function IntroDeck({ onEnd }: { onEnd?: (atEnd: boolean) => void }) {
         </button>
       </nav>
     </section>
+    </DeckStyleCtx.Provider>
   );
 }
+
+const STYLE_KEY = "lqkd-deck-style";
+/** 02 論文圖版風裡反轉成骨白紙+方格的段落,讓全場有明暗節奏 */
+const PAPER = new Set<Sec>(["evo", "b"]);
+/** 01 霓虹圖示風:光暈跟著段落換色 */
+const GLOW: Record<Sec, string> = {
+  cover: "var(--tk-accent-2)", bg: "var(--tk-state-danger)", evo: "var(--tk-accent)",
+  a: "var(--tk-actor-alice)", b: "var(--tk-actor-bob)", demo: "var(--tk-actor-eve)",
+};
 
 // ---------------------------------------------------------------- 小積木
 
@@ -99,11 +134,25 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
 }
 
 function Src({ children }: { children: ReactNode }) {
-  return <div className="text-sm text-fg-faint">{D.src}:{children}</div>;
+  const style = useDeckStyle();
+  // 02:一本正經的註腳
+  return style === "plate"
+    ? <div className="border-t border-line pt-1 font-mono text-sm text-fg-faint"><sup>¹</sup> {D.src}:{children}</div>
+    : <div className="text-sm text-fg-faint">{D.src}:{children}</div>;
 }
 
 /** 論文還沒有、或版本未確認的內容:明確標「待補」,不放猜的數字 */
 function Todo({ what, className = "" }: { what: string; className?: string }) {
+  const style = useDeckStyle();
+  if (style === "plate") {
+    // 02:橡皮印章
+    return (
+      <div className={`flex items-center gap-4 px-1 py-3 text-lg ${className}`}>
+        <span className="deck-stamp inline-block -rotate-3 border-2 border-accent px-3 py-0.5 font-mono font-bold tracking-widest text-accent">{D.todo}</span>
+        <span className="font-mono text-fg-muted">{what}</span>
+      </div>
+    );
+  }
   return (
     <div className={`flex items-center gap-3 rounded-lg border-2 border-dashed border-state-warn/60 px-5 py-4 text-lg ${className}`}>
       <span className="rounded-full bg-state-warn/20 px-3 py-0.5 font-bold text-state-warn">{D.todo}</span>
@@ -264,7 +313,50 @@ function CmpSlide() {
 
 const COST_MAX = 50; // 萬元,長條圖刻度上限
 
+function Cover() {
+  const style = useDeckStyle();
+  const c = D.cover;
+  if (style === "plate") {
+    return (
+      <div className="flex h-full flex-col justify-end gap-6 pb-4">
+        <div className="deck-type font-display text-3xl font-extrabold" style={delay(2)}>{c.school} {c.dept}</div>
+        <div className="grid max-w-3xl grid-cols-[10rem_1fr] gap-x-6 gap-y-3 border-t border-line pt-4 text-2xl">
+          {[[c.advisorLabel, c.advisor], [c.teamLabel, c.team.join("・")]].map(([k, v], i) => (
+            <div key={k} className="contents">
+              <span className="deck-type font-mono text-lg uppercase tracking-widest text-fg-muted" style={delay(4 + i * 2)}>{k}</span>
+              <span className="deck-type font-bold" style={delay(5 + i * 2)}>{v}</span>
+            </div>
+          ))}
+        </div>
+        <div className="flex">
+          <span className="deck-stamp inline-block -rotate-3 border-2 border-accent px-4 py-1 font-mono text-xl font-bold tracking-widest text-accent" style={delay(9)}>
+            {c.kind}
+          </span>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-8 text-center">
+      <div className="deck-pop font-display text-3xl font-bold text-gradient" style={delay(3)}>{c.school} {c.dept}</div>
+      <div className="flex items-center gap-10 text-2xl">
+        <div className="deck-pop flex flex-col items-center gap-1" style={delay(5)}>
+          <span className="text-lg text-fg-muted">{c.advisorLabel}</span>
+          <span className="font-bold">{c.advisor}</span>
+        </div>
+        <div className="h-12 w-px bg-line" />
+        <div className="deck-pop flex flex-col items-center gap-1" style={delay(7)}>
+          <span className="text-lg text-fg-muted">{c.teamLabel}</span>
+          <span className="font-bold">{c.team.join("・")}</span>
+        </div>
+      </div>
+      <div className="deck-pop rounded-full border border-accent/60 px-5 py-1 text-xl text-accent shadow-glow" style={delay(9)}>{c.kind}</div>
+    </div>
+  );
+}
+
 const SLIDES: Slide[] = [
+  { sec: "cover", title: D.cover.title, body: <Cover /> },
   {
     sec: "bg", title: D.crypto.title,
     body: (

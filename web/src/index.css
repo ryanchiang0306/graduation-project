@@ -123,6 +123,46 @@ h1, h2, h3, .font-display { font-family: var(--tk-font-display); letter-spacing:
 @keyframes deck-grow { from { transform: scaleX(0); } }
 .deck-grow { transform-origin: left; animation: deck-grow var(--tk-motion-story) var(--tk-ease-travel) backwards; }
 /* 換頁轉場、標題逐字浮現、彈出 */
+/* 兩種風格(參考「量子影片」風格庫):01 霓虹圖示風、02 論文圖版風 */
+.deck-bg-neon {
+  background-color: var(--tk-bg-base);
+  background-image:
+    radial-gradient(900px circle at 22% 12%, color-mix(in srgb, var(--deck-glow) 26%, transparent), transparent 65%),
+    radial-gradient(circle, color-mix(in srgb, var(--tk-fg-primary) 13%, transparent) 1.2px, transparent 1.8px);
+  background-size: auto, 26px 26px;
+}
+.deck-bg-plate { background-color: var(--tk-bg-base); }
+.deck-bg-grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--tk-fg-primary) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--tk-fg-primary) 7%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.deck-neon-title { text-shadow: 0 0 28px color-mix(in srgb, var(--tk-accent) 55%, transparent); }
+@keyframes deck-fade { from { opacity: 0; } }
+.deck-fade { animation: deck-fade var(--tk-motion-story) var(--tk-ease-settle) backwards; }
+/* 01 轉場:放大衝入/橫甩/直甩輪流 */
+@keyframes deck-zoom { from { opacity: 0; transform: scale(1.22); } }
+@keyframes deck-whip-next { from { opacity: 0; transform: translateX(42%) scaleX(1.08); } }
+@keyframes deck-whip-prev { from { opacity: 0; transform: translateX(-42%) scaleX(1.08); } }
+@keyframes deck-whip-y { from { opacity: 0; transform: translateY(34%) scaleY(1.06); } }
+.deck-zoom { animation: deck-zoom 520ms var(--tk-ease-settle) backwards; }
+.deck-whip-next { animation: deck-whip-next 520ms var(--tk-ease-settle) backwards; }
+.deck-whip-prev { animation: deck-whip-prev 520ms var(--tk-ease-settle) backwards; }
+.deck-whip-y { animation: deck-whip-y 520ms var(--tk-ease-settle) backwards; }
+/* 02 轉場:硬切,新畫面 0.22 秒內從 1.03 倍縮回 */
+@keyframes deck-cut { from { transform: scale(1.03); } }
+.deck-cut { animation: deck-cut 220ms var(--tk-ease-settle) backwards; }
+/* 02:打字機逐字出現、光點沿線寫出標題下的細線、橡皮印章 */
+@keyframes deck-type { from { opacity: 0; } }
+.deck-type { animation: deck-type 40ms steps(1, end) backwards; }
+@keyframes deck-rule { from { transform: scaleX(0); } }
+.deck-rule { transform-origin: left; animation: deck-rule 900ms var(--tk-ease-travel) both; }
+@keyframes deck-spark { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 100% { transform: translateX(100%); opacity: 1; } }
+.deck-spark { animation: deck-spark 900ms var(--tk-ease-travel) both; }
+@keyframes deck-stamp { from { opacity: 0; transform: scale(1.8); } 70% { opacity: 1; transform: scale(.96); } }
+.deck-stamp { animation: deck-stamp 380ms var(--tk-ease-snap) backwards; }
+
 /* 曲線由左往右畫出(遮罩 scaleX),和沿線跑的點一樣 1.6s */
 .deck-draw { animation: deck-grow 1.6s linear backwards; }
 @keyframes deck-page-next { from { opacity: 0; transform: translateX(64px); } }
@@ -164,7 +204,7 @@ h1, h2, h3, .font-display { font-family: var(--tk-font-display); letter-spacing:
 /* 信封飛過去;終點的卡片彈出並晃一下 */
 @keyframes deck-travel { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; transform: translateX(calc(100% - 44px)); } 100% { opacity: 0; transform: translateX(calc(100% - 44px)); } }
 .deck-travel { animation: deck-travel 1.8s var(--tk-ease-travel) both; }
-@keyframes deck-alarm { 0% { opacity: 0; transform: scale(.8); } 55% { opacity: 1; transform: scale(1.12); } 70% { transform: translateX(-6px); } 85% { transform: translateX(6px); } 100% { transform: none; } }
+@keyframes deck-alarm { 0% { opacity: 0; transform: scale(.92); } 60% { opacity: 1; transform: scale(1.015); } 100% { transform: none; } }
 .deck-alarm { animation: deck-alarm 900ms var(--tk-ease-snap) backwards; }
 /* 流程圖光點的漣漪、最後一頁的箭頭與 QR code */
 @keyframes deck-ping { from { transform: scale(1); opacity: .7; } to { transform: scale(2.6); opacity: 0; } }

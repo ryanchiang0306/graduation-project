@@ -100,3 +100,71 @@ export function pickTheme(): "dark" | "light" {
   if (q === "light" || q === "dark") return q;
   return "dark";
 }
+
+/*
+ * 開場簡報的兩種風格(參考「量子影片」風格庫 01 霓虹圖示風、02 論文圖版風)。
+ * 只在 IntroDeck 的範圍內覆寫 --tk-* 變數,系統其他畫面不受影響。
+ * 角色配色:01 沿用系統(和 Demo 畫面一致);02 依原風格只用黑/骨白/橘,Eve 是唯一的橘。
+ */
+export type DeckStyle = "neon" | "plate";
+
+const deckPalettes: Record<"neon" | "plateInk" | "platePaper", Partial<Palette>> = {
+  neon: {
+    "bg-base": "#060a14", "bg-panel": "#0c1324", "bg-raised": "#141f38",
+    "fg-primary": "#f4f7ff", "fg-muted": "#aab7d4", "fg-faint": "#8391b0",
+    accent: "#3a8bff", "accent-2": "#b57bff",
+    "state-ok": "#3ddc97", "state-warn": "#ff7a2e", "state-danger": "#ff3b4e",
+    line: "#25345a",
+  },
+  // ink 底、骨白字、signal 橘
+  plateInk: {
+    "bg-base": "#0a0a0b", "bg-panel": "#131315", "bg-raised": "#1c1c1f",
+    "fg-primary": "#eee9df", "fg-muted": "#a29d93", "fg-faint": "#837e75",
+    accent: "#ff4d12", "accent-2": "#ff4d12",
+    // 只有橘色是強調;次要的警示用灰(ash),避免兩種數據都變橘分不出來
+    "state-ok": "#eee9df", "state-warn": "#a29d93", "state-danger": "#ff4d12",
+    "actor-alice": "#eee9df", "actor-bob": "#eee9df", "actor-eve": "#ff4d12",
+    line: "#3a3936",
+  },
+  // 反轉:骨白紙、黑線
+  platePaper: {
+    "bg-base": "#eee9df", "bg-panel": "#e5dfd3", "bg-raised": "#dbd4c6",
+    "fg-primary": "#0a0a0b", "fg-muted": "#48453f", "fg-faint": "#5f5b54",
+    accent: "#ff4d12", "accent-2": "#ff4d12",
+    "state-ok": "#0a0a0b", "state-warn": "#5f5b54", "state-danger": "#ff4d12",
+    "actor-alice": "#0a0a0b", "actor-bob": "#0a0a0b", "actor-eve": "#ff4d12",
+    line: "#b5ad9e",
+  },
+};
+
+const deckFonts: Record<DeckStyle, { display: string; sans: string; mono: string; serif: string }> = {
+  neon: { display: font.display, sans: font.sans, mono: font.mono, serif: font.display },
+  plate: {
+    display: '"Archivo", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif',
+    sans: '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif',
+    mono: '"IBM Plex Mono", "Noto Sans TC", monospace',
+    serif: '"Cormorant", "Noto Serif TC", serif',
+  },
+};
+
+const deckShadows: Record<DeckStyle, { glow: string; panel: string }> = {
+  neon: { glow: "0 0 36px rgba(58,139,255,.55)", panel: shadow.panel },
+  // 只有橘色可以發光
+  plate: { glow: "0 0 18px rgba(255,77,18,.45)", panel: "none" },
+};
+
+/** IntroDeck 根節點的 CSS 變數;paper = 02 風格的反轉頁 */
+export function deckVars(style: DeckStyle, paper = false): Record<string, string> {
+  const pal = style === "neon" ? deckPalettes.neon : paper ? deckPalettes.platePaper : deckPalettes.plateInk;
+  const vars: Record<string, string> = {};
+  for (const [k, v] of Object.entries(pal)) vars[`--tk-${k}`] = v as string;
+  const f = deckFonts[style];
+  vars["--tk-font-display"] = f.display;
+  vars["--tk-font-sans"] = f.sans;
+  vars["--tk-font-mono"] = f.mono;
+  vars["--deck-font-serif"] = f.serif;
+  vars["--tk-shadow-glow"] = deckShadows[style].glow;
+  vars["--tk-shadow-panel"] = deckShadows[style].panel;
+  if (style === "plate") for (const k of ["sm", "md", "lg"] as const) vars[`--tk-radius-${k}`] = "2px";
+  return vars;
+}
