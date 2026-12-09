@@ -117,15 +117,13 @@ h1, h2, h3, .font-display { font-family: var(--tk-font-display); letter-spacing:
 @keyframes pop-in { from { opacity: 0; transform: scale(.6); } }
 .anim-pop { animation: pop-in var(--tk-motion-normal) var(--tk-ease-snap) backwards; }
 
-/* 開場示意:糾纏線緩慢流動 = 「還連著」(允許的第二種循環動畫,斷開就停) */
-@keyframes thread-flow { to { stroke-dashoffset: -36; } }
-.anim-thread { animation: thread-flow 1.4s linear infinite; }
-.intro-t { transition: opacity var(--tk-motion-story) var(--tk-ease-settle), transform var(--tk-motion-story) var(--tk-ease-settle),
-                      fill var(--tk-motion-normal), stroke var(--tk-motion-normal); }
-@keyframes intro-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.anim-progress { transform-origin: left; animation: intro-progress var(--intro-dur) linear forwards; }
+/* 開場簡報(IntroDeck):換頁時區塊依序淡入、長條與箭頭由左長出;只動 transform / opacity */
+@keyframes deck-in { from { opacity: 0; transform: translateY(12px); } }
+.deck-in { animation: deck-in var(--tk-motion-story) var(--tk-ease-settle) backwards; }
+@keyframes deck-grow { from { transform: scaleX(0); } }
+.deck-grow { transform-origin: left; animation: deck-grow var(--tk-motion-story) var(--tk-ease-travel) backwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-packet, .anim-collapse, .anim-waiting, .anim-sweep, .anim-pop, .anim-thread, .branch-row { animation: none; }
-  .branch-row, .intro-t { transition: none; }
+  .anim-packet, .anim-collapse, .anim-waiting, .anim-sweep, .anim-pop, .branch-row, .deck-in, .deck-grow { animation: none; }
+  .branch-row { transition: none; }
 }
