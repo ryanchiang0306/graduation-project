@@ -416,11 +416,11 @@ const SLIDES: Slide[] = [
               </In>
             ))}
           </div>
-          <div className="deck-alarm flex w-80 flex-col justify-center" style={delay(12)}>
-            <Card className="border-state-warn/60 shadow-glow">
-              <div className="text-lg font-bold text-state-warn">{D.sqkd.memHead}</div>
+          <div className="deck-alarm flex w-96 flex-col justify-center" style={delay(12)}>
+            <Card className="border-state-ok/60 shadow-glow">
+              <div className="text-lg font-bold text-state-ok">{D.sqkd.memHead}</div>
               <div className="text-lg">{D.sqkd.memUsd}</div>
-              <div className="mt-1 font-display text-3xl font-bold text-state-warn">
+              <div className="mt-1 font-display text-3xl font-bold text-state-ok">
                 {D.sqkd.memTwd} <CountUp to={320} delay={12 * STAGGER} dur={1400} /> {D.sqkd.memUnit}
               </div>
             </Card>
