@@ -2,9 +2,14 @@
  * 開場簡報(IntroDeck)用的動畫積木。只動 transform / opacity;減少動態時 CSS 直接停掉動畫、
  * 數字直接顯示終值(UI 規則 §4 的開場簡報例外)。
  */
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "./motion";
 import { S } from "./strings";
+import type { DeckStyle } from "./tokens";
+
+/** 目前的簡報風格:01 霓虹圖示風(neon)/ 02 論文圖版風(plate) */
+export const DeckStyleCtx = createContext<DeckStyle>("neon");
+export const useDeckStyle = () => useContext(DeckStyleCtx);
 
 /** 同一頁裡各區塊依序進場的間隔(ms) */
 export const STAGGER = 160;
@@ -33,6 +38,30 @@ export function CountUp({ to, delay = 0, dur = 1200, decimals = 0 }: {
 }
 
 // ---------------------------------------------------------------- 標題逐字浮現
+
+export function DeckTitle({ text }: { text: string }) {
+  const style = useDeckStyle();
+  if (style === "neon") return <TitleChars text={text} />;
+  const n = [...text].length;
+  const typed = n * 32;
+  return (
+    <span className="flex flex-col gap-3">
+      <span aria-label={text}>
+        {[...text].map((c, k) => (
+          <span key={k} aria-hidden className="deck-type whitespace-pre" style={{ animationDelay: `${k * 32}ms` }}>{c}</span>
+        ))}
+      </span>
+      {/* 主角光點:沿著標題下的細線把線寫出來,停在線尾 */}
+      <span aria-hidden className="relative block h-px w-full">
+        <span className="deck-rule absolute inset-0 bg-fg-primary" style={{ animationDelay: `${typed}ms` }} />
+        <span className="deck-spark absolute inset-0" style={{ animationDelay: `${typed}ms` }}>
+          <span className="absolute left-0 top-1/2 h-0.5 w-24 -translate-x-full -translate-y-1/2 bg-gradient-to-r from-transparent to-accent" />
+          <span className="absolute left-0 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-glow" />
+        </span>
+      </span>
+    </span>
+  );
+}
 
 export function TitleChars({ text }: { text: string }) {
   return (
@@ -145,7 +174,7 @@ export function CrackLock({ at }: { at: number }) {
   const d = `${at * STAGGER}ms`;
   return (
     <svg viewBox="0 0 80 90" className="h-24 w-24 overflow-visible" aria-hidden>
-      <g className="deck-shake" style={{ animationDelay: d, transformBox: "fill-box", transformOrigin: "center" }}>
+      <g>
         <path d="M22 40 V26 a18 18 0 0 1 36 0 V40" fill="none" strokeWidth={7} strokeLinecap="round"
               className="deck-crack-up stroke-fg-muted" style={{ animationDelay: d, transformBox: "fill-box", transformOrigin: "left bottom" }} />
         <rect x={10} y={40} width={30} height={42} rx={6} className="deck-crack-l fill-state-warn"
