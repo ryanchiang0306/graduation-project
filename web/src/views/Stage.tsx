@@ -2,14 +2,13 @@ import { useEffect, useState } from "react";
 import { chainOf, phase } from "../lib/runView";
 import { PROTOCOL_VIEWS } from "../protocols";
 import { useEventStream } from "../lib/stream";
-import { fmt, RoundTimeline, RuleSheet, S, StatTile } from "../ui";
+import { fmt, RoundTimeline, S, StatTile } from "../ui";
 import { type Health, type Info, StageAside } from "./StageAside";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, ResultTiles, useJson } from "./common";
 
 /** 投影畫面:只放兩條鏈的進展、錯誤率、Eve 介入;字級 1.5 倍(UI 規則 §7) */
 export function Stage() {
   const { view, online } = useEventStream("public");
-  const [sheet, setSheet] = useState(false);
   const info = useJson<Info>("/api/info", 2000);
   const health = useJson<Health>("/api/health", 2000);
   const ph = phase(view);
@@ -27,7 +26,7 @@ export function Stage() {
   const chains = view.chainsPublic;
   const nK = chains ? [...chains].filter((c) => c === "K").length : 0;
   return (
-    <div className="flex h-full flex-col gap-4 p-5 pb-12 text-xl">
+    <div className="flex h-full flex-col gap-4 p-5 text-xl">
       <header className="flex items-end gap-6 pb-1">
         <div className="flex flex-col">
           {ids.length > 1
@@ -69,9 +68,6 @@ export function Stage() {
         )}
         <StageAside info={info} health={health} busy={busy} />
       </div>
-      {/* 公開畫面看不到 control bit,所以不亮任何一列 */}
-      <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)}
-                 protocol={shown} rules={PROTOCOL_VIEWS[shown]?.chained ?? true} />
     </div>
   );
 }

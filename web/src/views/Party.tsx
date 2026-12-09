@@ -6,7 +6,7 @@ import type { Bit } from "../lib/types";
 import {
   ActorAvatar, BitString, ChainBadge, ControlBitView, DensityMatrixView, EventLog, fmt,
   MatrixView, PacketFlight, PacketInspector, Panel, Showcase, PanelSection, QuantumStory, QubitChip, RoundTimeline, S, Shell, StatTile,
-  roundFocus, RuleSheet, STORY_PACE_MS, usePaced, useReducedMotion,
+  STORY_PACE_MS, usePaced, useReducedMotion,
 } from "../ui";
 import { PartyPixel } from "./PartyPixel";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, ResultTiles, useJson } from "./common";
@@ -209,8 +209,7 @@ function PartyDashboard({ role, onPixel }: { role: "alice" | "bob"; onPixel: () 
   const onPick = (id: string) => { setPicked(id); void pickProtocol(id); };
   const running = !!status?.running;
   const viewing = useViewRound(status, view.runId, view.paused);
-  const pid = view.started ? view.protocol ?? chosen : chosen;
-  const pv = PROTOCOL_VIEWS[pid];
+  const pv = PROTOCOL_VIEWS[view.started ? view.protocol ?? chosen : chosen];
   const chained = pv?.chained ?? true;
   const title = view.started && view.protocol === chosen ? view.started.spec.display_name_zh
     : role === "alice" ? PROTOCOL_VIEWS[chosen]?.name ?? S.app : view.started?.spec.display_name_zh ?? S.app;
@@ -224,7 +223,6 @@ function PartyDashboard({ role, onPixel }: { role: "alice" | "bob"; onPixel: () 
   // 點左上角的 A / B:全螢幕待機展示
   const [show, setShow] = useState(false);
   // 底部抽屜:論文的規則與表;表 1 亮出「現在看的這一輪」對應的那一列
-  const [sheet, setSheet] = useState(false);
   const pin = pinned && pinned <= view.rounds.length ? view.rounds[pinned - 1] : null;
   const aliceFocus = pin ?? lastWith(view.rounds, "alice") ?? cur;
   const bobFocus = pin ?? lastWith(view.rounds, "bob") ?? cur;
@@ -232,7 +230,6 @@ function PartyDashboard({ role, onPixel }: { role: "alice" | "bob"; onPixel: () 
   const liveNo = usePaced((role === "alice" ? aliceFocus : bobFocus)?.round ?? null, reduced ? 0 : STORY_PACE_MS);
   const storyFocus = pin ?? (liveNo ? view.rounds[liveNo - 1] ?? null : null);
   const mine: Bit[] = view.rounds.flatMap((r) => r[role]?.bits ?? []);
-  const sheetRound = role === "alice" ? aliceFocus : bobFocus;
 
   return (
     // 底部留出抽屜把手的高度
@@ -315,9 +312,6 @@ function PartyDashboard({ role, onPixel }: { role: "alice" | "bob"; onPixel: () 
         {status?.last && <div className="text-sm text-fg-muted">{S.control.lastKey}:{status.last.key_length}</div>}
       </>}
     />
-    <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)} protocol={pid} rules={chained}
-               focus={roundFocus(sheetRound?.[role] ?? null, role)}
-               nowLabel={fmt(S.sheet.nowRound, { i: sheetRound?.round ?? "—" })} />
     </div>
   );
 }

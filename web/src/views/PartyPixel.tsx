@@ -4,7 +4,7 @@ import { useEventStream } from "../lib/stream";
 import type { Bit } from "../lib/types";
 import { PROTOCOL_VIEWS } from "../protocols";
 import {
-  ActorAvatar, BitString, ChainBadge, ControlBitView, fmt, narrate, PxBox, QubitChip, roundFocus, RuleSheet, S,
+  ActorAvatar, BitString, ChainBadge, ControlBitView, fmt, narrate, PxBox, QubitChip, S,
   Showcase, StationScene, StepChips,
 } from "../ui";
 import { actorText } from "../ui/ActorAvatar";
@@ -74,22 +74,19 @@ export function PartyPixel({ role, onDashboard }: { role: "alice" | "bob"; onDas
   const chosen = picked ?? status?.selected ?? view.protocol ?? (ids.includes("cluster_dual_chain") ? "cluster_dual_chain" : ids[0] ?? "cluster_dual_chain");
   const onPick = (id: string) => { setPicked(id); void pickProtocol(id); };
   const running = !!status?.running;
-  const pid = view.started ? view.protocol ?? chosen : chosen;
-  const pv = PROTOCOL_VIEWS[pid];
+  const pv = PROTOCOL_VIEWS[view.started ? view.protocol ?? chosen : chosen];
   const chained = pv?.chained ?? true;
   const title = view.started && view.protocol === chosen ? view.started.spec.display_name_zh
     : role === "alice" ? PROTOCOL_VIEWS[chosen]?.name ?? S.app : view.started?.spec.display_name_zh ?? S.app;
   const n = view.started?.params.rounds_n ?? 0;
   const [show, setShow] = useState(false);
-  const [sheet, setSheet] = useState(false);
   const viewing = useViewRound(status, view.runId, view.paused);
   const { beat, mail } = usePartyBeats(view, role, viewing.round);
   const scr = screenLines(view, role);
-  const focus = lastWith(view.rounds, role);
   const transmitting = phase(view) === "transmit";
 
   return (
-    <div className="flex h-full flex-col gap-3 p-3 pb-12">
+    <div className="flex h-full flex-col gap-3 p-3">
       <header className="glass flex flex-wrap items-center gap-x-5 gap-y-1 rounded-lg px-5 py-2.5 shadow-panel">
         <ActorAvatar actor={role} size="lg" onClick={() => setShow(true)} label={fmt(S.show.open, { who: S.role[role] })} />
         <Showcase open={show} viewer={role} onClose={() => setShow(false)} />
@@ -124,9 +121,6 @@ export function PartyPixel({ role, onDashboard }: { role: "alice" | "bob"; onDas
         <StationScene side={role} beat={beat} mail={mail} lines={scr.lines} tone={scr.tone} />
       </PxBox>
 
-      <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)} protocol={pid} rules={chained}
-                 focus={roundFocus(focus?.[role] ?? null, role)}
-                 nowLabel={fmt(S.sheet.nowRound, { i: focus?.round ?? "—" })} />
     </div>
   );
 }
