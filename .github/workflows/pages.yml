@@ -1,0 +1,34 @@
+name: 開場簡報 → GitHub Pages
+
+# 只發布 deck/(開場簡報的靜態頁),repo 其他內容不會公開。
+# 前置:repo 管理員到 Settings → Pages → Source 選「GitHub Actions」。沒開之前這個流程會失敗,不影響 CI。
+# deck/ 是 `npm run build:deck` 的建置結果(有進 repo),這裡直接上傳,不重新建置。
+on:
+  push:
+    branches: [main]
+    paths: ["deck/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: deck
+      - id: deployment
+        uses: actions/deploy-pages@v4
