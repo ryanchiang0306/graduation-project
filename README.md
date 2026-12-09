@@ -9,7 +9,7 @@
 | | 負責 |
 |---|---|
 | ryanchiang | 協定 A:`cluster_dual_chain`(四量子位元 cluster state 雙鏈) |
-| LJLiu | 協定 B:**待定** |
+| LJLiu | 協定 B:`case_chart`(兩方輕量化叢集態,案例表)（擁有權待與指導教授確認） |
 | ryanchiang、LJLiu 共同 | `core/`、共用 UI 與 views、Eve 介面、測試整合、demo、海報與報告 |
 
 ## 架構
@@ -106,11 +106,17 @@ Copy-Item .env.example .env
 
 ## 現在的進度
 
-截至 2026-12-03,階段 1(core、web 骨架)與協定 A 已實作,可單機或兩台電腦跑完整 demo;後端 pytest、前端 vitest 都在 CI 跑。協定 B 尚未開始。
+截至 2026-12-10：
+
+- **階段 1** 全部完成：`core/qmath`、`core/substrate`、`core/channel`、`core/protocol_base`、`core/runtime`、`web/`（tokens、共用元件、四區塊版面、Stage/Eve/Alice/Bob 畫面）
+- **協定 A** `cluster_dual_chain`：ideal（N≥1024 金鑰一致）、intercept（Table 3、必被抓）、真網路 e2e 測試全通過
+- **協定 B** `case_chart`（兩方輕量化叢集態）：ideal 與 intercept 測試通過；Alice 畫面與 Stage 標題可切換協定
+- **Demo 加強**：開場簡報（獨立頁面 `deck/index.html`）、Eve 多人（最後一按為準）、Eve 開/關、一鍵模式（教學/出金鑰）、連線自檢
+- 後端 pytest、前端 vitest 都在 CI 跑，可單機或兩台電腦跑完整 demo
 
 依已收錄的校方進度表：**2026-11-30** 繳交 3 分鐘影片、海報電子檔與發表前書面 PDF；**2026-12-11** 專題發表；**2026-12-14～12-23** 繳交發表後修正版與審核同意書。實際繳交與發表資格尚未核實，詳細要求見 [文件核對紀錄](docs/50-document-review.md)。
 
-待決：LJLiu 的協定 B、協定 A 最新論文版本、正式題名，以及後處理安全界限(目前為暫定公式，待指導教授確認)。
+待決：協定 B `case_chart` 擁有權歸誰（待兩人與指導教授確認）、現場 Demo 跑 A、B 或兩個都跑（待演練後決定）、正式題名、後處理安全界限（目前為暫定公式，待指導教授確認）。
 
 ---
 
