@@ -11,7 +11,10 @@
 | A 叢集態雙鏈 | `cluster_dual_chain` | Yang, Chiang, Kuo 投稿版 |
 | B 案例表（兩方輕量化叢集態） | `case_chart` | 專題書面報告 §3.3（表 3.1） |
 
-切換：Alice 畫面或 Stage 標題的協定選單（兩邊同步）。現場跑哪個、或 A／B 各跑一次，待兩人演練後決定。
+切換：Alice 畫面或 Stage 標題的協定選單（兩邊同步）。
+
+畫面（2026-12-09 起）：Alice／Bob 預設是 8-bit 版面（上半部說明現在在做什麼，下半部工廠／光子動畫），右上「儀表板」切回原本三欄。
+另有**監控畫面** `http://<CHANNEL_HOST>:<CHANNEL_PORT>/monitor`（Stage 標題列「開監控畫面」）：左 Alice、中間量子通道與 Eve、右 Bob，只顯示公開資訊，適合 Demo 時投影。現場跑哪個、或 A／B 各跑一次，待兩人演練後決定。
 
 ## 啟動
 

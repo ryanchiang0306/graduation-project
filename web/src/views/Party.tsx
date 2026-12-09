@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { PROTOCOL_VIEWS } from "../protocols";
 import { chainOf, phase, type RoundView } from "../lib/runView";
 import { useEventStream } from "../lib/stream";
@@ -6,29 +6,17 @@ import type { Bit } from "../lib/types";
 import {
   ActorAvatar, BitString, ChainBadge, ControlBitView, DensityMatrixView, EventLog, fmt,
   MatrixView, PacketFlight, PacketInspector, Panel, Showcase, PanelSection, QuantumStory, QubitChip, RoundTimeline, S, Shell, StatTile,
-  roundFocus, RuleSheet, STORY_PACE_MS, useReducedMotion,
+  roundFocus, RuleSheet, STORY_PACE_MS, usePaced, useReducedMotion,
 } from "../ui";
+import { PartyPixel } from "./PartyPixel";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, ResultTiles, useJson } from "./common";
 
-type Pace = { delay_ms: number; paused: boolean };
-type Status = { role: string; running: boolean; progress: number; protocols: string[];
+export type Pace = { delay_ms: number; paused: boolean };
+export type Status = { role: string; running: boolean; progress: number; protocols: string[];
                 last: { status: string; reason: string | null; key_length: number } | null;
                 pace: Pace | null; selected?: string | null };
 
-/** 值變了不立刻換,距離上次換至少隔 holdMs;中間跳過的值直接略過,永遠追到最新 */
-function usePaced<T>(latest: T, holdMs: number): T {
-  const [shown, setShown] = useState(latest);
-  const lastSwap = useRef(0);
-  useEffect(() => {
-    if (Object.is(latest, shown)) return;
-    const wait = Math.max(0, lastSwap.current + holdMs - Date.now());
-    const t = window.setTimeout(() => { lastSwap.current = Date.now(); setShown(latest); }, wait);
-    return () => window.clearTimeout(t);
-  }, [latest, shown, holdMs]);
-  return shown;
-}
-
-function lastWith(rounds: RoundView[], who: "alice" | "bob"): RoundView | null {
+export function lastWith(rounds: RoundView[], who: "alice" | "bob"): RoundView | null {
   for (let i = rounds.length - 1; i >= 0; i--) if (rounds[i][who]) return rounds[i];
   return null;
 }
@@ -67,7 +55,7 @@ function SideDetail({ r, who, chained }: { r: RoundView | null; who: "alice" | "
   );
 }
 
-function StartControl({ status, transmitting, protocol }: { status: Status | null; transmitting: boolean; protocol: string }) {
+export function StartControl({ status, transmitting, protocol }: { status: Status | null; transmitting: boolean; protocol: string }) {
   const [n, setN] = useState("1024");
   const [delay, setDelay] = useState<number>(S.control.speeds[1].ms);
   // 伺服器目前的節奏:POST 回應立刻更新,輪詢 /api/status 補上別的分頁改的
@@ -143,7 +131,23 @@ function StartControl({ status, transmitting, protocol }: { status: Status | nul
   );
 }
 
+const VIEW_KEY = "lqkd.partyView";
+
+/** Alice / Bob 畫面:預設 8-bit 動畫版面,可切回詳細儀表板(記在 localStorage) */
 export function Party({ role }: { role: "alice" | "bob" }) {
+  const [mode, setMode] = useState<"pixel" | "dash">(() => {
+    try { return localStorage.getItem(VIEW_KEY) === "dash" ? "dash" : "pixel"; } catch { return "pixel"; }
+  });
+  const pick = (m: "pixel" | "dash") => {
+    setMode(m);
+    try { localStorage.setItem(VIEW_KEY, m); } catch { /* 私密模式 */ }
+  };
+  return mode === "pixel"
+    ? <PartyPixel role={role} onDashboard={() => pick("dash")} />
+    : <PartyDashboard role={role} onPixel={() => pick("pixel")} />;
+}
+
+function PartyDashboard({ role, onPixel }: { role: "alice" | "bob"; onPixel: () => void }) {
   const { view, online } = useEventStream(role);
   const reduced = useReducedMotion();
   const status = useJson<Status>("/api/status", 2000);
@@ -197,6 +201,10 @@ export function Party({ role }: { role: "alice" | "bob" }) {
         {view.paused && <PausedBadge />}
         <ConnDot online={online} />
         {role === "alice" && <StartControl status={status} transmitting={phase(view) === "transmit"} protocol={chosen} />}
+        <button type="button" title={S.px.viewHint} onClick={onPixel}
+                className={`${role === "alice" ? "" : "ml-auto"} rounded-full border border-line px-3 py-0.5 text-sm text-fg-muted hover:text-fg-primary`}>
+          {S.px.viewPixel}
+        </button>
       </>}
       alice={
         <Panel title={S.panel.alice} accent="alice">

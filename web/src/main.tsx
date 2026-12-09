@@ -10,6 +10,9 @@ import "@fontsource/dm-sans/500.css";
 import "@fontsource/dm-sans/700.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/700.css";
+// 8-bit 場景的像素字體(英數 + 繁中)
+import "@fontsource/press-start-2p/400.css";
+import "@chinese-fonts/cubic/dist/Cubic/result.css";
 import "./index.css";
 import { applyTokens, pickTheme } from "./ui/tokens";
 

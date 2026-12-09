@@ -108,7 +108,11 @@ export function Stage() {
           <span className="font-mono text-base text-fg-faint">{view.runId ?? S.header.idle}</span>
         </div>
         {view.paused && <PausedBadge large />}
-        <span className="ml-auto"><ConnDot online={online} /></span>
+        <a href="/monitor" target="_blank" rel="noreferrer"
+           className="whitespace-nowrap rounded-full border border-accent/60 px-4 py-1 text-base text-accent hover:bg-accent/10">
+          {S.px.openMonitor}
+        </a>
+        <span><ConnDot online={online} /></span>
       </header>
       <div className="grid min-h-0 flex-1 grid-cols-[1fr_auto] gap-5">
         {ph === "idle" ? (
