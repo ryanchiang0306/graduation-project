@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   Channel, CountUp, CrackLock, DeckStyleCtx, DeckTitle, DropChip, Envelope, LitChip, Node, RunnerDot, STAGGER, TravelOnce,
   useDeckStyle, useFlowWalker,
@@ -20,7 +20,12 @@ type Slide = { sec: Sec; title: string; body: ReactNode };
  * 公式與數字只放論文或 tests/ 裡有的;沒有的標「待補」。
  * onEnd:是否在最後一頁(Stage 用來決定 QR code 何時滑出來)。
  */
-export function IntroDeck({ onEnd }: { onEnd?: (atEnd: boolean) => void }) {
+export function IntroDeck({ onEnd, qr, onParty }: {
+  onEnd?: (atEnd: boolean) => void;
+  qr?: ReactNode;
+  /** 按協定段落的標籤 → 開這個協定的 Alice / Bob 畫面(Stage 負責切協定與開新分頁) */
+  onParty?: (protocol: string, who: "alice" | "bob") => void;
+}) {
   const [page, setPage] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const [style, setStyle] = useState<DeckStyle>(() => (localStorage.getItem(STYLE_KEY) === "plate" ? "plate" : "neon"));
@@ -46,6 +51,36 @@ export function IntroDeck({ onEnd }: { onEnd?: (atEnd: boolean) => void }) {
   useEffect(() => { onEnd?.(page === last); }, [page, last, onEnd]);
   useEffect(() => () => onEnd?.(false), [onEnd]);
 
+  // 版面固定排在 DESIGN_W × DESIGN_H,再整塊等比縮放、置中到外框:
+  // 視窗多小、全螢幕多大,字的相對位置都一樣,不會疊在一起或被切掉
+  const root = useRef<HTMLElement>(null);
+  const [fit, setFit] = useState({ s: 1, x: 0, y: 0 });
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const measure = () => {
+      const w = el.clientWidth, h = el.clientHeight;
+      const k = Math.min(w / DESIGN_W, h / DESIGN_H);
+      setFit({ s: k, x: (w - DESIGN_W * k) / 2, y: (h - DESIGN_H * k) / 2 });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // 全螢幕(像 YouTube 右下角的按鈕;F 切換、Esc 離開)
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const on = () => setFull(document.fullscreenElement != null && document.fullscreenElement === root.current);
+    document.addEventListener("fullscreenchange", on);
+    return () => document.removeEventListener("fullscreenchange", on);
+  }, []);
+  const toggleFull = useCallback(() => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void root.current?.requestFullscreen?.();
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -54,66 +89,127 @@ export function IntroDeck({ onEnd }: { onEnd?: (atEnd: boolean) => void }) {
       // 簡報筆送的是 PageUp / PageDown
       if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(1); }
       else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); }
+      else if (e.key === "f" || e.key === "F") { e.preventDefault(); toggleFull(); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go]);
+  }, [go, toggleFull]);
 
   const slide = SLIDES[page];
-  const paper = style === "plate" && PAPER.has(slide.sec);
+  // 全螢幕時外面的 QR 面板看不到,最後一頁改在簡報裡滑出 QR code
+  const qrIn = full && page === last && qr != null;
   // 01:放大衝入/橫甩/直甩輪流;02:硬切(從 1.03 倍縮回,不閃白、不震動)
   const enter = style === "plate" ? "deck-cut"
     : ["deck-zoom", dir > 0 ? "deck-whip-next" : "deck-whip-prev", "deck-whip-y"][page % 3];
   return (
     <DeckStyleCtx.Provider value={style}>
-    {/* 蓋住外層卡片的內距,整塊換成這個風格的底 */}
-    <section className={`deck-${style} relative isolate -m-8 flex h-[calc(100%+4rem)] min-h-0 flex-col gap-4 overflow-hidden rounded-lg p-8 text-fg-primary`}
-             style={{ ...deckVars(style, paper), fontFamily: "var(--tk-font-sans)" } as CSSProperties}
+    {/* 蓋住外層卡片的內距,整塊換成這個風格的底;全螢幕時就是這一塊 */}
+    <section ref={root} className={`deck-root deck-${style} relative isolate -m-8 h-[calc(100%+4rem)] overflow-hidden rounded-lg text-fg-primary`}
+             style={{ ...deckVars(style), fontFamily: "var(--tk-font-sans)" } as CSSProperties}
              aria-roledescription={D.label}>
-      <div aria-hidden key={`bg${style}${paper}${slide.sec}`}
-           className={`deck-fade absolute inset-0 -z-10 ${style === "neon" ? "deck-bg-neon" : paper ? "deck-bg-plate deck-bg-grid" : "deck-bg-plate"}`}
+      <div aria-hidden key={`bg${style}${slide.sec}`}
+           className={`deck-fade absolute inset-0 -z-10 ${style === "neon" ? "deck-bg-neon" : "deck-bg-plate"}`}
            style={{ ["--deck-glow" as string]: GLOW[slide.sec] }} />
-      <div className="flex items-center gap-4">
-        <span key={`s${slide.sec}`} className={`deck-pop rounded-full border border-line px-3 py-0.5 text-base text-fg-muted ${
-          style === "plate" ? "font-mono uppercase tracking-widest" : ""}`}>{D.sections[slide.sec]}</span>
-        <button type="button" onClick={flip} title={D.style.hint}
-                className="rounded-full border border-accent/60 px-3 py-0.5 text-base text-accent hover:bg-accent/10">
-          {D.style[style]} ⇄
-        </button>
-        <span className="ml-auto font-mono text-base text-fg-faint">{page + 1} / {SLIDES.length}</span>
-      </div>
-      <div key={`${page}-${style}`} className={`flex min-h-0 flex-1 flex-col gap-4 ${enter}`}>
-        <h2 className={`font-display text-3xl font-bold leading-tight ${style === "plate" ? "font-extrabold" : "deck-neon-title"}`}>
-          <DeckTitle text={slide.title} />
-        </h2>
-        <div className="min-h-0 flex-1 overflow-auto" aria-live="polite">{slide.body}</div>
-      </div>
-      <nav className="flex items-center gap-3">
-        <button type="button" disabled={page === 0} onClick={() => go(-1)}
-                className="rounded-full border border-line px-5 py-1.5 text-lg text-fg-muted hover:text-fg-primary disabled:opacity-30">
-          {D.prev}
-        </button>
-        <div className="flex flex-1 items-center justify-center gap-1.5">
-          {SLIDES.map((s, i) => (
-            <button key={i} type="button" onClick={() => goto(i)} aria-label={fmt(D.page, { i: i + 1 })}
-                    aria-current={i === page} title={D.sections[s.sec]}
-                    className={`h-2 rounded-full transition-all ${i === page ? "w-8 bg-accent" : i < page ? "w-4 bg-accent/50" : "w-4 bg-bg-raised"}`} />
-          ))}
+      <div className="absolute flex flex-col gap-4 p-8"
+           style={{ width: DESIGN_W, height: DESIGN_H, left: fit.x, top: fit.y,
+                    transform: `scale(${fit.s})`, transformOrigin: "0 0" }}>
+        <div className="flex items-center gap-4">
+          <SectionTag key={`s${slide.sec}`} sec={slide.sec} plate={style === "plate"} onParty={onParty} />
+          <button type="button" onClick={flip} title={D.style.hint}
+                  className="rounded-full border border-accent/60 px-3 py-0.5 text-base text-accent hover:bg-accent/10">
+            {D.style[style]} ⇄
+          </button>
+          <span className="ml-auto font-mono text-base text-fg-faint">{page + 1} / {SLIDES.length}</span>
         </div>
-        <span className="text-sm text-fg-faint">{D.keys}</span>
-        <button type="button" disabled={page === last} onClick={() => go(1)}
-                className="btn-primary rounded-full px-5 py-1.5 text-lg font-bold disabled:opacity-30">
-          {D.next}
-        </button>
-      </nav>
+        <div key={`${page}-${style}`} className={`flex min-h-0 flex-1 flex-col gap-4 ${enter} ${qrIn ? "pr-[22rem]" : ""}`}>
+          <h2 className={`font-display text-3xl font-bold leading-tight ${style === "plate" ? "font-extrabold" : "deck-neon-title"}`}>
+            <DeckTitle text={slide.title} />
+          </h2>
+          <div className="min-h-0 flex-1 overflow-auto" aria-live="polite">{slide.body}</div>
+        </div>
+        <nav className="flex items-center gap-3">
+          <button type="button" disabled={page === 0} onClick={() => go(-1)}
+                  className="rounded-full border border-line px-5 py-1.5 text-lg text-fg-muted hover:text-fg-primary disabled:opacity-30">
+            {D.prev}
+          </button>
+          <div className="flex flex-1 items-center justify-center gap-1.5">
+            {SLIDES.map((s, i) => (
+              <button key={i} type="button" onClick={() => goto(i)} aria-label={fmt(D.page, { i: i + 1 })}
+                      aria-current={i === page} title={D.sections[s.sec]}
+                      className={`h-2 rounded-full transition-all ${i === page ? "w-8 bg-accent" : i < page ? "w-4 bg-accent/50" : "w-4 bg-bg-raised"}`} />
+            ))}
+          </div>
+          <span className="text-sm text-fg-faint">{D.keys}</span>
+          <button type="button" disabled={page === last} onClick={() => go(1)}
+                  className="btn-primary rounded-full px-5 py-1.5 text-lg font-bold disabled:opacity-30">
+            {D.next}
+          </button>
+          <button type="button" onClick={toggleFull} aria-label={full ? D.exitFull : D.full} title={full ? D.exitFull : D.full}
+                  className="ml-1 inline-flex h-10 w-10 items-center justify-center rounded-md text-fg-muted hover:bg-bg-raised hover:text-fg-primary">
+            <FullIcon exit={full} />
+          </button>
+        </nav>
+        {qrIn && (
+          <div className="deck-qr-in absolute right-10 top-1/2 flex w-80 -translate-y-1/2 flex-col items-center gap-3 rounded-lg border border-line bg-bg-panel p-6 shadow-glow">
+            <span aria-hidden className="deck-glow pointer-events-none absolute -inset-1 rounded-lg border-2 border-actor-eve shadow-glow" />
+            {qr}
+          </div>
+        )}
+      </div>
     </section>
     </DeckStyleCtx.Provider>
   );
 }
 
+/** 協定段落對應的協定 id */
+const SEC_PROTOCOL: Partial<Record<Sec, string>> = { a: "cluster_dual_chain", b: "case_chart" };
+
+/** 左上角的段落標籤;協定 A / B 的段落可以點,選 Alice 或 Bob 在新分頁開啟 */
+function SectionTag({ sec, plate, onParty }: { sec: Sec; plate: boolean; onParty?: (protocol: string, who: "alice" | "bob") => void }) {
+  const [open, setOpen] = useState(false);
+  const protocol = SEC_PROTOCOL[sec];
+  const cls = `deck-pop rounded-full border border-line px-3 py-0.5 text-base text-fg-muted ${plate ? "font-mono uppercase tracking-widest" : ""}`;
+  if (!protocol || !onParty) return <span className={cls}>{D.sections[sec]}</span>;
+  return (
+    <div className="relative">
+      <button type="button" onClick={() => setOpen((o) => !o)} title={D.party.menu} aria-expanded={open}
+              className={`${cls} border-accent/60 text-fg-primary hover:bg-accent/10`}>
+        {D.sections[sec]} ▾
+      </button>
+      {open && (
+        <>
+          <button type="button" aria-hidden tabIndex={-1} className="fixed inset-0 z-10 cursor-default" onClick={() => setOpen(false)} />
+          <div className="deck-pop absolute left-0 top-full z-20 mt-2 flex min-w-64 origin-top-left flex-col gap-1 rounded-lg border border-line bg-bg-panel p-2 shadow-glow">
+            {(["alice", "bob"] as const).map((who) => (
+              <button key={who} type="button" onClick={() => { setOpen(false); onParty(protocol, who); }}
+                      className={`rounded-md px-4 py-2 text-left text-lg font-bold hover:bg-bg-raised ${who === "alice" ? "text-actor-alice" : "text-actor-bob"}`}>
+                {fmt(D.party.open, { who: S.role[who] })}
+              </button>
+            ))}
+            <span className="px-4 pb-1 text-sm text-fg-faint">{D.party.hint}</span>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** 全螢幕圖示:四個角往外(進入)/往內(離開) */
+function FullIcon({ exit }: { exit: boolean }) {
+  const d = exit
+    ? "M9 3v6H3 M15 3v6h6 M9 21v-6H3 M15 21v-6h6"
+    : "M3 9V3h6 M21 9V3h-6 M3 15v6h6 M21 15v6h-6";
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={d} />
+    </svg>
+  );
+}
+
+/** 簡報的設計尺寸(16:9);實際顯示時整塊等比縮放 */
+const DESIGN_W = 1600;
+const DESIGN_H = 900;
 const STYLE_KEY = "lqkd-deck-style";
-/** 02 論文圖版風裡反轉成骨白紙+方格的段落,讓全場有明暗節奏 */
-const PAPER = new Set<Sec>(["evo", "b"]);
 /** 01 霓虹圖示風:光暈跟著段落換色 */
 const GLOW: Record<Sec, string> = {
   cover: "var(--tk-accent-2)", bg: "var(--tk-state-danger)", evo: "var(--tk-accent)",

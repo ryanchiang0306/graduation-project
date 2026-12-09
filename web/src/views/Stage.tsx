@@ -99,6 +99,12 @@ export function Stage() {
   const sent = view.currentRound;
   const chains = view.chainsPublic;
   const nK = chains ? [...chains].filter((c) => c === "K").length : 0;
+  // 簡報上點協定標籤:新分頁開 Alice / Bob 畫面,同時把下次要跑的協定切到那一個。
+  // 先同步開分頁(放在 await 之後會被瀏覽器擋),埠號用預設的 ALICE_PORT 8001、BOB_PORT 8002
+  const openParty = (id: string, who: "alice" | "bob") => {
+    window.open(`${window.location.protocol}//${window.location.hostname}:${who === "alice" ? 8001 : 8002}/`, "_blank", "noopener");
+    if (!busy) { setPicked(id); void pickProtocol(id); }
+  };
 
   return (
     <div className="flex h-full flex-col gap-4 p-5 pb-12 text-xl">
@@ -116,7 +122,11 @@ export function Stage() {
       <div className="grid min-h-0 flex-1 grid-cols-[1fr_auto] gap-5">
         {ph === "idle" ? (
           // 還沒開始:開場簡報(一按換一頁),講完再開始 Demo
-          <div className="glass min-h-0 rounded-lg p-8 shadow-panel"><IntroDeck onEnd={setDeckEnd} /></div>
+          <div className="glass min-h-0 rounded-lg p-8 shadow-panel"><IntroDeck onEnd={setDeckEnd} onParty={openParty} qr={<>
+            <div className="text-center text-lg font-bold text-actor-eve">{S.stage.scan}</div>
+            <Qr url={url} />
+            <div className="break-all text-center font-mono text-sm text-fg-muted">{url}</div>
+          </>} /></div>
         ) : (
         <div className="flex min-h-0 flex-col gap-4">
           {(ph === "done" || ph === "aborted") && <ResultTiles view={view} big />}
