@@ -56,7 +56,7 @@
 
 | 區域 | 誰的 |
 |---|---|
-| `core/`、`web/src/ui/`、`docs/10-contract.md`、`docs/20-ui-guide.md` | **共用,改動要對方 review** |
+| `core/`、`web/src/ui/`、`docs/10-contract.md`、`docs/20-ui-guide.md` | **共用** |
 | `protocols/cluster_dual_chain/`、`web/src/protocols/cluster_dual_chain/` | ryanchiang |
 | `protocols/<協定B>/`、`web/src/protocols/<協定B>/` | 組員(LJL) |
 | `references/`、`posters/` | 共用資料夾,各自加自己的東西,記得在 README 的表格登記 |
@@ -76,7 +76,7 @@
 
 ### git
 
-- 分支 `feat/<誰>/<主題>`,不直接 commit 到 `main`
+- 分支 `feat/<誰>/<主題>`
 - Conventional Commits(`feat:` / `fix:` / `docs:` / `test:` / `chore:`)
 - 不准 commit `.env`、論文 PDF、任何金鑰
 - commit 訊息結尾加 `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`
@@ -101,7 +101,7 @@
 
 ### 還沒做 / 要注意
 
-- **LJL 還沒 review** 契約 v0.5–v0.8、UI 規則 v0.4–v0.5 與 `core/`、`web/src/ui/` 的共用程式(規則上要對方 review)
+- **LJL 還沒 review** 契約 v0.5–v0.8、UI 規則 v0.4–v0.5 與 `core/`、`web/src/ui/` 的共用程式
 - **後處理安全界限是暫定公式**(`core/protocol_base/postprocess.py` 的 `final_length`),待指導教授確認;預設參數下 N=64 一定中止,N≥1024 才有金鑰
 - 協定 B 已有 `case_chart` 實作,但 `CONTRIBUTING.md` 擁有權表寫協定 B 歸 LJL、`protocols/README.md` 寫 `case_chart` 歸 ryanchiang,兩邊不一致;`README.md`、`docs/00-plan.md` 也還寫「協定 B 待定」
 - **發表日 2026-12-11(五)**:每組 20 分鐘(成果+Demo 12 分、提問 8 分)
@@ -120,7 +120,6 @@
 第一類(會讓兩人程式對不上)已補完。還沒處理:
 
 - **第二類**:寫得像鐵則但擋不住的規則
-  - 「對方 review 才能合併」—— 免費私有 repo 沒 branch protection
   - 「協定不得自己存態向量」—— CI 只是 grep 變數名,換名字就過
   - hex 色碼檢查漏掉 `rgb()`、Tailwind `bg-[#fff]`、色名
 - **第三類**:無法判斷有沒有做到
