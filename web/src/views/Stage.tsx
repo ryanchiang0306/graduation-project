@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { chainOf, phase } from "../lib/runView";
 import { PROTOCOL_VIEWS } from "../protocols";
 import { useEventStream } from "../lib/stream";
-import { fmt, IntroDeck, RoundTimeline, RuleSheet, S, StatTile } from "../ui";
+import { fmt, IntroDeck, type PartyLinks, RoundTimeline, RuleSheet, S, StatTile } from "../ui";
 import { themes } from "../ui/tokens";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, ResultTiles, useJson } from "./common";
 
@@ -99,15 +99,17 @@ export function Stage() {
   const sent = view.currentRound;
   const chains = view.chainsPublic;
   const nK = chains ? [...chains].filter((c) => c === "K").length : 0;
-  // 簡報上點協定標籤:新分頁開 Alice / Bob 畫面,同時把下次要跑的協定切到那一個。
-  // 先同步開分頁(放在 await 之後會被瀏覽器擋),埠號用預設的 ALICE_PORT 8001、BOB_PORT 8002
-  const openParty = (id: string, who: "alice" | "bob") => {
-    window.open(`${window.location.protocol}//${window.location.hostname}:${who === "alice" ? 8001 : 8002}/`, "_blank", "noopener");
-    if (!busy) { setPicked(id); void pickProtocol(id); }
+  // 簡報上點協定標籤:新分頁開 Alice / Bob 畫面(連結本身由簡報用 <a target="_blank"> 開),
+  // 同時把下次要跑的協定切到那一個。埠號用預設的 ALICE_PORT 8001、BOB_PORT 8002
+  const party: PartyLinks = {
+    href: (who) => `${window.location.protocol}//${window.location.hostname}:${who === "alice" ? 8001 : 8002}/`,
+    pick: (id) => { if (!busy) { setPicked(id); void pickProtocol(id); } },
   };
 
   return (
     <div className="flex h-full flex-col gap-4 p-5 pb-12 text-xl">
+      {/* 簡報播放時不需要這排標題(簡報有自己的片頭、協定切換在簡報左上角的標籤);Demo 開始後才出現 */}
+      {ph !== "idle" && (
       <header className="flex items-end gap-6 pb-1">
         <div className="flex flex-col">
           {ids.length > 1
@@ -119,10 +121,11 @@ export function Stage() {
         {view.paused && <PausedBadge large />}
         <span className="ml-auto"><ConnDot online={online} /></span>
       </header>
+      )}
       <div className="grid min-h-0 flex-1 grid-cols-[1fr_auto] gap-5">
         {ph === "idle" ? (
           // 還沒開始:開場簡報(一按換一頁),講完再開始 Demo
-          <div className="glass min-h-0 rounded-lg p-8 shadow-panel"><IntroDeck onEnd={setDeckEnd} onParty={openParty} qr={<>
+          <div className="glass min-h-0 rounded-lg p-8 shadow-panel"><IntroDeck onEnd={setDeckEnd} party={party} qr={<>
             <div className="text-center text-lg font-bold text-actor-eve">{S.stage.scan}</div>
             <Qr url={url} />
             <div className="break-all text-center font-mono text-sm text-fg-muted">{url}</div>

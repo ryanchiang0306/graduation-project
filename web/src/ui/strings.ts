@@ -175,7 +175,7 @@ export const S = {
     party: {
       open: "開啟 {who} 畫面 ↗",
       hint: "在新分頁開啟,並把下次要跑的協定切到這一段",
-      menu: "點一下開啟這個協定的 Alice 或 Bob 畫面",
+      menu: "點一下在新分頁開啟 Alice 或 Bob 畫面",
     },
     exitFull: "離開全螢幕 (Esc)",
     todo: "待補",

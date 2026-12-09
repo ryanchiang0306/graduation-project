@@ -20,11 +20,14 @@ type Slide = { sec: Sec; title: string; body: ReactNode };
  * 公式與數字只放論文或 tests/ 裡有的;沒有的標「待補」。
  * onEnd:是否在最後一頁(Stage 用來決定 QR code 何時滑出來)。
  */
-export function IntroDeck({ onEnd, qr, onParty }: {
+/** 協定標籤選單:href = Alice / Bob 畫面網址;pick = 把下次要跑的協定切到這一段 */
+export type PartyLinks = { href: (who: "alice" | "bob") => string; pick: (protocol: string) => void };
+
+export function IntroDeck({ onEnd, qr, party }: {
   onEnd?: (atEnd: boolean) => void;
   qr?: ReactNode;
-  /** 按協定段落的標籤 → 開這個協定的 Alice / Bob 畫面(Stage 負責切協定與開新分頁) */
-  onParty?: (protocol: string, who: "alice" | "bob") => void;
+  /** 按協定段落的標籤 → 新分頁開這個協定的 Alice / Bob 畫面(網址與切協定由 Stage 提供) */
+  party?: PartyLinks;
 }) {
   const [page, setPage] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
@@ -114,7 +117,7 @@ export function IntroDeck({ onEnd, qr, onParty }: {
            style={{ width: DESIGN_W, height: DESIGN_H, left: fit.x, top: fit.y,
                     transform: `scale(${fit.s})`, transformOrigin: "0 0" }}>
         <div className="flex items-center gap-4">
-          <SectionTag key={`s${slide.sec}`} sec={slide.sec} plate={style === "plate"} onParty={onParty} />
+          <SectionTag key={`s${slide.sec}`} sec={slide.sec} plate={style === "plate"} party={party} />
           <button type="button" onClick={flip} title={D.style.hint}
                   className="rounded-full border border-accent/60 px-3 py-0.5 text-base text-accent hover:bg-accent/10">
             {D.style[style]} ⇄
@@ -164,12 +167,16 @@ export function IntroDeck({ onEnd, qr, onParty }: {
 /** 協定段落對應的協定 id */
 const SEC_PROTOCOL: Partial<Record<Sec, string>> = { a: "cluster_dual_chain", b: "case_chart" };
 
-/** 左上角的段落標籤;協定 A / B 的段落可以點,選 Alice 或 Bob 在新分頁開啟 */
-function SectionTag({ sec, plate, onParty }: { sec: Sec; plate: boolean; onParty?: (protocol: string, who: "alice" | "bob") => void }) {
+/** 左上角的段落標籤,每一頁都可以點:選 Alice 或 Bob 在新分頁開啟。
+ *  協定 A / B 的段落只列這個協定;其他段落兩個協定都列 */
+function SectionTag({ sec, plate, party }: { sec: Sec; plate: boolean; party?: PartyLinks }) {
   const [open, setOpen] = useState(false);
-  const protocol = SEC_PROTOCOL[sec];
   const cls = `deck-pop rounded-full border border-line px-3 py-0.5 text-base text-fg-muted ${plate ? "font-mono uppercase tracking-widest" : ""}`;
-  if (!protocol || !onParty) return <span className={cls}>{D.sections[sec]}</span>;
+  if (!party) return <span className={cls}>{D.sections[sec]}</span>;
+  const only = SEC_PROTOCOL[sec];
+  const items = (only ? [only] : [SEC_PROTOCOL.a!, SEC_PROTOCOL.b!]).flatMap((protocol) =>
+    (["alice", "bob"] as const).map((who) => ({ protocol, who })));
+  const protoName = (id: string) => (id === SEC_PROTOCOL.a ? D.sections.a : D.sections.b);
   return (
     <div className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)} title={D.party.menu} aria-expanded={open}
@@ -180,11 +187,15 @@ function SectionTag({ sec, plate, onParty }: { sec: Sec; plate: boolean; onParty
         <>
           <button type="button" aria-hidden tabIndex={-1} className="fixed inset-0 z-10 cursor-default" onClick={() => setOpen(false)} />
           <div className="deck-pop absolute left-0 top-full z-20 mt-2 flex min-w-64 origin-top-left flex-col gap-1 rounded-lg border border-line bg-bg-panel p-2 shadow-glow">
-            {(["alice", "bob"] as const).map((who) => (
-              <button key={who} type="button" onClick={() => { setOpen(false); onParty(protocol, who); }}
-                      className={`rounded-md px-4 py-2 text-left text-lg font-bold hover:bg-bg-raised ${who === "alice" ? "text-actor-alice" : "text-actor-bob"}`}>
+            {items.map(({ protocol, who }, k) => (
+              // 用真的連結開新分頁:使用者點的連結不會被擋(window.open 可能被擋或開在全螢幕後面)
+              <a key={`${protocol}-${who}`} href={party.href(who)} target="_blank" rel="noopener noreferrer"
+                 // 選單晚一點才關:同一個點擊裡就把連結拿掉,瀏覽器可能不會跟著開
+                 onClick={() => { party.pick(protocol); window.setTimeout(() => setOpen(false), 0); }}
+                 className={`block rounded-md px-4 py-2 text-left text-lg font-bold hover:bg-bg-raised ${who === "alice" ? "text-actor-alice" : "text-actor-bob"}`}>
+                {!only && k % 2 === 0 && <span className="mb-1 block text-sm font-normal text-fg-faint">{protoName(protocol)}</span>}
                 {fmt(D.party.open, { who: S.role[who] })}
-              </button>
+              </a>
             ))}
             <span className="px-4 pb-1 text-sm text-fg-faint">{D.party.hint}</span>
           </div>
