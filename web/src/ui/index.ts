@@ -10,7 +10,7 @@ export { PacketInspector } from "./PacketInspector";
 export { Panel, PanelSection, StatTile } from "./Panel";
 export { QuantumStory, STORY_PACE_MS, type QResource } from "./QuantumStory";
 export { usePaced, useReducedMotion } from "./motion";
-export { MonitorScene, MON, MONITOR_TEMPO, StationScene, useStamp, type ChannelBeat, type MailBeat, type StationBeat } from "./PixelScene";
+export { MAIL_FLY, MonitorScene, MON, MONITOR_TEMPO, StationScene, useStamp, type ChannelBeat, type MailBeat, type StationBeat } from "./PixelScene";
 export { narrate, PxBox, StepChips, type Narration } from "./PixelPanel";
 export { QubitChip } from "./QubitChip";
 export { RoundTimeline } from "./RoundTimeline";

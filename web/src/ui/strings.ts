@@ -147,6 +147,7 @@ export const S = {
     now: "現在",
     steps: ["準備", "傳送光子", "公布鏈分配", "抽查錯誤率", "後處理 · 金鑰"],
     recent: "古典通道最近的訊息",
+    chainsLabel: "鏈分配",
     noMsg: "還沒有訊息",
     stored: "留著的 qA",
     received: "收到的輪數",

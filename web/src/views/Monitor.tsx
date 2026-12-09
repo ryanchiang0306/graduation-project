@@ -7,7 +7,7 @@ import { actorText } from "../ui/ActorAvatar";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, useJson } from "./common";
 import { type Health, type Info, StageAside } from "./StageAside";
 import { NowBox } from "./PartyPixel";
-import { screenLines, useMonitorBeats } from "./pixelBeats";
+import { mailContent, screenLines, useMonitorBeats } from "./pixelBeats";
 
 /**
  * 監控畫面 = Demo 投影畫面(Channel 的 / 與 /monitor;舊版 Stage 留在 /stage):
@@ -70,8 +70,9 @@ export function Monitor() {
             {msgs.length === 0 && <span className="font-pixel-zh text-lg text-fg-faint">{S.px.noMsg}</span>}
             {msgs.map((m, i) => (
               <div key={view.announcements.length - i} className={`flex items-baseline gap-2 font-pixel-zh text-lg ${i ? "opacity-60" : ""}`}>
-                <span className={actorText(m.actor)}>{m.actor === "alice" ? "Alice → Bob" : m.actor === "bob" ? "Bob → Alice" : S.role.system}</span>
-                <span className="truncate">{m.summary}</span>
+                <span className={`shrink-0 whitespace-nowrap ${actorText(m.actor)}`}>{m.actor === "alice" ? "Alice → Bob" : m.actor === "bob" ? "Bob → Alice" : S.role.system}</span>
+                <span className="shrink-0">{m.summary}</span>
+                {mailContent(view, m) && <span className="truncate font-mono text-base text-accent">{mailContent(view, m)}</span>}
               </div>
             ))}
           </div>

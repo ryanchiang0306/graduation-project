@@ -350,7 +350,39 @@ export interface StationBeat {
   delay?: number;
 }
 
-export interface MailBeat { key: string; from: Side }
+/** 古典通道上的一則公開訊息:summary 是伺服器給的摘要,content 是公開串流裡本來就有的內容(沒有就 null) */
+export interface MailBeat { key: string; from: Side; summary: string; content: string | null }
+
+/** 飛行時間(ms):單站畫面 / 監控畫面 */
+export const MAIL_FLY = { station: 1000, monitor: 1300 };
+
+/** 畫面上方的字幕框:誰寄給誰、寄了什麼;信封到了才亮出內容 */
+function MailCaption({ cx, w, mail, arrive }: { cx: number; w: number; mail: MailBeat; arrive: number }) {
+  const to: Side = mail.from === "alice" ? "bob" : "alice";
+  const x = cx - w / 2;
+  const h = mail.content ? 23 : 14;
+  return (
+    <g key={mail.key}>
+      <PopIn delay={0}>
+        <rect x={x} y={3} width={w} height={h} fill="var(--px-ink)" />
+        <rect x={x + 1} y={4} width={w - 2} height={h - 2} fill="var(--px-sky-2)" />
+        <rect x={x + 1} y={4} width={w - 2} height={1} fill="var(--px-mid)" />
+        <Sprite map={ENVELOPE} x={x + 4} y={6} />
+        <text x={x + 16} y={11.5} fontSize={6.5}>
+          <tspan fill={`var(--tk-actor-${mail.from})`}>{S.role[mail.from]}</tspan>
+          <tspan fill="var(--px-mid)" dx={3}>→</tspan>
+          <tspan fill={`var(--tk-actor-${to})`} dx={3}>{S.role[to]}</tspan>
+          <tspan fill="var(--px-light)" dx={6}>{mail.summary}</tspan>
+        </text>
+      </PopIn>
+      {mail.content && (
+        <PopIn delay={arrive}>
+          <text className="px-en" x={cx} y={21.5} fontSize={5.5} textAnchor="middle" fill="var(--px-photon)">{mail.content}</text>
+        </PopIn>
+      )}
+    </g>
+  );
+}
 
 /** 一個站在本地座標的版面(以 Alice 為準,Bob 左右鏡像) */
 const L = {
@@ -474,12 +506,13 @@ export function StationScene({ side, beat, mail, lines, tone = "default" }: {
       <text x={side === "alice" ? W - 4 : 4} y={L.wireY + 8} fontSize={6} textAnchor={side === "alice" ? "end" : "start"}
             fill="var(--px-mid)">{S.px.classical}</text>
       <Station side={side} ox={0} w={W} beat={beat} lines={lines} tone={tone} />
-      {mail && (
+      {mail && (<>
         <Mover key={mail.key} from={[mail.from === side ? pcX : edge, L.wireY - 2]} to={[mail.from === side ? edge : pcX, L.wireY - 2]}
-               delay={0} dur={1000} steps={14}>
+               delay={0} dur={MAIL_FLY.station} steps={14}>
           <Sprite map={ENVELOPE} x={-4} y={-3} />
         </Mover>
-      )}
+        <MailCaption mail={mail} cx={W / 2} w={190} arrive={MAIL_FLY.station} />
+      </>)}
     </svg>
   );
 }
@@ -562,12 +595,13 @@ export function MonitorScene({ alice, bob, channel, mail, aliceLines, bobLines, 
         </g>
       )}
 
-      {mail && (
+      {mail && (<>
         <Mover key={mail.key} from={[mail.from === "alice" ? aPc : bPc, L.wireY - 2]} to={[mail.from === "alice" ? bPc : aPc, L.wireY - 2]}
-               delay={0} dur={1300} steps={20}>
+               delay={0} dur={MAIL_FLY.monitor} steps={20}>
           <Sprite map={ENVELOPE} x={-4} y={-3} />
         </Mover>
-      )}
+        <MailCaption mail={mail} cx={mid} w={200} arrive={MAIL_FLY.monitor} />
+      </>)}
     </svg>
   );
 }
