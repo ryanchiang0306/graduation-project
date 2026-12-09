@@ -99,6 +99,9 @@ Copy-Item .env.example .env
 簡報是獨立的靜態頁面:**雙擊 [`deck/index.html`](deck/index.html)**,不用啟動 Demo、不用網路。
 原始碼在 `web/src/deck/`;改完在 `web/` 跑 `npm run build:deck` 重建 `deck/`(建置結果有進 repo)。
 
+要在 GitHub 上直接開:repo 管理員到 Settings → Pages → Source 選「GitHub Actions」,之後 `deck/` 有變動推上 main,
+`.github/workflows/pages.yml` 就會只把 `deck/` 發布出去(網址公開,任何人有連結都看得到)。
+
 細節與講稿見 [`docs/30-demo-runbook.md`](docs/30-demo-runbook.md)。
 
 ## 現在的進度
