@@ -127,6 +127,10 @@ export function Stage() {
                 className="ml-auto whitespace-nowrap rounded-full border border-accent/60 px-4 py-1 text-base text-accent hover:bg-accent/10">
           {S.stage.backToDeck}
         </button>
+        <a href="/monitor" target="_blank" rel="noreferrer"
+           className="whitespace-nowrap rounded-full border border-accent/60 px-4 py-1 text-base text-accent hover:bg-accent/10">
+          {S.px.openMonitor}
+        </a>
         <span><ConnDot online={online} /></span>
       </header>
       )}

@@ -212,6 +212,54 @@ h1, h2, h3, .font-display { font-family: var(--tk-font-display); letter-spacing:
 @keyframes deck-glow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 .deck-glow { animation: deck-glow 2s ease-in-out infinite; }
 
+/* ---------- 8-bit 像素場景(PixelScene,UI 規則 §4 第 5 項)----------
+ * 每段動畫對應一件真的發生的事(製備、送出、測量、公布),一輪演一次,不無限循環。
+ * 用 steps() 做出一格一格的 8-bit 動感。SVG 裡的 px = 場景座標單位。 */
+.font-pixel { font-family: var(--tk-font-pixel); }
+.font-pixel-zh { font-family: var(--tk-font-pixel-zh); }
+.px-scene { image-rendering: pixelated; shape-rendering: crispEdges; }
+.px-scene text { font-family: var(--tk-font-pixel-zh); shape-rendering: auto; }
+.px-scene text.px-en { font-family: var(--tk-font-pixel); }
+/* 方框(參考 NES.css 的粗框 + 缺角) */
+.px-box {
+  position: relative; background: var(--px-sky);
+  border: 4px solid var(--px-light);
+  box-shadow: 0 0 0 4px var(--px-ink), inset -4px -4px 0 0 color-mix(in srgb, var(--px-ink) 55%, transparent);
+  image-rendering: pixelated;
+}
+.px-box-title {
+  position: absolute; top: -0.85em; left: 12px; padding: 0 8px; background: var(--px-sky);
+  font-family: var(--tk-font-pixel-zh);
+}
+/* 位移:--dx / --dy 是終點,steps 數由 --st 決定 */
+@keyframes px-move { from { transform: translate(0, 0); } to { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+/* 出現 / 消失(延遲到點才現身、到終點就不見) */
+@keyframes px-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes px-hide { from { opacity: 1; } to { opacity: 0; } }
+/* 煙:往上飄、變大、淡掉 */
+@keyframes px-smoke {
+  0% { transform: translate(0, 0) scale(.6); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--dx, 4px), -22px) scale(1.6); opacity: 0; }
+}
+/* 機器運轉時抖動 */
+@keyframes px-shake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-1px, 0); } 50% { transform: translate(0, -1px); } 75% { transform: translate(1px, 0); } }
+/* 窗戶 / 指示燈閃 */
+@keyframes px-blink { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+/* 位元方塊跳出來 */
+@keyframes px-pop { 0% { transform: translateY(6px); opacity: 0; } 60% { transform: translateY(-3px); opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }
+/* 輸送帶條紋往前跑 */
+@keyframes px-belt { from { transform: translateX(0); } to { transform: translateX(var(--dx, 8px)); } }
+/* Eve 攔截:放大一下 */
+@keyframes px-jump { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-5px); } }
+/* 光子被丟棄:炸開 */
+@keyframes px-burst { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
+.px-a { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) {
+  .px-a { animation: none !important; }
+  .px-transient { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anim-packet, .anim-collapse, .anim-waiting, .anim-sweep, .anim-pop, .branch-row, [class*="deck-"] { animation: none; }
   .deck-fly, .deck-fly-a, .deck-fly-b, .deck-ping { display: none; }

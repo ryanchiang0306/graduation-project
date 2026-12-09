@@ -52,6 +52,9 @@ export const font = {
   display: '"Space Grotesk", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif',
   sans: '"DM Sans", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif',
   mono: '"JetBrains Mono", "Cascadia Mono", Consolas, "Microsoft JhengHei", monospace',
+  /** 8-bit 場景:英數用 Press Start 2P,中文用俐方體 11 號(Cubic 11);都隨 bundle 打包 */
+  pixel: '"Press Start 2P", "Cubic 11", monospace',
+  pixelZh: '"Cubic 11", "Press Start 2P", monospace',
 };
 
 /** 字級(px)。最小 14。stage 是一般畫面 1.5 倍。 */
@@ -75,6 +78,22 @@ export const ease = {
   snap: "cubic-bezier(0.34, 1.56, 0.64, 1)",
 } as const;
 
+/**
+ * 8-bit 像素場景(PixelScene)的調色盤:夜空、磚牆、螢幕綠光、光子。
+ * 只給像素場景用,寫成 --px-*;角色、鏈別、狀態色仍用上面的語意 token。
+ */
+export const pixel = {
+  sky: "#0b1430", "sky-2": "#16224a", star: "#cfd8ff",
+  ground: "#2b2f4a", "ground-2": "#1d2036",
+  ink: "#05070f", light: "#f4f1e8", mid: "#9aa3b8", dark: "#4a5170",
+  brick: "#b4453a", "brick-dark": "#7a2c2a", roof: "#5a6385",
+  window: "#ffd84a", screen: "#0f3a2a", "screen-fg": "#5cff9d",
+  photon: "#fff27a", "photon-glow": "#ffb547", skin: "#ffc9a3",
+  wire: "#6c7699", belt: "#3a3f5c",
+} as const;
+/** 8-bit 動畫的節拍(ms):一輪的完整演出長度 */
+export const pixelBeat = 1800;
+
 export type ColorToken = keyof Palette;
 
 export function tokenVar(name: ColorToken): string {
@@ -86,6 +105,9 @@ export function applyTokens(theme: "dark" | "light", root: HTMLElement = documen
   root.style.setProperty("--tk-font-display", font.display);
   root.style.setProperty("--tk-font-sans", font.sans);
   root.style.setProperty("--tk-font-mono", font.mono);
+  root.style.setProperty("--tk-font-pixel", font.pixel);
+  root.style.setProperty("--tk-font-pixel-zh", font.pixelZh);
+  for (const [k, v] of Object.entries(pixel)) root.style.setProperty(`--px-${k}`, v);
   for (const [k, v] of Object.entries(size)) root.style.setProperty(`--tk-size-${k}`, `${v}px`);
   for (const [k, v] of Object.entries(space)) root.style.setProperty(`--tk-space-${k}`, `${v}px`);
   for (const [k, v] of Object.entries(radius)) root.style.setProperty(`--tk-radius-${k}`, `${v}px`);

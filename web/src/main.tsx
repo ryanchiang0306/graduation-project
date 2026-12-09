@@ -19,6 +19,9 @@ import "@fontsource/noto-sans-tc/400.css";
 import "@fontsource/noto-sans-tc/700.css";
 import "@fontsource/noto-sans-tc/900.css";
 import "@fontsource/cormorant/500-italic.css";
+// 8-bit 場景的像素字體(英數 + 繁中)
+import "@fontsource/press-start-2p/400.css";
+import "@chinese-fonts/cubic/dist/Cubic/result.css";
 import "./index.css";
 import { applyTokens, pickTheme } from "./ui/tokens";
 

@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { Eve } from "./views/Eve";
+import { Monitor } from "./views/Monitor";
 import { Party } from "./views/Party";
 import { Stage } from "./views/Stage";
 
-type Route = "loading" | "eve" | "stage" | "alice" | "bob";
+type Route = "loading" | "eve" | "stage" | "monitor" | "alice" | "bob";
 
 /**
  * 同一份 bundle 由三個伺服器提供:
- * - Channel(PC1:8080):/ → Stage、/eve → 手機 Eve
+ * - Channel(PC1:8080):/ → Stage、/eve → 手機 Eve、/monitor → 監控畫面(Alice | 通道 | Bob)
  * - Alice(PC1:8001)、Bob(PC2:8002):/ → 該角色畫面(由 /api/status 判斷)
  */
 export function App() {
@@ -16,6 +17,7 @@ export function App() {
     const path = window.location.pathname.replace(/\/+$/, "");
     if (path === "/eve") { setRoute("eve"); return; }
     if (path === "/stage") { setRoute("stage"); return; }
+    if (path === "/monitor") { setRoute("monitor"); return; }
     if (path === "/alice" || path === "/bob") { setRoute(path.slice(1) as Route); return; }
     fetch("/api/status")
       .then((r) => (r.ok ? r.json() : null))
@@ -25,6 +27,7 @@ export function App() {
 
   if (route === "eve") return <Eve />;
   if (route === "stage") return <Stage />;
+  if (route === "monitor") return <Monitor />;
   if (route === "alice" || route === "bob") return <Party role={route} />;
   return null;
 }

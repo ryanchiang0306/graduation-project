@@ -44,7 +44,8 @@ export interface RunView {
   lastSentSeq: number;          // 給封包動畫判斷「新封包」
   chainsPublic: string | null;  // "KCKK..." 由公布訊息 extra 取得
   initialBits: Record<string, number> | null;
-  announcements: (AnnouncePublished & Extra)[];
+  /** 古典通道上的公開訊息;actor = 送出的一方(畫面用來決定信封往哪飛) */
+  announcements: (AnnouncePublished & Extra & { actor: string })[];
   tests: Partial<Record<"check" | "key_sample", TestResultData & { actor: string }>>;
   post: (PostprocessStep & { actor: string })[];
   keyFinal: KeyFinal | null;
@@ -160,7 +161,7 @@ export function reduce(prev: RunView, e: LqkdEvent): RunView {
       break;
     }
     case "announce.published": {
-      v.announcements = [...v.announcements, e.data];
+      v.announcements = [...v.announcements, { ...e.data, actor: e.actor }];
       const extra = e.data.extra;
       if (e.data.kind === "run.pace") v.paused = extra.paused === true;
       // 傳輸結束後不可能還在暫停(Bob 收完才會送 transmission.complete)
