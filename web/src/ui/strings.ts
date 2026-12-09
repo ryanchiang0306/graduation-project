@@ -296,6 +296,26 @@ export const S = {
       caps: ["製備", "操控", "儲存", "量測"],
       note: "兩邊都要一整套量子設備,建置與維護成本都高",
     },
+    cost: {
+      title: "真實的 QKD 設備要多少錢?公開查得到的價格",
+      cols: ["設備(廠牌 · 型號)", "公開價格", "約新台幣(萬元)", "年份"],
+      rows: [
+        { name: "ID Quantique id3100/id3110 Clavis2", kind: "QKD 系統", price: "US$150,000–200,000", lo: 480, hi: 640, year: "2009", ref: "1" },
+        { name: "MagiQ NAVAJO Security Gateway", kind: "QKD 安全閘道", price: "US$200,000–400,000", lo: 640, hi: 1280, year: "2009", ref: "1" },
+        { name: "Toshiba C-band QKD 系統", kind: "馬德里量子網路 MadQCI 採購", price: "€187,000", lo: 654, hi: 654, year: "2026 發表", ref: "2" },
+        { name: "HEQA Security O-band QKD 系統", kind: "MadQCI 公開招標", price: "€118,000", lo: 413, hi: 413, year: "2026 發表", ref: "2" },
+        { name: "多通道 SNSPD 系統", kind: "超導奈米線單光子偵測器(只是偵測端)", price: "US$50,000–100,000", lo: 160, hi: 320, year: "2017", ref: "3" },
+      ],
+      max: 1300,
+      unit: "萬",
+      yearHead: "光是折舊",
+      yearBody: "Toshiba 那套以 5 年攤提:€187,000 ÷ 5 = 每年 €37,400",
+      yearTwd: "≈ 每年新台幣",
+      yearNote: "MadQCI 論文採 5 年折舊,並指出電信設備 5 年後維護費很高;光纖、機房、人力都還沒算",
+      end: "完整 QKD 兩端都要這種等級的設備 → 所以要把 Bob 那一端做到最輕",
+      fx: "台幣為粗估:1 美元 ≈ 32 元、1 歐元 ≈ 35 元;都是文獻或採購公告上的數字,不是現行報價。MadQCI 兩筆原文未寫型號與是否成對",
+      src: "[1] Updating Quantum Cryptography Report ver. 1, arXiv:0905.4325(2009);[2] Buruaga 等, Entropy 28(3), 283(2026), doi:10.3390/e28030283;[3] Wikipedia「SNSPD」引 Yan, UBC 學位論文",
+    },
     sqkd: {
       title: "SQKD:半量子(Boyer 等 2007)— Bob 降為「經典使用者」",
       lead: "經典使用者的能力限制在這四種,常見的 SQKD 協定用其中三種:",
@@ -315,7 +335,6 @@ export const S = {
       memUsd: "約 10 萬美元/台",
       memTwd: "≈ 新台幣",
       memUnit: "萬",
-      memNote: "2022 年報導的歷史售價,不代表所有量子記憶體,也不是我們省下的金額",
     },
     kinds: {
       title: "兩種 SQKD:四種能力選三種",
@@ -345,8 +364,7 @@ export const S = {
     },
     end: {
       title: "接下來:現場 Demo",
-      lead: "切到 Stage 畫面,掃 QR code 用手機當竊聽者 Eve",
-      sub: "按「測量重送」試試看:錯誤率會不會衝過門檻、協定會不會中止",
+      lead: "我們開始現場 Demo",
     },
   },
   // 暫停時「打開封包」:讓觀眾看到通道上真正傳的東西

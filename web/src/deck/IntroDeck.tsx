@@ -362,6 +362,49 @@ const SLIDES: Slide[] = [
     ),
   },
   {
+    sec: "evo", title: D.cost.title,
+    body: (
+      <div className="flex h-full flex-col gap-2">
+        <div className="deck-in grid grid-cols-[34rem_15rem_1fr_7rem] gap-4 border-b border-line pb-2 text-base text-fg-muted" style={delay(1)}>
+          {D.cost.cols.map((c) => <span key={c}>{c}</span>)}
+        </div>
+        {D.cost.rows.map((r, k) => (
+          <In key={r.name} i={k + 2} className="grid grid-cols-[34rem_15rem_1fr_7rem] items-center gap-4">
+            <div className="flex flex-col"><span className="whitespace-nowrap text-xl font-bold leading-tight">{r.name}<sup className="ml-1 font-mono text-sm text-fg-faint">[{r.ref}]</sup></span>
+              <span className="text-sm text-fg-muted">{r.kind}</span></div>
+            <span className="font-mono text-lg font-bold text-accent">{r.price}</span>
+            <div className="flex items-center gap-3">
+              <div className="relative h-5 flex-1 rounded-sm bg-bg-raised">
+                {/* 單一價格畫成從 0 長出來的長條;價格區間畫成 lo–hi 那一段 */}
+                <div className="deck-grow absolute inset-y-0 rounded-sm bg-state-danger"
+                     style={{ left: `${r.lo === r.hi ? 0 : (r.lo / D.cost.max) * 100}%`,
+                              width: `${((r.lo === r.hi ? r.hi : r.hi - r.lo) / D.cost.max) * 100}%`, ...delay(k + 2) }} />
+              </div>
+              <span className="w-36 text-right text-lg font-bold">
+                {r.lo !== r.hi && <><CountUp to={r.lo} delay={(k + 2) * STAGGER} />–</>}<CountUp to={r.hi} delay={(k + 2) * STAGGER} /> {D.cost.unit}
+              </span>
+            </div>
+            <span className="font-mono text-base text-fg-muted">{r.year}</span>
+          </In>
+        ))}
+        <div className="flex items-stretch gap-5 pt-1">
+          <div className="deck-alarm flex-1" style={delay(9)}>
+            <Card className="h-full border-state-warn/60 !p-3 shadow-glow">
+              <div className="text-lg font-bold text-state-warn">{D.cost.yearHead}</div>
+              <div className="text-lg">{D.cost.yearBody}
+                <span className="ml-3 font-display text-xl font-bold text-state-warn">{D.cost.yearTwd} <CountUp to={131} delay={9 * STAGGER} dur={1400} /> {D.cost.unit}</span>
+              </div>
+              <div className="mt-1 text-sm text-fg-muted">{D.cost.yearNote}</div>
+            </Card>
+          </div>
+          <div className="deck-alarm flex flex-1 items-center text-xl font-bold text-state-danger" style={delay(11)}>{D.cost.end}</div>
+        </div>
+        <In i={12} className="text-sm text-fg-faint">{D.cost.fx}</In>
+        <In i={12}><Src>{D.cost.src}</Src></In>
+      </div>
+    ),
+  },
+  {
     sec: "evo", title: D.sqkd.title,
     body: (
       <div className="flex h-full flex-col gap-4">
@@ -395,7 +438,6 @@ const SLIDES: Slide[] = [
               <div className="mt-1 font-display text-3xl font-bold text-state-warn">
                 {D.sqkd.memTwd} <CountUp to={320} delay={12 * STAGGER} dur={1400} /> {D.sqkd.memUnit}
               </div>
-              <div className="mt-2 text-base text-fg-muted">{D.sqkd.memNote}</div>
             </Card>
           </div>
         </div>
@@ -455,11 +497,10 @@ const SLIDES: Slide[] = [
   {
     sec: "demo", title: D.end.title,
     body: (
-      <div className="flex h-full flex-col items-start justify-center gap-4">
-        <div className="deck-pop origin-left text-3xl font-bold text-actor-eve" style={delay(2)}>
+      <div className="flex h-full flex-col items-center justify-center gap-4">
+        <div className="deck-pop text-center text-3xl font-bold text-actor-eve" style={delay(2)}>
           {D.end.lead} <span className="deck-nudge">→</span>
         </div>
-        <In i={4} className="text-2xl text-fg-muted">{D.end.sub}</In>
       </div>
     ),
   },
