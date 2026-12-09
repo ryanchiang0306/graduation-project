@@ -107,7 +107,7 @@ accent 是藍色，所以 Bob 用天青色、CHECK 鏈用萊姆綠，避免撞�
 | `<EventLog>` | 事件日誌 |
 | `<PacketFlight>` | 封包飛行動畫 |
 | `<QuantumStory>` | 通道面板裡「這一輪量子態怎麼變」:製備 → 通道 → Bob 套閘 → 測量塌縮 → Alice 解碼。只用協定的公開資源定義(`ProtocolView.resource`)加上這個畫面本來就收得到的閘與結果推算理想情況,不讀執行中的態;看不到的步驟直接標示私有 |
-| `<IntroDeck>` | 開場簡報。**2026-12-09 起不在 Demo 畫面裡**,是獨立頁面:原始碼在 `web/src/deck/`(入口 `web/deck.html`),`npm run build:deck` 建到 repo 根目錄的 `deck/index.html`,純靜態、不連伺服器,可直接雙擊或放 GitHub Pages。一按換一頁(按鈕、← →、簡報筆 PageUp/PageDown),不自動播放、沒有暫停。背景(現行加密 → 新聞 → QKD 的出現)→ QKD 簡介 → 演進(QKD → SQKD → LQKD 與硬體成本)→ 接 Demo。公式與數字只放論文或 `tests/` 有的。純教學內容,不讀任何執行中的資料 |
+| `<IntroDeck>` | 開場簡報。**2026-12-09 起不在 Demo 畫面裡**,是獨立頁面:原始碼在 `web/src/deck/`(入口 `web/deck.html`),`npm run build:deck` 建到 repo 根目錄的 `deck/index.html`,純靜態、不連伺服器,可直接雙擊或放 GitHub Pages。一按換一頁(按鈕、← →、簡報筆 PageUp/PageDown),不自動播放、沒有暫停。背景(現行加密 → 新聞 → QKD 的出現)→ QKD 簡介 → 演進(QKD → 真實 QKD 設備的公開價格 → SQKD → LQKD 與硬體成本)→ 接 Demo。公式與數字只放論文或 `tests/` 有的;設備價格頁例外,數字出自公開文獻與採購資料,來源列在頁面下方。純教學內容,不讀任何執行中的資料 |
 | `<Showcase>` | Party 左上角 A / B 點下去的全螢幕待機展示:開場 + 協定 10 步(準備叢集態 → 送出 qB1/qB2 → Bob 選鏈 → 依 s 選閘測量 → 更新 s → 重複並公布鏈分配 → Alice 解碼 → 抽查錯誤率 → 金鑰 → Eve 被抓),約 75 秒循環;示範數字是協定實際會出現的一組(KEY 鏈、s = 0、b = 10、a = 01、R₀ → 10)。開場字幕依 Alice / Bob 視角;可暫停、拖曳時間軸、上一步/下一步、空白鍵、← →。純教學示意,不讀執行中的資料 |
 | `<RuleSheet>` | 待機展示底部的抽屜(▲ 編碼表與鏈式規則):分頁顯示論文的規則(Eq. 1、4–7、17–18、26–30)與表 1 編碼表、表 2 鏈式範例、表 3 竊聽錯誤率。表 1、2 由映射公式算出,表 3 與 `tests/` 的精確計算一致;拉出時動畫暫停,自動跳到這一步相關的分頁並標出「動畫正在演這一列」;Esc 先收抽屜。Alice / Bob 儀表板與 Stage 底部也有同一個抽屜:儀表板依「現在看的那一輪」自己這一側的 s 與測量結果,在表 1 標出「第 N 輪對應這一列」(Alice 傳輸中還不知道 s,不標);Stage 看不到 control bit,不標 |
 | `<PacketInspector>` | 暫停時「打開封包」:顯示最新一個量子封包的公開欄位(信封、handles、gates、ρ = I/4、Eve 動作、原始 JSON)與「封包裡沒有」清單。只用 `packet.sent` / `round.prepared` / `packet.tapped` 事件既有欄位,不呼叫 Substrate |
