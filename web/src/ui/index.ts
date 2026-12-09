@@ -8,7 +8,7 @@ export { DensityMatrixView, MatrixView, StateVectorView } from "./MatrixView";
 export { PacketFlight } from "./PacketFlight";
 export { PacketInspector } from "./PacketInspector";
 export { Panel, PanelSection, StatTile } from "./Panel";
-export { IntroDeck } from "./IntroDeck";
+export { IntroDeck, type PartyLinks } from "./IntroDeck";
 export { QuantumStory, STORY_PACE_MS, type QResource } from "./QuantumStory";
 export { useReducedMotion } from "./motion";
 export { QubitChip } from "./QubitChip";
