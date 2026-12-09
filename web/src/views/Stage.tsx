@@ -80,6 +80,8 @@ function Qr({ url }: { url: string }) {
 export function Stage() {
   const { view, online } = useEventStream("public");
   const [sheet, setSheet] = useState(false);
+  // 開場簡報翻到最後一頁,QR code 才滑出來;Demo 開始後一直顯示
+  const [deckEnd, setDeckEnd] = useState(false);
   const info = useJson<Info>("/api/info", 2000);
   const health = useJson<Health>("/api/health", 2000);
   const url = eveUrl(info);
@@ -114,7 +116,7 @@ export function Stage() {
       <div className="grid min-h-0 flex-1 grid-cols-[1fr_auto] gap-5">
         {ph === "idle" ? (
           // 還沒開始:開場簡報(一按換一頁),講完再開始 Demo
-          <div className="glass min-h-0 rounded-lg p-8 shadow-panel"><IntroDeck /></div>
+          <div className="glass min-h-0 rounded-lg p-8 shadow-panel"><IntroDeck onEnd={setDeckEnd} /></div>
         ) : (
         <div className="flex min-h-0 flex-col gap-4">
           {(ph === "done" || ph === "aborted") && <ResultTiles view={view} big />}
@@ -133,13 +135,17 @@ export function Stage() {
           <div className="glass rounded-lg p-6 shadow-panel"><Rates view={view} large /></div>
         </div>
         )}
-        <aside className="glass flex w-72 flex-col items-center gap-4 self-start rounded-lg p-6 shadow-glow">
+        {(ph !== "idle" || deckEnd) && (
+        <aside className={`glass relative flex w-72 flex-col items-center gap-4 self-start rounded-lg p-6 shadow-glow ${
+          ph === "idle" ? "deck-qr-in" : ""}`}>
+          {ph === "idle" && <span aria-hidden className="deck-glow pointer-events-none absolute -inset-1 rounded-lg border-2 border-actor-eve shadow-glow" />}
           <div className="text-center text-lg font-bold text-actor-eve">{S.stage.scan}</div>
           <Qr url={url} />
           <div className="break-all text-center font-mono text-sm text-fg-muted">{url}</div>
           <EveSwitch enabled={health?.eve_enabled ?? null} />
           {!busy && <HealthLights h={health} />}
         </aside>
+        )}
       </div>
       {/* 公開畫面看不到 control bit,所以不亮任何一列 */}
       {(PROTOCOL_VIEWS[shown]?.chained ?? true) && (

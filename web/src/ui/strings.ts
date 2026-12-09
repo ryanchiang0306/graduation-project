@@ -230,6 +230,8 @@ export const S = {
     sqkd: {
       title: "SQKD:半量子(Boyer 等 2007)— Bob 降為「經典使用者」",
       lead: "經典使用者只能做四件事:",
+      quantum: "量子使用者",
+      classical: "經典使用者",
       caps: [
         { name: "Z 基底量測", hw: "單光子偵測器 + 偏振分光鏡", lo: 25, hi: 45, more: false },
         { name: "Z 基底製備", hw: "脈衝雷射 + 衰減器 + 偏振控制", lo: 5, hi: 30, more: false },
@@ -240,7 +242,10 @@ export const S = {
       range: "{lo}–{hi} 萬",
       more: "以上",
       note: "粗估區間,不是報價;依波長、距離、編碼方式而變",
-      mem: "量子記憶體:Qunnect Qu-MEM 約 10 萬美元/台(約新台幣 320 萬)",
+      memHead: "量子記憶體 Qunnect Qu-MEM",
+      memUsd: "約 10 萬美元/台",
+      memTwd: "≈ 新台幣",
+      memUnit: "萬",
       memNote: "2022 年報導的歷史售價,不代表所有量子記憶體,也不是我們省下的金額",
     },
     kinds: {
@@ -256,8 +261,11 @@ export const S = {
     },
     lqkd: {
       title: "LQKD:受限量子環境(Tsai 等 2021)",
-      lead: "經典使用者只需要兩件事:",
-      bobCaps: ["Hadamard 操作 (H)", "Z 基底量測"],
+      morph: "SQKD 的 Bob 拿掉三種能力,換成 H → 只剩兩件事",
+      keep: "Z 基底量測",
+      drop: ["Z 基底製備", "反射", "重新排序"],
+      add: "Hadamard 操作 (H)",
+      entangled: "四粒子叢集態:Alice 留兩顆、送兩顆,兩邊還糾纏著",
       oursTitle: "我們的兩個協定用到的能力",
       alice: "Alice(量子使用者):製備四粒子叢集態、保存、操作、量測",
       bob: "Bob(經典使用者):只做 H 與 Z 基底量測,收到就量",

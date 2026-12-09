@@ -1,24 +1,43 @@
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  Channel, CountUp, CrackLock, DropChip, Envelope, LitChip, Node, RunnerDot, STAGGER, TitleChars, TravelOnce,
+  useFlowWalker,
+} from "./deckFx";
 import { StatTile } from "./Panel";
 import { fmt, S } from "./strings";
 
 const D = S.deck;
-/** 同一頁裡各區塊依序進場的間隔(ms) */
-const STAGGER = 160;
 
 type Sec = keyof typeof D.sections;
 type Slide = { sec: Sec; title: string; body: ReactNode };
 
 /**
- * Stage 等待開始時的開場簡報:一按換一頁,不自動播放、沒有暫停。
+ * Stage 等待開始時的開場簡報:一按換一頁,不自動翻頁、沒有暫停。
  * 背景 → QKD / SQKD / LQKD 的演進 → 協定 A、B 各自的流程、安全、效率、比較 → 接 Demo。
- * 進頁時該頁的區塊依序淡入;尊重減少動態(直接顯示)。純教學內容,不讀任何執行中的資料。
+ * 進頁時整頁滑入、標題逐字浮現,各頁有自己的動畫(光子、糾纏線、流程光點、數字跳動、鎖裂開…);
+ * 尊重減少動態(直接顯示終點)。純教學內容,不讀任何執行中的資料。
  * 公式與數字只放論文或 tests/ 裡有的;沒有的標「待補」。
+ * onEnd:是否在最後一頁(Stage 用來決定 QR code 何時滑出來)。
  */
-export function IntroDeck() {
+export function IntroDeck({ onEnd }: { onEnd?: (atEnd: boolean) => void }) {
   const [page, setPage] = useState(0);
+  const [dir, setDir] = useState<1 | -1>(1);
   const last = SLIDES.length - 1;
-  const go = useCallback((d: number) => setPage((p) => Math.min(last, Math.max(0, p + d))), [last]);
+  const goto = useCallback((p: number) => {
+    setPage((cur) => {
+      const next = Math.min(last, Math.max(0, p));
+      if (next !== cur) setDir(next > cur ? 1 : -1);
+      return next;
+    });
+  }, [last]);
+  const go = useCallback((d: number) => setPage((cur) => {
+    const next = Math.min(last, Math.max(0, cur + d));
+    if (next !== cur) setDir(d > 0 ? 1 : -1);
+    return next;
+  }), [last]);
+
+  useEffect(() => { onEnd?.(page === last); }, [page, last, onEnd]);
+  useEffect(() => () => onEnd?.(false), [onEnd]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -35,13 +54,15 @@ export function IntroDeck() {
 
   const slide = SLIDES[page];
   return (
-    <section className="flex h-full min-h-0 flex-col gap-4" aria-roledescription={D.label}>
+    <section className="flex h-full min-h-0 flex-col gap-4 overflow-hidden" aria-roledescription={D.label}>
       <div className="flex items-baseline gap-4">
-        <span className="rounded-full border border-line px-3 py-0.5 text-base text-fg-muted">{D.sections[slide.sec]}</span>
+        <span key={`s${slide.sec}`} className="deck-pop rounded-full border border-line px-3 py-0.5 text-base text-fg-muted">{D.sections[slide.sec]}</span>
         <span className="ml-auto font-mono text-base text-fg-faint">{page + 1} / {SLIDES.length}</span>
       </div>
-      <h2 key={`t${page}`} className="deck-in font-display text-3xl font-bold leading-tight">{slide.title}</h2>
-      <div key={page} className="min-h-0 flex-1 overflow-auto" aria-live="polite">{slide.body}</div>
+      <div key={page} className={`flex min-h-0 flex-1 flex-col gap-4 ${dir > 0 ? "deck-page-next" : "deck-page-prev"}`}>
+        <h2 className="font-display text-3xl font-bold leading-tight"><TitleChars text={slide.title} /></h2>
+        <div className="min-h-0 flex-1 overflow-auto" aria-live="polite">{slide.body}</div>
+      </div>
       <nav className="flex items-center gap-3">
         <button type="button" disabled={page === 0} onClick={() => go(-1)}
                 className="rounded-full border border-line px-5 py-1.5 text-lg text-fg-muted hover:text-fg-primary disabled:opacity-30">
@@ -49,7 +70,7 @@ export function IntroDeck() {
         </button>
         <div className="flex flex-1 items-center justify-center gap-1.5">
           {SLIDES.map((s, i) => (
-            <button key={i} type="button" onClick={() => setPage(i)} aria-label={fmt(D.page, { i: i + 1 })}
+            <button key={i} type="button" onClick={() => goto(i)} aria-label={fmt(D.page, { i: i + 1 })}
                     aria-current={i === page} title={D.sections[s.sec]}
                     className={`h-2 rounded-full transition-all ${i === page ? "w-8 bg-accent" : i < page ? "w-4 bg-accent/50" : "w-4 bg-bg-raised"}`} />
           ))}
@@ -71,6 +92,8 @@ function In({ i, children, className = "", style }: { i: number; children: React
   return <div className={`deck-in ${className}`} style={{ animationDelay: `${i * STAGGER}ms`, ...style }}>{children}</div>;
 }
 
+const delay = (i: number): CSSProperties => ({ animationDelay: `${i * STAGGER}ms` });
+
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-lg border border-line bg-bg-raised/50 p-5 ${className}`}>{children}</div>;
 }
@@ -89,26 +112,10 @@ function Todo({ what, className = "" }: { what: string; className?: string }) {
   );
 }
 
-function Mark({ on }: { on: boolean }) {
+function Mark({ on, i }: { on: boolean; i: number }) {
   return on
-    ? <span className="font-bold text-state-ok" aria-label={D.yes}>{D.yes}</span>
-    : <span className="text-fg-faint" aria-label={D.no}>{D.no}</span>;
-}
-
-const ACTOR_BG = { alice: "bg-actor-alice", bob: "bg-actor-bob" } as const;
-const ACTOR_TEXT = { alice: "text-actor-alice", bob: "text-actor-bob" } as const;
-const ACTOR_EDGE = { alice: "border-actor-alice/60", bob: "border-actor-bob/60", both: "border-accent/60" } as const;
-
-function Node({ who, role }: { who: "alice" | "bob"; role: string }) {
-  return (
-    <div className="flex flex-col items-center gap-1">
-      <span className={`inline-flex h-16 w-16 items-center justify-center rounded-full font-display text-2xl font-bold text-bg-base ${ACTOR_BG[who]}`}>
-        {S.role[who][0]}
-      </span>
-      <span className={`text-lg font-bold ${ACTOR_TEXT[who]}`}>{S.role[who]}</span>
-      <span className="text-base text-fg-muted">{role}</span>
-    </div>
-  );
+    ? <span className="deck-pop inline-block font-bold text-state-ok" style={delay(i)} aria-label={D.yes}>{D.yes}</span>
+    : <span className="deck-pop inline-block text-fg-faint" style={delay(i)} aria-label={D.no}>{D.no}</span>;
 }
 
 function Chip({ children, off = false }: { children: ReactNode; off?: boolean }) {
@@ -125,27 +132,31 @@ function Arrow({ i, label }: { i: number; label?: string }) {
     <div className="flex flex-1 flex-col items-center gap-1">
       {label && <In i={i} className="text-base text-fg-muted">{label}</In>}
       <div className="relative h-1 w-full">
-        <div className="deck-grow absolute inset-0 rounded-full bg-accent-2" style={{ animationDelay: `${i * STAGGER}ms` }} />
+        <div className="deck-grow absolute inset-0 rounded-full bg-accent-2" style={delay(i)} />
       </div>
     </div>
   );
 }
 
+const ACTOR_EDGE = { alice: "border-actor-alice/60", bob: "border-actor-bob/60", both: "border-accent/60" } as const;
+
 // ---------------------------------------------------------------- 圖
 
-/** 協定 B:P_detected = 1 − (½)^(n/2) 的曲線,線條由左往右畫出(遮罩 scaleX) */
+/** 協定 B:P_detected = 1 − (½)^(n/2) 的曲線,線條由左往右畫出,一顆點沿著曲線跑到 1 */
 function DetectCurve({ i }: { i: number }) {
-  const W = 520, H = 240, L = 56, R = 16, T = 16, B = 44, NMAX = 40;
+  const W = 520, H = 220, L = 56, R = 16, T = 16, B = 44, NMAX = 40;
   const x = (n: number) => L + (n / NMAX) * (W - L - R);
   const y = (p: number) => T + (1 - p) * (H - T - B);
-  const pts = Array.from({ length: NMAX + 1 }, (_, n) => `${x(n)},${y(1 - 0.5 ** (n / 2))}`).join(" ");
+  const ns = Array.from({ length: NMAX + 1 }, (_, n) => n);
+  const pts = ns.map((n) => `${x(n)},${y(1 - 0.5 ** (n / 2))}`).join(" ");
+  const path = `M${ns.map((n) => `${x(n)},${y(1 - 0.5 ** (n / 2))}`).join(" L")}`;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={D.secB.ir}>
       <defs>
         {/* 遮罩只看亮度,白色 = 顯示;不是畫面色彩 */}
         <mask id="deck-curve-mask" maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
-          <rect x={L} y={0} width={W - L} height={H} fill="white" className="deck-grow"
-                style={{ transformBox: "view-box", transformOrigin: `${L}px 0px`, animationDelay: `${i * STAGGER}ms` }} />
+          <rect x={L} y={0} width={W - L} height={H} fill="white" className="deck-draw"
+                style={{ transformBox: "view-box", transformOrigin: `${L}px 0px`, ...delay(i) }} />
         </mask>
       </defs>
       {[0, 0.5, 1].map((p) => (
@@ -160,6 +171,7 @@ function DetectCurve({ i }: { i: number }) {
       <text x={(L + W - R) / 2} y={H - 4} textAnchor="middle" className="fill-fg-muted text-sm">{D.secB.axisN}</text>
       <polyline points={pts} fill="none" strokeWidth={4} strokeLinejoin="round" strokeLinecap="round"
                 className="stroke-state-danger" mask="url(#deck-curve-mask)" />
+      <RunnerDot path={path} end={{ x: x(NMAX), y: y(1 - 0.5 ** (NMAX / 2)) }} delayMs={i * STAGGER} cls="fill-state-danger" />
     </svg>
   );
 }
@@ -170,20 +182,19 @@ function Formula({ children, big = false }: { children: ReactNode; big?: boolean
 
 /** 協定 A 竊聽錯誤率(論文表 3;數值同 tests/test_cluster_dual_chain_intercept.py 的 TABLE3) */
 const TABLE3 = [
-  { s: "(0, 0)", d: 1 / 2, q: 1 / 4, dl: "½", ql: "¼" },
-  { s: "(0, 1)", d: 3 / 4, q: 1 / 2, dl: "¾", ql: "½" },
-  { s: "(1, 0)", d: 3 / 4, q: 1 / 2, dl: "¾", ql: "½" },
-  { s: "(1, 1)", d: 1 / 2, q: 1 / 4, dl: "½", ql: "¼" },
+  { s: "(0, 0)", d: 1 / 2, q: 1 / 4 },
+  { s: "(0, 1)", d: 3 / 4, q: 1 / 2 },
+  { s: "(1, 0)", d: 3 / 4, q: 1 / 2 },
+  { s: "(1, 1)", d: 1 / 2, q: 1 / 4 },
 ] as const;
 
-function Bar({ i, frac, cls, label }: { i: number; frac: number; cls: string; label: string }) {
+function Bar({ i, frac, cls }: { i: number; frac: number; cls: string }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="relative h-5 flex-1 rounded-sm bg-bg-raised">
-        <div className={`deck-grow absolute inset-y-0 left-0 rounded-sm ${cls}`}
-             style={{ width: `${frac * 100}%`, animationDelay: `${i * STAGGER}ms` }} />
+      <div className="relative h-4 flex-1 rounded-sm bg-bg-raised">
+        <div className={`deck-grow absolute inset-y-0 left-0 rounded-sm ${cls}`} style={{ width: `${frac * 100}%`, ...delay(i) }} />
       </div>
-      <span className="w-10 font-mono text-lg">{label}</span>
+      <span className="w-16 text-right text-lg"><CountUp to={frac * 100} delay={i * STAGGER} dur={700} />%</span>
     </div>
   );
 }
@@ -191,9 +202,11 @@ function Bar({ i, frac, cls, label }: { i: number; frac: number; cls: string; la
 // ---------------------------------------------------------------- 共用頁型
 
 function FlowSlide({ steps, aside }: { steps: readonly { who: string; t: string; d: string }[]; aside?: ReactNode }) {
+  const walk = useFlowWalker(steps.length, (steps.length + 2) * STAGGER + 500);
   return (
     <div className="flex h-full gap-6">
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div ref={walk.box} className="relative flex min-w-0 flex-1 flex-col gap-2 pl-4">
+        {walk.dot}
         <div className="grid grid-cols-2 gap-3 pb-1 text-center text-lg font-bold">
           <span className="text-actor-alice">{D.flow.lanes.alice}</span>
           <span className="text-actor-bob">{D.flow.lanes.bob}</span>
@@ -201,10 +214,15 @@ function FlowSlide({ steps, aside }: { steps: readonly { who: string; t: string;
         {steps.map((st, k) => {
           const who = st.who as "alice" | "bob" | "both";
           const col = who === "alice" ? "col-start-1" : who === "bob" ? "col-start-2" : "col-span-2";
+          const on = walk.at === k;
           return (
             <In key={k} i={k + 1} className="grid grid-cols-2 gap-3">
-              <div className={`${col} flex gap-3 rounded-md border-l-4 ${ACTOR_EDGE[who]} bg-bg-raised/60 px-4 py-2`}>
-                <span className="font-mono text-lg text-fg-faint">{k + 1}</span>
+              <div ref={(el) => { walk.steps.current[k] = el; }}
+                   className={`${col} relative flex gap-3 rounded-md border-l-4 ${ACTOR_EDGE[who]} bg-bg-raised/60 px-4 py-2`}>
+                {/* 光點走到這一步:外框發光 */}
+                <span aria-hidden className="pointer-events-none absolute inset-0 rounded-md border-2 border-accent-2 shadow-glow"
+                      style={{ opacity: on ? 1 : 0, transition: "opacity var(--tk-motion-slow) var(--tk-ease-settle)" }} />
+                <span className={`font-mono text-lg ${on ? "text-accent-2" : "text-fg-faint"}`}>{k + 1}</span>
                 <div className="flex flex-col">
                   <span className="text-lg font-bold">{st.t}</span>
                   <span className="text-base text-fg-muted">{st.d}</span>
@@ -222,24 +240,22 @@ function FlowSlide({ steps, aside }: { steps: readonly { who: string; t: string;
 function CmpSlide() {
   return (
     <div className="flex flex-col gap-4">
-      <In i={1}>
-        <table className="w-full border-collapse text-left text-lg">
-          <thead>
-            <tr className="border-b border-line text-fg-muted">
-              {D.cmp.cols.map((c) => <th key={c} className="px-3 py-2 font-normal">{c}</th>)}
+      <table className="w-full border-collapse text-left text-lg">
+        <thead>
+          <tr className="deck-in border-b border-line text-fg-muted" style={delay(1)}>
+            {D.cmp.cols.map((c) => <th key={c} className="px-3 py-2 font-normal">{c}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {[...D.cmp.rows, D.cmp.ours].map((r, k) => (
+            <tr key={r} className={`deck-in border-b border-line/60 ${r === D.cmp.ours ? "font-bold text-accent" : ""}`} style={delay(k + 2)}>
+              <td className="px-3 py-2">{r}</td>
+              {D.cmp.cols.slice(1).map((c) => <td key={c} className="px-3 py-2 text-state-warn">{D.todo}</td>)}
             </tr>
-          </thead>
-          <tbody>
-            {[...D.cmp.rows, D.cmp.ours].map((r) => (
-              <tr key={r} className={`border-b border-line/60 ${r === D.cmp.ours ? "font-bold text-accent" : ""}`}>
-                <td className="px-3 py-2">{r}</td>
-                {D.cmp.cols.slice(1).map((c) => <td key={c} className="px-3 py-2 text-state-warn">{D.todo}</td>)}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </In>
-      <In i={2}><Todo what={D.cmp.note} /></In>
+          ))}
+        </tbody>
+      </table>
+      <In i={D.cmp.rows.length + 3}><Todo what={D.cmp.note} /></In>
     </div>
   );
 }
@@ -262,9 +278,11 @@ const SLIDES: Slide[] = [
         <div className="flex items-center gap-4 text-xl">
           <In i={3}><Chip>{D.crypto.pub}</Chip></In>
           <Arrow i={4} label={D.crypto.lock} />
-          <In i={5}><Chip>{D.crypto.priv}</Chip></In>
+          <In i={5}><CrackLock at={7} /></In>
+          <Arrow i={6} />
+          <In i={7}><Chip>{D.crypto.priv}</Chip></In>
         </div>
-        <In i={7} className="text-2xl font-bold text-state-danger">{D.crypto.turn}</In>
+        <div className="deck-alarm text-2xl font-bold text-state-danger" style={delay(14)}>{D.crypto.turn}</div>
       </div>
     ),
   },
@@ -279,10 +297,12 @@ const SLIDES: Slide[] = [
         </ul>
         <div className="flex items-center gap-4">
           <In i={4}><Card className="text-center text-xl">{D.news.now}</Card></In>
-          <Arrow i={5} />
-          <In i={6}><Card className="border-state-danger/60 text-center text-xl font-bold text-state-danger">{D.news.later}</Card></In>
+          <TravelOnce i={5}><Envelope /></TravelOnce>
+          <div className="deck-alarm" style={delay(16)}>
+            <Card className="border-state-danger/60 text-center text-xl font-bold text-state-danger shadow-glow">{D.news.later}</Card>
+          </div>
         </div>
-        <In i={7}><Src>{D.news.src}</Src></In>
+        <In i={17}><Src>{D.news.src}</Src></In>
       </div>
     ),
   },
@@ -297,15 +317,15 @@ const SLIDES: Slide[] = [
             <div className="mt-3 text-lg text-state-ok">＋ {D.paths.pqc.good}</div>
             <div className="mt-1 text-lg text-fg-muted">{D.paths.pqc.note}</div>
           </Card></In>
-          <In i={2}><Card className="h-full border-accent/60">
+          <In i={3}><Card className="h-full border-accent/60 shadow-glow">
             <div className="font-display text-2xl font-bold text-gradient">{D.paths.qkd.name}</div>
             <div className="mt-2 text-xl">{D.paths.qkd.how}</div>
             <div className="mt-3 text-lg text-state-ok">＋ {D.paths.qkd.good}</div>
-            <div className="mt-1 text-lg text-state-danger">－ {D.paths.qkd.bad}</div>
+            <div className="deck-alarm mt-1 text-lg font-bold text-state-danger" style={delay(6)}>－ {D.paths.qkd.bad}</div>
           </Card></In>
         </div>
-        <In i={4} className="text-2xl font-bold text-gradient">{D.paths.us}</In>
-        <In i={5}><Src>{D.paths.src}</Src></In>
+        <div className="deck-pop origin-left text-2xl font-bold text-gradient" style={delay(9)}>{D.paths.us}</div>
+        <In i={10}><Src>{D.paths.src}</Src></In>
       </div>
     ),
   },
@@ -313,46 +333,52 @@ const SLIDES: Slide[] = [
     sec: "evo", title: D.qkd.title,
     body: (
       <div className="flex h-full flex-col justify-center gap-8">
-        <div className="flex items-center gap-6">
-          {(["alice", "bob"] as const).map((who, k) => (
-            <In key={who} i={k * 2 + 1} className={`flex flex-col items-center gap-3 ${k === 1 ? "order-3" : ""}`}>
-              <Node who={who} role={D.qkd.role} />
-              <div className="grid grid-cols-2 gap-2">{D.qkd.caps.map((c) => <Chip key={c}>{c}</Chip>)}</div>
-            </In>
-          ))}
-          <div className="order-2 flex flex-1"><Arrow i={2} /></div>
-        </div>
-        <In i={4} className="text-2xl font-bold text-state-danger">{D.qkd.note}</In>
+        <Channel
+          left={<div className="flex flex-col items-center gap-3"><Node who="alice" role={D.qkd.role} />
+            <div className="grid grid-cols-2 gap-2">{D.qkd.caps.map((c, k) => <LitChip key={c} i={k + 2}>{c}</LitChip>)}</div></div>}
+          right={<div className="flex flex-col items-center gap-3"><Node who="bob" role={D.qkd.role} />
+            <div className="grid grid-cols-2 gap-2">{D.qkd.caps.map((c, k) => <LitChip key={c} i={k + 6}>{c}</LitChip>)}</div></div>} />
+        <div className="deck-alarm text-2xl font-bold text-state-danger" style={delay(11)}>{D.qkd.note}</div>
       </div>
     ),
   },
   {
     sec: "evo", title: D.sqkd.title,
     body: (
-      <div className="flex h-full gap-6">
-        <div className="flex flex-1 flex-col gap-3">
-          <In i={1} className="text-xl">{D.sqkd.lead}</In>
-          <div className="text-base text-fg-faint">{D.sqkd.unit}</div>
-          {D.sqkd.caps.map((c, k) => (
-            <In key={c.name} i={k + 2} className="grid grid-cols-[10rem_1fr_7rem] items-center gap-3">
-              <div className="flex flex-col"><span className="text-xl font-bold">{c.name}</span>
-                <span className="text-sm text-fg-muted">{c.hw}</span></div>
-              <div className="relative h-6 rounded-sm bg-bg-raised">
-                <div className="deck-grow absolute inset-y-0 rounded-sm bg-accent"
-                     style={{ left: `${(c.lo / COST_MAX) * 100}%`, width: `${((c.hi - c.lo) / COST_MAX) * 100}%`,
-                              animationDelay: `${(k + 2) * STAGGER}ms` }} />
+      <div className="flex h-full flex-col gap-4">
+        <Channel photons={2}
+          left={<Node who="alice" role={D.sqkd.quantum} size="md" />}
+          right={<div className="flex items-center gap-4"><Node who="bob" role={D.sqkd.classical} size="md" />
+            <div className="grid grid-cols-2 gap-2">{D.sqkd.caps.map((c, k) => <LitChip key={c.name} i={k + 2}>{c.name}</LitChip>)}</div></div>} />
+        <div className="flex min-h-0 flex-1 gap-6">
+          <div className="flex flex-1 flex-col gap-2">
+            <In i={6} className="text-base text-fg-faint">{D.sqkd.unit}</In>
+            {D.sqkd.caps.map((c, k) => (
+              <In key={c.name} i={k + 7} className="grid grid-cols-[10rem_1fr_8rem] items-center gap-3">
+                <div className="flex flex-col"><span className="text-xl font-bold">{c.name}</span>
+                  <span className="text-sm text-fg-muted">{c.hw}</span></div>
+                <div className="relative h-6 rounded-sm bg-bg-raised">
+                  <div className="deck-grow absolute inset-y-0 rounded-sm bg-accent"
+                       style={{ left: `${(c.lo / COST_MAX) * 100}%`, width: `${((c.hi - c.lo) / COST_MAX) * 100}%`, ...delay(k + 7) }} />
+                </div>
+                <span className="text-lg">
+                  <CountUp to={c.lo} delay={(k + 7) * STAGGER} decimals={c.lo < 1 ? 1 : 0} />–<CountUp to={c.hi} delay={(k + 7) * STAGGER} /> {D.sqkd.memUnit}{c.more ? D.sqkd.more : ""}
+                </span>
+              </In>
+            ))}
+            <In i={11} className="text-base text-fg-muted">{D.sqkd.note}</In>
+          </div>
+          <div className="deck-alarm flex w-80 flex-col justify-center" style={delay(12)}>
+            <Card className="border-state-warn/60 shadow-glow">
+              <div className="text-lg font-bold text-state-warn">{D.sqkd.memHead}</div>
+              <div className="text-lg">{D.sqkd.memUsd}</div>
+              <div className="mt-1 font-display text-3xl font-bold text-state-warn">
+                {D.sqkd.memTwd} <CountUp to={320} delay={12 * STAGGER} dur={1400} /> {D.sqkd.memUnit}
               </div>
-              <span className="font-mono text-lg">{fmt(D.sqkd.range, { lo: c.lo, hi: c.hi })}{c.more ? D.sqkd.more : ""}</span>
-            </In>
-          ))}
-          <In i={6} className="text-base text-fg-muted">{D.sqkd.note}</In>
+              <div className="mt-2 text-base text-fg-muted">{D.sqkd.memNote}</div>
+            </Card>
+          </div>
         </div>
-        <In i={7} className="flex w-80 flex-col justify-center">
-          <Card className="border-state-warn/60">
-            <div className="text-xl font-bold text-state-warn">{D.sqkd.mem}</div>
-            <div className="mt-2 text-base text-fg-muted">{D.sqkd.memNote}</div>
-          </Card>
-        </In>
       </div>
     ),
   },
@@ -360,44 +386,49 @@ const SLIDES: Slide[] = [
     sec: "evo", title: D.kinds.title,
     body: (
       <div className="flex flex-col gap-6">
-        <In i={1}>
-          <table className="w-full border-collapse text-center text-xl">
-            <thead><tr className="border-b border-line text-fg-muted">
-              {D.kinds.cols.map((c, k) => <th key={c} className={`px-4 py-3 font-normal ${k === 0 ? "text-left" : ""}`}>{c}</th>)}
-            </tr></thead>
-            <tbody>
-              {D.kinds.rows.map((r) => (
-                <tr key={r.cap} className="border-b border-line/60">
-                  <td className="px-4 py-3 text-left">{r.cap}</td>
-                  <td className="px-4 py-3"><Mark on={r.a} /></td>
-                  <td className="px-4 py-3"><Mark on={r.b} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </In>
-        <In i={3} className="text-2xl font-bold text-state-danger">{D.kinds.note}</In>
+        <table className="w-full border-collapse text-center text-xl">
+          <thead><tr className="deck-in border-b border-line text-fg-muted" style={delay(1)}>
+            {D.kinds.cols.map((c, k) => <th key={c} className={`px-4 py-3 font-normal ${k === 0 ? "text-left" : ""}`}>{c}</th>)}
+          </tr></thead>
+          <tbody>
+            {D.kinds.rows.map((r, k) => (
+              <tr key={r.cap} className="deck-in border-b border-line/60" style={delay(k * 2 + 2)}>
+                <td className="px-4 py-3 text-left">{r.cap}</td>
+                <td className="px-4 py-3"><Mark on={r.a} i={k * 2 + 3} /></td>
+                <td className="px-4 py-3"><Mark on={r.b} i={k * 2 + 4} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="deck-alarm text-2xl font-bold text-state-danger" style={delay(12)}>{D.kinds.note}</div>
       </div>
     ),
   },
   {
     sec: "evo", title: D.lqkd.title,
     body: (
-      <div className="flex flex-col gap-5">
-        <In i={1} className="flex flex-wrap items-center gap-3 text-xl">
-          {D.lqkd.lead}{D.lqkd.bobCaps.map((c) => <Chip key={c}>{c}</Chip>)}
-        </In>
-        <In i={3}><Card className="border-accent/60">
+      <div className="flex flex-col gap-4">
+        <Channel thread photons={2}
+          left={<div className="flex w-56 flex-col items-center gap-1"><Node who="alice" role={D.sqkd.quantum} size="md" /></div>}
+          right={<div className="flex items-center gap-4"><Node who="bob" role={D.sqkd.classical} size="md" />
+            <div className="flex max-w-md flex-wrap gap-2">
+              <LitChip i={2}>{D.lqkd.keep}</LitChip>
+              {D.lqkd.drop.map((c, k) => <DropChip key={c} i={k + 3} dropAt={7 + k * 2}>{c}</DropChip>)}
+              <LitChip i={14} tone="add">{D.lqkd.add}</LitChip>
+            </div></div>} />
+        <In i={1} className="text-base text-accent-2">{D.lqkd.entangled}</In>
+        <div className="deck-alarm text-xl font-bold" style={delay(15)}>{D.lqkd.morph}</div>
+        <In i={16}><Card className="border-accent/60">
           <div className="font-display text-2xl font-bold text-gradient">{D.lqkd.oursTitle}</div>
-          <div className="mt-3 text-xl text-actor-alice">{D.lqkd.alice}</div>
+          <div className="mt-2 text-xl text-actor-alice">{D.lqkd.alice}</div>
           <div className="mt-1 text-xl text-actor-bob">{D.lqkd.bob}</div>
-          <div className="mt-4 flex flex-wrap items-center gap-3 text-lg">
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-lg">
             <span className="text-fg-muted">{D.lqkd.dropped}</span>
             {D.lqkd.drops.map((c) => <Chip key={c} off>{c}</Chip>)}
           </div>
         </Card></In>
-        <In i={5} className="text-xl font-bold text-state-ok">{D.lqkd.oneWay}</In>
-        <In i={6}><Src>{D.lqkd.src}</Src></In>
+        <In i={18} className="text-xl font-bold text-state-ok">{D.lqkd.oneWay}</In>
+        <In i={19}><Src>{D.lqkd.src}</Src></In>
       </div>
     ),
   },
@@ -406,7 +437,7 @@ const SLIDES: Slide[] = [
     sec: "a", title: D.flow.titleA,
     body: <FlowSlide steps={D.flow.a} aside={
       <In i={0} className="flex w-72 flex-col justify-center">
-        <Card><div className="text-base text-fg-muted">{S.proto.cluster_dual_chain.resource}</div>
+        <Card className="shadow-glow"><div className="text-base text-fg-muted">{S.proto.cluster_dual_chain.resource}</div>
           <div className="mt-2 font-mono text-lg font-bold text-gradient">{D.flow.resource}</div>
           <div className="mt-2 text-sm text-fg-muted">{S.proto.cluster_dual_chain.order}</div></Card>
       </In>} />,
@@ -414,8 +445,9 @@ const SLIDES: Slide[] = [
   {
     sec: "a", title: D.secA.title,
     body: (
-      <div className="flex flex-col gap-4">
-        <In i={1} className="text-xl">{D.secA.fig}</In>
+      <div className="flex flex-col gap-2">
+        <Channel eve left={<Node who="alice" size="md" />} right={<Node who="bob" size="md" />} />
+        <In i={1} className="mt-5 text-xl">{D.secA.fig}</In>
         <In i={1} className="flex gap-6 text-base text-fg-muted">
           <span className="flex items-center gap-2"><span className="inline-block h-3 w-6 rounded-sm bg-state-danger" />{S.sheet.t3Cols[1]}</span>
           <span className="flex items-center gap-2"><span className="inline-block h-3 w-6 rounded-sm bg-state-warn" />{S.sheet.t3Cols[2]}</span>
@@ -423,15 +455,15 @@ const SLIDES: Slide[] = [
         {TABLE3.map((r, k) => (
           <In key={r.s} i={k + 2} className="grid grid-cols-[6rem_1fr] items-center gap-3">
             <span className="font-mono text-lg text-fg-muted">{r.s}</span>
-            <div className="flex flex-col gap-1">
-              <Bar i={k + 2} frac={r.d} cls="bg-state-danger" label={r.dl} />
-              <Bar i={k + 2} frac={r.q} cls="bg-state-warn" label={r.ql} />
+            <div className="flex flex-col gap-0.5">
+              <Bar i={k + 2} frac={r.d} cls="bg-state-danger" />
+              <Bar i={k + 2} frac={r.q} cls="bg-state-warn" />
             </div>
           </In>
         ))}
-        <In i={6} className="text-2xl font-bold text-state-ok">{D.secA.claim}</In>
-        <In i={7}><Todo what={D.secA.formula} /></In>
-        <In i={8}><Src>{D.secA.src}</Src></In>
+        <div className="deck-alarm text-2xl font-bold text-state-ok" style={delay(8)}>{D.secA.claim}</div>
+        <In i={9}><Todo what={D.secA.formula} /></In>
+        <In i={10}><Src>{D.secA.src}</Src></In>
       </div>
     ),
   },
@@ -440,11 +472,11 @@ const SLIDES: Slide[] = [
     body: (
       <div className="flex flex-col gap-6">
         <div className="grid grid-cols-2 gap-6">
-          <In i={1}><StatTile big label={D.eff.prep} value="→ 1/8" /></In>
-          <In i={2}><StatTile big label={D.eff.tx} value="→ 1/4" /></In>
+          <div className="deck-pop" style={delay(1)}><StatTile big label={D.eff.prep} value="→ 1/8" /></div>
+          <div className="deck-pop" style={delay(3)}><StatTile big label={D.eff.tx} value="→ 1/4" /></div>
         </div>
-        <In i={3}><Todo what={D.eff.defs} /></In>
-        <In i={4}><Src>{D.eff.srcA}</Src></In>
+        <In i={5}><Todo what={D.eff.defs} /></In>
+        <In i={6}><Src>{D.eff.srcA}</Src></In>
       </div>
     ),
   },
@@ -454,7 +486,7 @@ const SLIDES: Slide[] = [
     sec: "b", title: D.flow.titleB,
     body: <FlowSlide steps={D.flow.b} aside={
       <In i={0} className="flex w-[26rem] flex-col justify-center">
-        <Card>
+        <Card className="shadow-glow">
           <div className="text-base text-fg-muted">{S.proto.case_chart.table}</div>
           <table className="mt-2 w-full border-collapse text-left text-base">
             <thead><tr className="border-b border-line text-fg-muted">
@@ -463,8 +495,8 @@ const SLIDES: Slide[] = [
               <th className="py-1 font-normal">{S.proto.case_chart.colRule}</th>
             </tr></thead>
             <tbody>
-              {S.proto.case_chart.rows.map((r) => (
-                <tr key={r.bob} className="border-b border-line/60">
+              {S.proto.case_chart.rows.map((r, k) => (
+                <tr key={r.bob} className="deck-in border-b border-line/60" style={delay(k + 1)}>
                   <td className="py-1 pr-2 font-mono text-actor-bob">{r.bob}</td>
                   <td className="py-1 pr-2 text-actor-alice">{r.alice}</td>
                   <td className="py-1 font-mono">{r.rule}</td>
@@ -479,12 +511,13 @@ const SLIDES: Slide[] = [
     sec: "b", title: D.secB.title,
     body: (
       <div className="grid h-full grid-cols-2 gap-6">
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
           <In i={1} className="text-xl font-bold">{D.secB.ir}</In>
-          <In i={1} className="text-base text-fg-muted">{D.secB.irWhy}</In>
-          <In i={2}><Formula big>P<sub>detected</sub> = 1 − (½)<sup>n/2</sup></Formula></In>
-          <In i={3}><DetectCurve i={3} /></In>
-          <In i={5} className="text-xl font-bold text-state-ok">{D.secB.lim}</In>
+          <Channel eve left={<Node who="alice" size="md" />} right={<Node who="bob" size="md" />} />
+          <In i={2} className="mt-6 text-base text-fg-muted">{D.secB.irWhy}</In>
+          <div className="deck-pop origin-left" style={delay(3)}><Formula big>P<sub>detected</sub> = 1 − (½)<sup>n/2</sup></Formula></div>
+          <In i={4}><DetectCurve i={5} /></In>
+          <div className="deck-alarm text-xl font-bold text-state-ok" style={delay(16)}>{D.secB.lim}</div>
         </div>
         <div className="flex flex-col gap-4">
           <In i={6}><Card>
@@ -492,14 +525,14 @@ const SLIDES: Slide[] = [
             <div className="mt-1 text-base text-fg-muted">{D.secB.caWhy}</div>
             <Formula>{D.secB.ue}</Formula>
             <div className="text-base text-fg-muted">{D.secB.ueMore}</div>
-            <div className="mt-2 font-mono text-lg font-bold text-accent">{D.secB.cond}</div>
+            <div className="deck-pop mt-2 origin-left font-mono text-lg font-bold text-accent" style={delay(9)}>{D.secB.cond}</div>
           </Card></In>
-          <In i={7}><Todo what={D.secB.caMore} /></In>
-          <In i={8}><Card>
+          <In i={10}><Todo what={D.secB.caMore} /></In>
+          <In i={11}><Card>
             <div className="text-xl font-bold">{D.secB.trojan}</div>
             <div className="mt-1 text-lg text-fg-muted">{D.secB.trojanWhy}</div>
           </Card></In>
-          <In i={9}><Src>{D.secB.src}</Src></In>
+          <In i={12}><Src>{D.secB.src}</Src></In>
         </div>
       </div>
     ),
@@ -510,8 +543,10 @@ const SLIDES: Slide[] = [
     sec: "demo", title: D.end.title,
     body: (
       <div className="flex h-full flex-col items-start justify-center gap-4">
-        <In i={1} className="text-3xl font-bold text-actor-eve">{D.end.lead} →</In>
-        <In i={2} className="text-2xl text-fg-muted">{D.end.sub}</In>
+        <div className="deck-pop origin-left text-3xl font-bold text-actor-eve" style={delay(2)}>
+          {D.end.lead} <span className="deck-nudge">→</span>
+        </div>
+        <In i={4} className="text-2xl text-fg-muted">{D.end.sub}</In>
       </div>
     ),
   },
