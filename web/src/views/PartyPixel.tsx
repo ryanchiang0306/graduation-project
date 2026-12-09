@@ -74,7 +74,8 @@ export function PartyPixel({ role, onDashboard }: { role: "alice" | "bob"; onDas
   const chosen = picked ?? status?.selected ?? view.protocol ?? (ids.includes("cluster_dual_chain") ? "cluster_dual_chain" : ids[0] ?? "cluster_dual_chain");
   const onPick = (id: string) => { setPicked(id); void pickProtocol(id); };
   const running = !!status?.running;
-  const pv = PROTOCOL_VIEWS[view.started ? view.protocol ?? chosen : chosen];
+  const pid = view.started ? view.protocol ?? chosen : chosen;
+  const pv = PROTOCOL_VIEWS[pid];
   const chained = pv?.chained ?? true;
   const title = view.started && view.protocol === chosen ? view.started.spec.display_name_zh
     : role === "alice" ? PROTOCOL_VIEWS[chosen]?.name ?? S.app : view.started?.spec.display_name_zh ?? S.app;
@@ -123,9 +124,9 @@ export function PartyPixel({ role, onDashboard }: { role: "alice" | "bob"; onDas
         <StationScene side={role} beat={beat} mail={mail} lines={scr.lines} tone={scr.tone} />
       </PxBox>
 
-      {chained && <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)}
-                             focus={roundFocus(focus?.[role] ?? null, role)}
-                             nowLabel={fmt(S.sheet.nowRound, { i: focus?.round ?? "—" })} />}
+      <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)} protocol={pid} rules={chained}
+                 focus={roundFocus(focus?.[role] ?? null, role)}
+                 nowLabel={fmt(S.sheet.nowRound, { i: focus?.round ?? "—" })} />
     </div>
   );
 }

@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { PartySide } from "../lib/runView";
-import { S } from "./strings";
+import { S, type ProtocolAnalysis } from "./strings";
 
 /**
- * 底部抽屜:論文裡的規則與表 1–3。
+ * 底部抽屜:論文裡的規則與表 1–3,加上安全性、效率、與現有協定比較三個分頁。
+ * 後三個分頁的內容全部來自 strings.ts 的 analysis.byProtocol[協定 id],兩個協定同一個版面。
  * 表 1、表 2 由映射公式直接算出(與 tests/test_cluster_dual_chain_ideal.py 的 TABLE1 / Table 2 一致);
  * 表 3 是 tests/test_cluster_dual_chain_intercept.py 的 TABLE3(qmath 精確計算驗證過)。
  */
@@ -67,12 +68,24 @@ export function roundFocus(side: PartySide | null, who: "alice" | "bob"): SheetF
   return idx < 0 ? NONE : { tab: 1, t1Row: s * 4 + idx, gateS: s, update: false };
 }
 
-export function RuleSheet({ open, onToggle, focus = NONE, nowLabel = S.sheet.now, fixed = false }: {
+export function RuleSheet({ open, onToggle, focus = NONE, nowLabel = S.sheet.now, fixed = false,
+                            protocol = "cluster_dual_chain", rules = true }: {
   open: boolean; onToggle: () => void; focus?: SheetFocus; nowLabel?: string;
   /** true:貼在視窗底部(儀表板);false:貼在外層 relative 容器底部(待機展示) */
   fixed?: boolean;
+  /** 協定 id:決定安全性 / 效率 / 比較分頁的內容;沒有資料的協定就不顯示這三頁 */
+  protocol?: string;
+  /** false:不顯示鏈式規則與表 1–3(非鏈式協定) */
+  rules?: boolean;
 }) {
+  const an = S.analysis.byProtocol[protocol] as ProtocolAnalysis | undefined;
+  const nRules = rules ? S.sheet.tabs.length : 0;
+  const names = [...(rules ? S.sheet.tabs : []), ...(an ? S.analysis.tabs : [])];
+  const handle = !rules ? S.analysis.handle : an ? S.analysis.handleAll : S.sheet.handle;
+  const openLabel = rules ? S.sheet.open : S.analysis.open;
   const [tab, setTab] = useState(focus.tab);
+  // 換協定後分頁數可能變少
+  useEffect(() => { setTab(0); }, [protocol, rules]);
   // 每次拉出來都跳到相關的分頁
   useEffect(() => { if (open) setTab(focus.tab); }, [open, focus.tab]);
   // 儀表板沒有外層 dialog 幫忙處理 Esc
@@ -83,31 +96,37 @@ export function RuleSheet({ open, onToggle, focus = NONE, nowLabel = S.sheet.now
     return () => window.removeEventListener("keydown", f);
   }, [fixed, open, onToggle]);
 
+  if (names.length === 0) return null;
+  const kind = tab < nRules ? tab : tab - nRules + 4;   // 0–3 規則與表、4 安全性、5 效率、6 比較
+  const note = !an || kind < 4 ? S.sheet.note : kind === 4 ? an.sec.src : kind === 5 ? S.analysis.eff.src : S.analysis.cmpSrc;
   return (
     <div className={`${fixed ? "fixed inset-x-3 z-30" : "absolute inset-x-6 z-10"} bottom-0 flex flex-col items-center transition-transform duration-[var(--tk-motion-slow)] ease-[var(--tk-ease-settle)] motion-reduce:transition-none ${
       open ? "translate-y-0" : "translate-y-[calc(100%-2.25rem)]"}`}>
       <button type="button" onClick={onToggle} aria-expanded={open} aria-controls="rule-sheet"
-              aria-label={open ? S.sheet.close : S.sheet.open}
+              aria-label={open ? S.sheet.close : openLabel}
               className="flex h-9 items-center gap-2 rounded-t-lg border border-b-0 border-accent/50 bg-bg-panel px-5 text-sm font-bold text-accent shadow-glow hover:text-fg-primary">
         <span aria-hidden className={`inline-block transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}>▲</span>
-        {open ? S.sheet.close : S.sheet.handle}
+        {open ? S.sheet.close : handle}
       </button>
-      <section id="rule-sheet" aria-label={S.sheet.handle} inert={!open}
+      <section id="rule-sheet" aria-label={handle} inert={!open}
                className="flex max-h-[62vh] w-full flex-col gap-4 overflow-auto rounded-t-lg border border-b-0 border-accent/50 bg-bg-panel p-6 shadow-glow">
         <div role="tablist" className="flex flex-wrap items-center gap-2">
-          {S.sheet.tabs.map((name, i) => (
+          {names.map((name, i) => (
             <button key={name} type="button" role="tab" aria-selected={tab === i} onClick={() => setTab(i)}
                     className={`rounded-full px-4 py-1 font-bold ${tab === i ? "btn-primary" : "border border-line text-fg-muted hover:text-fg-primary"}`}>
               {name}
             </button>
           ))}
-          <span className="ml-auto text-sm text-fg-faint">{S.sheet.note}</span>
+          <span className="ml-auto text-sm text-fg-faint">{note}</span>
         </div>
         <div role="tabpanel">
-          {tab === 0 && <Rules focus={focus} now={nowLabel} />}
-          {tab === 1 && <Table1 hl={focus.t1Row} now={nowLabel} />}
-          {tab === 2 && <Table2 />}
-          {tab === 3 && <Table3 />}
+          {kind === 0 && <Rules focus={focus} now={nowLabel} />}
+          {kind === 1 && <Table1 hl={focus.t1Row} now={nowLabel} />}
+          {kind === 2 && <Table2 />}
+          {kind === 3 && <Table3 />}
+          {an && kind === 4 && <Security a={an} />}
+          {an && kind === 5 && <Efficiency a={an} />}
+          {an && kind === 6 && <Compare a={an} />}
         </div>
       </section>
     </div>
@@ -218,5 +237,78 @@ function Table3() {
         </tr>
       ))}
     </Grid>
+  );
+}
+
+// ---- 安全性 / 效率 / 比較(內容來自 strings.ts,出處是專題書面報告) --------------
+const LINE: Record<ProtocolAnalysis["sec"]["cards"][number]["lines"][number]["k"], string> = {
+  note: "text-lg text-fg-muted",
+  formula: "font-mono text-xl font-bold",
+  faint: "text-base text-fg-faint",
+  result: "text-lg font-bold text-state-ok",
+};
+
+function Security({ a }: { a: ProtocolAnalysis }) {
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      {a.sec.cards.map((c) => (
+        <Card key={c.title} title={c.title}>
+          {c.lines.map((l, i) => <span key={i} className={LINE[l.k]}>{l.v}</span>)}
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function Efficiency({ a }: { a: ProtocolAnalysis }) {
+  const e = S.analysis.eff;
+  const last = a.eff.steps.length - 1;
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-4 lg:grid-cols-2">
+        {([[e.def, e.defNote], [e.general, e.generalNote]] as const).map(([f, n]) => (
+          <div key={f} className="flex flex-col gap-2 rounded-md border border-line bg-bg-base/60 p-4">
+            <span className="font-mono text-2xl font-bold text-gradient">{f}</span>
+            <span className="text-base text-fg-muted">{n}</span>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-stretch gap-3">
+        {a.eff.steps.map((st, k) => (
+          <div key={st.label} className="contents">
+            {k > 0 && <span aria-hidden className="self-center text-2xl font-bold text-accent">→</span>}
+            <div className={`flex min-w-48 flex-1 flex-col gap-1 rounded-md border bg-bg-base/60 p-4 ${k === last ? "border-accent/60 shadow-glow" : "border-line"}`}>
+              <span className="text-base text-fg-muted">{st.label}</span>
+              <span className={`font-mono text-3xl font-bold ${k === last ? "text-accent" : ""}`}>η = {st.value}</span>
+              <span className="font-mono text-sm text-fg-faint">{st.set}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+      <span className="text-lg">{a.eff.note}</span>
+      <span className="text-base font-bold text-state-warn">{e.caveat}</span>
+    </div>
+  );
+}
+
+function Compare({ a }: { a: ProtocolAnalysis }) {
+  const cell = "px-3 py-2 align-top";
+  return (
+    <div className="flex flex-col gap-3">
+      <table className="w-full border-collapse text-left text-lg">
+        <thead><tr className="text-sm text-fg-faint">{a.cmp.cols.map((c) => <th key={c} className="px-3 py-1">{c}</th>)}</tr></thead>
+        <tbody>
+          {a.cmp.rows.map((r) => (
+            <tr key={r[0]} className="border-t border-line">
+              {r.map((v, i) => <td key={i} className={`${cell} ${i === 0 ? "font-bold" : "text-fg-muted"}`}>{v}</td>)}
+            </tr>
+          ))}
+          <tr className="border-t-2 border-t-accent/40 bg-accent/15">
+            {a.cmp.ours.map((v, i) => <td key={i} className={`${cell} font-bold ${i === 0 ? "text-accent" : ""}`}>{v}</td>)}
+          </tr>
+        </tbody>
+      </table>
+      <span className="text-base text-fg-muted">{a.cmp.note}</span>
+    </div>
   );
 }
