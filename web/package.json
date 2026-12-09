@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:deck": "tsc -b && vite build -c vite.deck.config.ts",
     "typecheck": "tsc -b",
     "test": "vitest run"
   },

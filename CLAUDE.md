@@ -94,7 +94,7 @@
   `core/protocol_base`(介面、型別、後處理)、`core/runtime`(兩方流程、Alice/Bob 程式)、`web/`(tokens、共用元件、四區塊版面、Stage/Eve/Alice/Bob 畫面)
 - **協定 A** `cluster_dual_chain`:ideal(N≥1024 金鑰一致)、intercept(Table 3、必被抓)、真網路 e2e 測試都通過
 - **協定 B** `case_chart`(兩方輕量化叢集態,案例表):依專題書面報告 §3.3 表 3.1,由 ryanchiang 實作;ideal(N≥1024 金鑰一致)、intercept 測試通過。Alice 畫面與 Stage 標題可切換協定
-- **Demo 加強**:Stage 開場簡報(一按換一頁、全螢幕、兩種風格,最後一頁才出 QR)、Eve 多人最後一按為準、Eve 開/關、一鍵模式(教學/出金鑰)、連線自檢。流程見 `docs/30-demo-runbook.md`(v0.4)
+- **Demo 加強**:開場簡報(獨立頁面 `deck/index.html`,原始碼 `web/src/deck/`,`npm run build:deck` 重建;不在 Stage 裡)、Eve 多人最後一按為準、Eve 開/關、一鍵模式(教學/出金鑰)、連線自檢。流程見 `docs/30-demo-runbook.md`(v0.4)
 - `qmath` 慣例:qubit 索引 0 = 張量積最左 = 最高位元,容差 `1e-12`
 
 啟動:雙擊 `demo.cmd`(單機)或 `demo-pc1.cmd` / `demo-pc2.cmd`(兩台)。底層是 `start.ps1` → `python -m core.runtime all|pc1|bob`。

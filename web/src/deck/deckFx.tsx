@@ -3,9 +3,9 @@
  * 數字直接顯示終值(UI 規則 §4 的開場簡報例外)。
  */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useReducedMotion } from "./motion";
-import { S } from "./strings";
-import type { DeckStyle } from "./tokens";
+import { useReducedMotion } from "../ui/motion";
+import { S } from "../ui/strings";
+import type { DeckStyle } from "../ui/tokens";
 
 /** 目前的簡報風格:01 霓虹圖示風(neon)/ 02 論文圖版風(plate) */
 export const DeckStyleCtx = createContext<DeckStyle>("neon");

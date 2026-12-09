@@ -3,8 +3,8 @@ import {
   Channel, CountUp, CrackLock, DeckStyleCtx, DeckTitle, DropChip, Envelope, LitChip, Node, STAGGER, TravelOnce,
   useDeckStyle,
 } from "./deckFx";
-import { fmt, S } from "./strings";
-import { deckVars, type DeckStyle } from "./tokens";
+import { fmt, S } from "../ui/strings";
+import { deckVars, type DeckStyle } from "../ui/tokens";
 
 const D = S.deck;
 
@@ -12,28 +12,19 @@ type Sec = keyof typeof D.sections;
 type Slide = { sec: Sec; title: string; body: ReactNode };
 
 /**
- * Stage 等待開始時的開場簡報:一按換一頁,不自動翻頁、沒有暫停。
+ * 開場簡報(獨立頁面,入口 web/deck.html,建置到 repo 根目錄的 deck/):一按換一頁,不自動翻頁、沒有暫停。
  * 背景(數學難題 → 數學弱點 → QKD 的出現)→ QKD 簡介 → QKD / SQKD / LQKD 的演進 → 接 Demo(協定 A、B 的細節不放簡報,現場用畫面講)。
  * 進頁時整頁滑入、標題逐字浮現,各頁有自己的動畫(光子、糾纏線、數字跳動、鎖裂開…);
  * 尊重減少動態(直接顯示終點)。純教學內容,不讀任何執行中的資料。
  * 公式與數字只放論文或 tests/ 裡有的;沒有的標「待補」。
- * onEnd:是否在最後一頁(Stage 用來決定 QR code 何時滑出來)。
  */
-/** 協定標籤選單:href = Alice / Bob 畫面網址;pick = 把下次要跑的協定切到這一段 */
-export type PartyLinks = { href: (who: "alice" | "bob") => string; pick: (protocol: string) => void };
-
-export function IntroDeck({ onEnd, qr, party }: {
-  onEnd?: (atEnd: boolean) => void;
-  qr?: ReactNode;
-  /** 按協定段落的標籤 → 新分頁開這個協定的 Alice / Bob 畫面(網址與切協定由 Stage 提供) */
-  party?: PartyLinks;
-}) {
+export function IntroDeck() {
   const [page, setPage] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
-  const [style, setStyle] = useState<DeckStyle>(() => (localStorage.getItem(STYLE_KEY) === "plate" ? "plate" : "neon"));
+  const [style, setStyle] = useState<DeckStyle>(() => (loadStyle() === "plate" ? "plate" : "neon"));
   const flip = () => setStyle((s) => {
     const next = s === "neon" ? "plate" : "neon";
-    localStorage.setItem(STYLE_KEY, next);
+    try { localStorage.setItem(STYLE_KEY, next); } catch { /* 有些環境(file://、隱私模式)不給用 localStorage:不記就好 */ }
     return next;
   });
   const last = SLIDES.length - 1;
@@ -49,9 +40,6 @@ export function IntroDeck({ onEnd, qr, party }: {
     if (next !== cur) setDir(d > 0 ? 1 : -1);
     return next;
   }), [last]);
-
-  useEffect(() => { onEnd?.(page === last); }, [page, last, onEnd]);
-  useEffect(() => () => onEnd?.(false), [onEnd]);
 
   // 版面固定排在 DESIGN_W × DESIGN_H,再整塊等比縮放、置中到外框:
   // 視窗多小、全螢幕多大,字的相對位置都一樣,不會疊在一起或被切掉
@@ -98,15 +86,12 @@ export function IntroDeck({ onEnd, qr, party }: {
   }, [go, toggleFull]);
 
   const slide = SLIDES[page];
-  // 全螢幕時外面的 QR 面板看不到,最後一頁改在簡報裡滑出 QR code
-  const qrIn = full && page === last && qr != null;
   // 01:放大衝入/橫甩/直甩輪流;02:硬切(從 1.03 倍縮回,不閃白、不震動)
   const enter = style === "plate" ? "deck-cut"
     : ["deck-zoom", dir > 0 ? "deck-whip-next" : "deck-whip-prev", "deck-whip-y"][page % 3];
   return (
     <DeckStyleCtx.Provider value={style}>
-    {/* 蓋住外層卡片的內距,整塊換成這個風格的底;全螢幕時就是這一塊 */}
-    <section ref={root} className={`deck-root deck-${style} relative isolate -m-8 h-[calc(100%+4rem)] overflow-hidden rounded-lg text-fg-primary`}
+    <section ref={root} className={`deck-root deck-${style} relative isolate h-full overflow-hidden text-fg-primary`}
              style={{ ...deckVars(style), fontFamily: "var(--tk-font-sans)" } as CSSProperties}
              aria-roledescription={D.label}>
       <div aria-hidden key={`bg${style}${slide.sec}`}
@@ -116,14 +101,16 @@ export function IntroDeck({ onEnd, qr, party }: {
            style={{ width: DESIGN_W, height: DESIGN_H, left: fit.x, top: fit.y,
                     transform: `scale(${fit.s})`, transformOrigin: "0 0" }}>
         <div className="flex items-center gap-4">
-          <SectionTag key={`s${slide.sec}`} sec={slide.sec} plate={style === "plate"} party={party} />
+          <span key={`s${slide.sec}`} className={`deck-pop rounded-full border border-line px-3 py-0.5 text-base text-fg-muted ${style === "plate" ? "font-mono uppercase tracking-widest" : ""}`}>
+            {D.sections[slide.sec]}
+          </span>
           <button type="button" onClick={flip} title={D.style.hint}
                   className="rounded-full border border-accent/60 px-3 py-0.5 text-base text-accent hover:bg-accent/10">
             {D.style[style]} ⇄
           </button>
           <span className="ml-auto font-mono text-base text-fg-faint">{page + 1} / {SLIDES.length}</span>
         </div>
-        <div key={`${page}-${style}`} className={`flex min-h-0 flex-1 flex-col gap-4 ${enter} ${qrIn ? "pr-[22rem]" : ""}`}>
+        <div key={`${page}-${style}`} className={`flex min-h-0 flex-1 flex-col gap-4 ${enter}`}>
           <h2 className={`font-display text-3xl font-bold leading-tight ${style === "plate" ? "font-extrabold" : "deck-neon-title"}`}>
             <DeckTitle text={slide.title} />
           </h2>
@@ -151,56 +138,9 @@ export function IntroDeck({ onEnd, qr, party }: {
             <FullIcon exit={full} />
           </button>
         </nav>
-        {qrIn && (
-          <div className="deck-qr-in absolute right-10 top-1/2 flex w-80 -translate-y-1/2 flex-col items-center gap-3 rounded-lg border border-line bg-bg-panel p-6 shadow-glow">
-            <span aria-hidden className="deck-glow pointer-events-none absolute -inset-1 rounded-lg border-2 border-actor-eve shadow-glow" />
-            {qr}
-          </div>
-        )}
       </div>
     </section>
     </DeckStyleCtx.Provider>
-  );
-}
-
-/** 協定段落對應的協定 id */
-const SEC_PROTOCOL: Partial<Record<Sec, string>> = { a: "cluster_dual_chain", b: "case_chart" };
-
-/** 左上角的段落標籤,每一頁都可以點:選 Alice 或 Bob 在新分頁開啟。
- *  協定 A / B 的段落只列這個協定;其他段落兩個協定都列 */
-function SectionTag({ sec, plate, party }: { sec: Sec; plate: boolean; party?: PartyLinks }) {
-  const [open, setOpen] = useState(false);
-  const cls = `deck-pop rounded-full border border-line px-3 py-0.5 text-base text-fg-muted ${plate ? "font-mono uppercase tracking-widest" : ""}`;
-  if (!party) return <span className={cls}>{D.sections[sec]}</span>;
-  const only = SEC_PROTOCOL[sec];
-  const items = (only ? [only] : [SEC_PROTOCOL.a!, SEC_PROTOCOL.b!]).flatMap((protocol) =>
-    (["alice", "bob"] as const).map((who) => ({ protocol, who })));
-  const protoName = (id: string) => (id === SEC_PROTOCOL.a ? D.sections.a : D.sections.b);
-  return (
-    <div className="relative">
-      <button type="button" onClick={() => setOpen((o) => !o)} title={D.party.menu} aria-expanded={open}
-              className={`${cls} border-accent/60 text-fg-primary hover:bg-accent/10`}>
-        {D.sections[sec]} ▾
-      </button>
-      {open && (
-        <>
-          <button type="button" aria-hidden tabIndex={-1} className="fixed inset-0 z-10 cursor-default" onClick={() => setOpen(false)} />
-          <div className="deck-pop absolute left-0 top-full z-20 mt-2 flex min-w-64 origin-top-left flex-col gap-1 rounded-lg border border-line bg-bg-panel p-2 shadow-glow">
-            {items.map(({ protocol, who }, k) => (
-              // 用真的連結開新分頁:使用者點的連結不會被擋(window.open 可能被擋或開在全螢幕後面)
-              <a key={`${protocol}-${who}`} href={party.href(who)} target="_blank" rel="noopener noreferrer"
-                 // 選單晚一點才關:同一個點擊裡就把連結拿掉,瀏覽器可能不會跟著開
-                 onClick={() => { party.pick(protocol); window.setTimeout(() => setOpen(false), 0); }}
-                 className={`block rounded-md px-4 py-2 text-left text-lg font-bold hover:bg-bg-raised ${who === "alice" ? "text-actor-alice" : "text-actor-bob"}`}>
-                {!only && k % 2 === 0 && <span className="mb-1 block text-sm font-normal text-fg-faint">{protoName(protocol)}</span>}
-                {fmt(D.party.open, { who: S.role[who] })}
-              </a>
-            ))}
-            <span className="px-4 pb-1 text-sm text-fg-faint">{D.party.hint}</span>
-          </div>
-        </>
-      )}
-    </div>
   );
 }
 
@@ -220,10 +160,13 @@ function FullIcon({ exit }: { exit: boolean }) {
 const DESIGN_W = 1600;
 const DESIGN_H = 900;
 const STYLE_KEY = "lqkd-deck-style";
+function loadStyle(): string | null {
+  try { return localStorage.getItem(STYLE_KEY); } catch { return null; }
+}
 /** 01 霓虹圖示風:光暈跟著段落換色 */
 const GLOW: Record<Sec, string> = {
   cover: "var(--tk-accent-2)", bg: "var(--tk-state-danger)", qkd: "var(--tk-accent-2)", evo: "var(--tk-accent)",
-  a: "var(--tk-actor-alice)", b: "var(--tk-actor-bob)", demo: "var(--tk-actor-eve)",
+  demo: "var(--tk-actor-eve)",
 };
 
 // ---------------------------------------------------------------- 小積木

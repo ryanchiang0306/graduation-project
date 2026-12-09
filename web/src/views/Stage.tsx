@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { chainOf, phase } from "../lib/runView";
 import { PROTOCOL_VIEWS } from "../protocols";
 import { useEventStream } from "../lib/stream";
-import { fmt, IntroDeck, type PartyLinks, RoundTimeline, RuleSheet, S, StatTile } from "../ui";
+import { fmt, RoundTimeline, RuleSheet, S, StatTile } from "../ui";
 import { themes } from "../ui/tokens";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, ResultTiles, useJson } from "./common";
 
@@ -80,8 +80,6 @@ function Qr({ url }: { url: string }) {
 export function Stage() {
   const { view, online } = useEventStream("public");
   const [sheet, setSheet] = useState(false);
-  // 開場簡報翻到最後一頁,QR code 才滑出來;Demo 開始後一直顯示
-  const [deckEnd, setDeckEnd] = useState(false);
   const info = useJson<Info>("/api/info", 2000);
   const health = useJson<Health>("/api/health", 2000);
   const url = eveUrl(info);
@@ -92,10 +90,6 @@ export function Stage() {
   useEffect(() => setPicked(null), [info?.selected]);
   const chosen = picked ?? info?.selected ?? view.protocol ?? "cluster_dual_chain";
   const busy = ph === "transmit" || ph === "test" || ph === "post";
-  // 「回到簡報」:只換這台畫面顯示的東西,不影響 run(傳到一半按也可以)。
-  // 記下是在哪一個 run 按的;下一個 run 開始(runId 換掉)就自動回到 Demo 畫面
-  const [deckFor, setDeckFor] = useState<string | null>(null);
-  const deck = ph === "idle" || (deckFor !== null && deckFor === view.runId);
   const shown = busy ? view.protocol ?? chosen : chosen;
   const title = view.started && view.protocol === shown ? view.started.spec.display_name_zh
     : PROTOCOL_VIEWS[shown]?.name ?? S.app;
@@ -103,17 +97,8 @@ export function Stage() {
   const sent = view.currentRound;
   const chains = view.chainsPublic;
   const nK = chains ? [...chains].filter((c) => c === "K").length : 0;
-  // 簡報上點協定標籤:新分頁開 Alice / Bob 畫面(連結本身由簡報用 <a target="_blank"> 開),
-  // 同時把下次要跑的協定切到那一個。埠號用預設的 ALICE_PORT 8001、BOB_PORT 8002
-  const party: PartyLinks = {
-    href: (who) => `${window.location.protocol}//${window.location.hostname}:${who === "alice" ? 8001 : 8002}/`,
-    pick: (id) => { if (!busy) { setPicked(id); void pickProtocol(id); } },
-  };
-
   return (
     <div className="flex h-full flex-col gap-4 p-5 pb-12 text-xl">
-      {/* 簡報播放時不需要這排標題(簡報有自己的片頭、協定切換在簡報左上角的標籤);Demo 開始後才出現 */}
-      {!deck && (
       <header className="flex items-end gap-6 pb-1">
         <div className="flex flex-col">
           {ids.length > 1
@@ -123,21 +108,14 @@ export function Stage() {
           <span className="font-mono text-base text-fg-faint">{view.runId ?? S.header.idle}</span>
         </div>
         {view.paused && <PausedBadge large />}
-        <button type="button" title={S.stage.backToDeckHint} onClick={() => { setDeckEnd(false); setDeckFor(view.runId); }}
-                className="ml-auto whitespace-nowrap rounded-full border border-accent/60 px-4 py-1 text-base text-accent hover:bg-accent/10">
-          {S.stage.backToDeck}
-        </button>
-        <span><ConnDot online={online} /></span>
+        <span className="ml-auto"><ConnDot online={online} /></span>
       </header>
-      )}
       <div className="grid min-h-0 flex-1 grid-cols-[1fr_auto] gap-5">
-        {deck ? (
-          // 還沒開始(或按了「回到簡報」):開場簡報(一按換一頁),講完再開始 Demo
-          <div className="glass min-h-0 rounded-lg p-8 shadow-panel"><IntroDeck onEnd={setDeckEnd} party={party} qr={<>
-            <div className="text-center text-lg font-bold text-actor-eve">{S.stage.scan}</div>
-            <Qr url={url} />
-            <div className="break-all text-center font-mono text-sm text-fg-muted">{url}</div>
-          </>} /></div>
+        {ph === "idle" ? (
+          // 還沒開始:等 Alice 按開始(開場簡報是另一個獨立頁面,不在這裡)
+          <div className="glass flex min-h-0 flex-col items-center justify-center gap-4 rounded-lg p-8 shadow-panel">
+            <div className="anim-waiting text-3xl font-bold text-fg-muted">{S.header.idle}</div>
+          </div>
         ) : (
         <div className="flex min-h-0 flex-col gap-4">
           {(ph === "done" || ph === "aborted") && <ResultTiles view={view} big />}
@@ -156,17 +134,13 @@ export function Stage() {
           <div className="glass rounded-lg p-6 shadow-panel"><Rates view={view} large /></div>
         </div>
         )}
-        {(!deck || deckEnd) && (
-        <aside className={`glass relative flex w-72 flex-col items-center gap-4 self-start rounded-lg p-6 shadow-glow ${
-          deck ? "deck-qr-in" : ""}`}>
-          {deck && <span aria-hidden className="deck-glow pointer-events-none absolute -inset-1 rounded-lg border-2 border-actor-eve shadow-glow" />}
+        <aside className="glass relative flex w-72 flex-col items-center gap-4 self-start rounded-lg p-6 shadow-glow">
           <div className="text-center text-lg font-bold text-actor-eve">{S.stage.scan}</div>
           <Qr url={url} />
           <div className="break-all text-center font-mono text-sm text-fg-muted">{url}</div>
           <EveSwitch enabled={health?.eve_enabled ?? null} />
           {!busy && <HealthLights h={health} />}
         </aside>
-        )}
       </div>
       {/* 公開畫面看不到 control bit,所以不亮任何一列 */}
       {(PROTOCOL_VIEWS[shown]?.chained ?? true) && (
