@@ -94,6 +94,11 @@ Copy-Item .env.example .env
 
 兩台電腦版:PC1 雙擊 `demo-pc1.cmd`,PC2 雙擊 `demo-pc2.cmd`,再輸入 PC1 視窗印出的 IP。
 
+### 開場簡報
+
+簡報是獨立的靜態頁面:**雙擊 [`deck/index.html`](deck/index.html)**,不用啟動 Demo、不用網路。
+原始碼在 `web/src/deck/`;改完在 `web/` 跑 `npm run build:deck` 重建 `deck/`(建置結果有進 repo)。
+
 細節與講稿見 [`docs/30-demo-runbook.md`](docs/30-demo-runbook.md)。
 
 ## 現在的進度

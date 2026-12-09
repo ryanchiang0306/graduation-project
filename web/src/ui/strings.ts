@@ -96,8 +96,6 @@ export const S = {
     modeFailed: "Eve 開關沒切成功(連不到 Channel)",
   },
   stage: {
-    backToDeck: "↺ 回到簡報",
-    backToDeckHint: "從第一頁重播開場簡報(只換這個畫面,不影響執行中的 Demo);下一次開始 Demo 時會自動切回來",
     scan: "掃 QR code 扮演竊聽者 Eve",
     progress: "傳輸進度",
     chainsHidden: "鏈分配在傳輸結束後才公布",
@@ -166,7 +164,7 @@ export const S = {
     thisRound: "這一輪",
     myBits: "我累積的位元",
   },
-  // Stage 開場簡報(等待 Alice 開始時):一按換一頁,不自動播放
+  // 開場簡報(獨立頁面 web/deck.html,不在 Demo 畫面裡):一按換一頁,不自動播放
   deck: {
     label: "開場簡報",
     prev: "◀ 上一頁",
@@ -174,11 +172,6 @@ export const S = {
     page: "第 {i} 頁",
     keys: "← → 翻頁 · F 全螢幕",
     full: "全螢幕 (F)",
-    party: {
-      open: "開啟 {who} 畫面 ↗",
-      hint: "在新分頁開啟,並把下次要跑的協定切到這一段",
-      menu: "點一下在新分頁開啟 Alice 或 Bob 畫面",
-    },
     exitFull: "離開全螢幕 (Esc)",
     todo: "待補",
     src: "來源",
@@ -190,8 +183,6 @@ export const S = {
       bg: "背景",
       qkd: "QKD 簡介",
       evo: "演進:為什麼要一直降低量子成本",
-      a: "協定 A · 叢集態雙鏈",
-      b: "協定 B · 案例表",
       demo: "Demo",
     },
     cover: {
@@ -308,7 +299,7 @@ export const S = {
     },
     end: {
       title: "接下來:現場 Demo",
-      lead: "掃右邊的 QR code,用手機當竊聽者 Eve",
+      lead: "切到 Stage 畫面,掃 QR code 用手機當竊聽者 Eve",
       sub: "按「測量重送」試試看:錯誤率會不會衝過門檻、協定會不會中止",
     },
   },

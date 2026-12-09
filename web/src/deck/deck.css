@@ -1,0 +1,97 @@
+/* 開場簡報(獨立頁面)專用樣式;共用的 tokens 與 Tailwind 在 ../index.css */
+/* 開場簡報(IntroDeck):換頁時區塊依序淡入、長條與箭頭由左長出;只動 transform / opacity */
+@keyframes deck-in { from { opacity: 0; transform: translateY(12px); } }
+.deck-in { animation: deck-in var(--tk-motion-story) var(--tk-ease-settle) backwards; }
+@keyframes deck-grow { from { transform: scaleX(0); } }
+.deck-grow { transform-origin: left; animation: deck-grow var(--tk-motion-story) var(--tk-ease-travel) backwards; }
+/* 換頁轉場、標題逐字浮現、彈出 */
+/* 簡報全螢幕:整塊佔滿螢幕 */
+.deck-root:fullscreen { margin: 0; width: 100vw; height: 100vh; border-radius: 0; }
+/* 兩種風格(參考「量子影片」風格庫):01 霓虹圖示風、02 論文圖版風 */
+.deck-bg-neon {
+  background-color: var(--tk-bg-base);
+  background-image:
+    radial-gradient(900px circle at 22% 12%, color-mix(in srgb, var(--deck-glow) 26%, transparent), transparent 65%),
+    radial-gradient(circle, color-mix(in srgb, var(--tk-fg-primary) 13%, transparent) 1.2px, transparent 1.8px);
+  background-size: auto, 26px 26px;
+}
+.deck-bg-plate { background-color: var(--tk-bg-base); }
+.deck-neon-title { text-shadow: 0 0 28px color-mix(in srgb, var(--tk-accent) 55%, transparent); }
+@keyframes deck-fade { from { opacity: 0; } }
+.deck-fade { animation: deck-fade var(--tk-motion-story) var(--tk-ease-settle) backwards; }
+/* 01 轉場:放大衝入/橫甩/直甩輪流 */
+@keyframes deck-zoom { from { opacity: 0; transform: scale(1.22); } }
+@keyframes deck-whip-next { from { opacity: 0; transform: translateX(42%) scaleX(1.08); } }
+@keyframes deck-whip-prev { from { opacity: 0; transform: translateX(-42%) scaleX(1.08); } }
+@keyframes deck-whip-y { from { opacity: 0; transform: translateY(34%) scaleY(1.06); } }
+.deck-zoom { animation: deck-zoom 520ms var(--tk-ease-settle) backwards; }
+.deck-whip-next { animation: deck-whip-next 520ms var(--tk-ease-settle) backwards; }
+.deck-whip-prev { animation: deck-whip-prev 520ms var(--tk-ease-settle) backwards; }
+.deck-whip-y { animation: deck-whip-y 520ms var(--tk-ease-settle) backwards; }
+/* 02 轉場:硬切,新畫面 0.22 秒內從 1.03 倍縮回 */
+@keyframes deck-cut { from { transform: scale(1.03); } }
+.deck-cut { animation: deck-cut 220ms var(--tk-ease-settle) backwards; }
+/* 02:打字機逐字出現、光點沿線寫出標題下的細線、橡皮印章 */
+@keyframes deck-type { from { opacity: 0; } }
+.deck-type { animation: deck-type 40ms steps(1, end) backwards; }
+@keyframes deck-rule { from { transform: scaleX(0); } }
+.deck-rule { transform-origin: left; animation: deck-rule 900ms var(--tk-ease-travel) both; }
+@keyframes deck-spark { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 100% { transform: translateX(100%); opacity: 1; } }
+.deck-spark { animation: deck-spark 900ms var(--tk-ease-travel) both; }
+@keyframes deck-stamp { from { opacity: 0; transform: scale(1.8); } 70% { opacity: 1; transform: scale(.96); } }
+.deck-stamp { animation: deck-stamp 380ms var(--tk-ease-snap) backwards; }
+
+/* 曲線由左往右畫出(遮罩 scaleX),和沿線跑的點一樣 1.6s */
+.deck-draw { animation: deck-grow 1.6s linear backwards; }
+@keyframes deck-page-next { from { opacity: 0; transform: translateX(64px); } }
+@keyframes deck-page-prev { from { opacity: 0; transform: translateX(-64px); } }
+.deck-page-next { animation: deck-page-next var(--tk-motion-story) var(--tk-ease-settle) backwards; }
+.deck-page-prev { animation: deck-page-prev var(--tk-motion-story) var(--tk-ease-settle) backwards; }
+@keyframes deck-char { from { opacity: 0; transform: translateY(.5em) scale(.7); } }
+.deck-char { animation: deck-char var(--tk-motion-story) var(--tk-ease-snap) backwards; }
+@keyframes deck-pop { from { transform: scale(0); } 70% { transform: scale(1.15); } }
+.deck-pop { animation: deck-pop var(--tk-motion-story) var(--tk-ease-snap) backwards; }
+/* 能力標籤點亮 / 被劃掉 */
+@keyframes deck-light { from { opacity: .2; transform: scale(.85); } 60% { opacity: 1; transform: scale(1.08); } }
+.deck-light { display: inline-block; animation: deck-light var(--tk-motion-story) var(--tk-ease-snap) backwards; }
+@keyframes deck-dim { to { opacity: .35; } }
+.deck-dim { animation: deck-dim var(--tk-motion-slow) var(--tk-ease-settle) forwards; }
+@keyframes deck-strike { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.deck-strike { transform-origin: left; animation: deck-strike var(--tk-motion-slow) var(--tk-ease-settle) both; }
+/* 光子在通道上一直飛;有 Eve 時前半段藍、被攔下後換成紅色重送 */
+@keyframes deck-fly { 0% { transform: translateX(0); opacity: 0; } 10%, 88% { opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
+.deck-fly { animation: deck-fly 2.4s linear infinite; }
+@keyframes deck-fly-a { 0% { transform: translateX(0); opacity: 0; } 5% { opacity: 1; } 45% { transform: translateX(50%); opacity: 1; } 50%, 100% { transform: translateX(50%); opacity: 0; } }
+@keyframes deck-fly-b { 0%, 50% { transform: translateX(50%); opacity: 0; } 55% { opacity: 1; } 95% { transform: translateX(100%); opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
+.deck-fly-a { animation: deck-fly-a 3s linear infinite; }
+.deck-fly-b { animation: deck-fly-b 3s linear infinite; }
+@keyframes deck-eve { 0%, 40%, 58%, 100% { transform: scale(1); } 48% { transform: scale(1.35); } }
+.deck-eve { animation: deck-eve 3s var(--tk-ease-snap) infinite; }
+/* 糾纏線流動 = 「還連著」 */
+@keyframes deck-thread { to { transform: translateX(22px); } }
+.deck-thread { animation: deck-thread 1.2s linear infinite; }
+/* 鎖:先抖,再裂開 */
+@keyframes deck-shake { 0%, 45%, 100% { transform: none; } 9% { transform: translateX(-5px); } 18% { transform: translateX(5px); } 27% { transform: translateX(-4px); } 36% { transform: translateX(4px); } }
+@keyframes deck-crack-l { 0%, 45% { transform: none; } 100% { transform: translate(-14px, 8px) rotate(-16deg); } }
+@keyframes deck-crack-r { 0%, 45% { transform: none; } 100% { transform: translate(14px, 8px) rotate(16deg); } }
+@keyframes deck-crack-up { 0%, 45% { transform: none; } 100% { transform: translateY(-12px) rotate(-25deg); } }
+.deck-shake { animation: deck-shake 1.1s ease-out both; }
+.deck-crack-l { animation: deck-crack-l 1.1s var(--tk-ease-snap) both; }
+.deck-crack-r { animation: deck-crack-r 1.1s var(--tk-ease-snap) both; }
+.deck-crack-up { animation: deck-crack-up 1.1s var(--tk-ease-snap) both; }
+/* 信封飛過去;終點的卡片彈出並晃一下 */
+@keyframes deck-travel { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; transform: translateX(calc(100% - 44px)); } 100% { opacity: 0; transform: translateX(calc(100% - 44px)); } }
+.deck-travel { animation: deck-travel 1.8s var(--tk-ease-travel) both; }
+@keyframes deck-alarm { 0% { opacity: 0; transform: scale(.92); } 60% { opacity: 1; transform: scale(1.015); } 100% { transform: none; } }
+.deck-alarm { animation: deck-alarm 900ms var(--tk-ease-snap) backwards; }
+/* 最後一頁的箭頭 */
+@keyframes deck-ping { from { transform: scale(1); opacity: .7; } to { transform: scale(2.6); opacity: 0; } }
+.deck-ping { animation: deck-ping 1.2s ease-out infinite; }
+@keyframes deck-nudge { 50% { transform: translateX(12px); } }
+.deck-nudge { display: inline-block; animation: deck-nudge 1.2s var(--tk-ease-settle) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="deck-"] { animation: none; }
+  .deck-fly, .deck-fly-a, .deck-fly-b, .deck-ping { display: none; }
+  .deck-dim { opacity: .35; }
+}
