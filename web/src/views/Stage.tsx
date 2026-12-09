@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { chainOf, phase } from "../lib/runView";
 import { PROTOCOL_VIEWS } from "../protocols";
 import { useEventStream } from "../lib/stream";
-import { fmt, ProtocolIntro, RoundTimeline, RuleSheet, S, StatTile } from "../ui";
+import { fmt, IntroDeck, RoundTimeline, RuleSheet, S, StatTile } from "../ui";
 import { themes } from "../ui/tokens";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, ProtocolSwitch, Rates, ResultTiles, useJson } from "./common";
 
@@ -113,8 +113,8 @@ export function Stage() {
       </header>
       <div className="grid min-h-0 flex-1 grid-cols-[1fr_auto] gap-5">
         {ph === "idle" ? (
-          // 還沒開始:輪播開場,讓觀眾先懂協定在做什麼
-          <div className="glass min-h-0 overflow-auto rounded-lg p-8 shadow-panel"><ProtocolIntro /></div>
+          // 還沒開始:開場簡報(一按換一頁),講完再開始 Demo
+          <div className="glass min-h-0 rounded-lg p-8 shadow-panel"><IntroDeck /></div>
         ) : (
         <div className="flex min-h-0 flex-col gap-4">
           {(ph === "done" || ph === "aborted") && <ResultTiles view={view} big />}
