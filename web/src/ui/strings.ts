@@ -1,4 +1,26 @@
 /** 所有介面文字(UI 規則 §5)。中文介面 + 英文術語並列。 */
+
+/** 抽屜「安全性 / 效率 / 比較」分頁的資料形狀:兩個協定同一個版面,差異只來自這份資料 */
+export interface ProtocolAnalysis {
+  sec: { cards: { title: string; lines: { k: "note" | "formula" | "faint" | "result"; v: string }[] }[]; src: string };
+  eff: { steps: { label: string; set: string; value: string }[]; note: string };
+  /** 論文原表照抄;ours = 本協定在 rows 裡的索引(標亮),-1 = 不標 */
+  cmp: { title: string; cols: string[]; rows: string[][]; ours: number; note: string | null }[];
+}
+
+/** 專題書面報告 §2.5 表 2.2(原表照錄):兩個協定共用,只差標亮哪一列 */
+const T22 = {
+  title: "表 2.2 相關協定與本研究之比較表",
+  cols: ["比較對象", "通訊架構與量子資源", "編碼或金鑰建立方式", "與本研究的關係"],
+  rows: [
+    ["Younes 等學者之協定 [14]", "三方架構,使用叢集態", "依據各方操作與量測關聯建立金鑰", "作為兩方架構調整與編碼表改良的比較對象"],
+    ["Yang 之協定 [15]", "兩方架構,使用貝爾態", "以前一次量測結果決定後續操作", "提供量測結果驅動之鏈式編碼設計依據"],
+    ["Lin 與 Liao 之協定 [16]", "兩方架構,使用單光子", "透過編碼與解碼鏈建立金鑰", "提供輕量化鏈式流程與公開資訊安排的比較依據"],
+    ["本研究之非鏈式協定", "兩方架構,使用四粒子叢集態", "根據操作紀錄、編碼表與量測結果建立金鑰", "著重粒子分配調整與量測結果的利用"],
+    ["本研究之鏈式協定", "兩方架構,使用四粒子叢集態", "結合前次量測結果、操作選擇與古典結果轉換", "探討叢集態量測關聯於鏈式編碼的應用"],
+  ],
+};
+
 export const S = {
   app: "輕量級量子金鑰分配 LQKD",
   role: { alice: "Alice", bob: "Bob", eve: "Eve", system: "系統" },
@@ -583,6 +605,134 @@ export const S = {
       { say: "剩下的 KEY 輪就是金鑰", sub: "沒被抽查的 KEY 輪依原順序串起來,就是雙方相同的原始金鑰;再經過協調、驗證、隱私放大,得到最終金鑰。" },
       { say: "如果 Eve 偷看呢?", sub: "Eve 在通道上測量再重送,會破壞糾纏,Alice 和 Bob 的結果就對不上。CHECK 錯誤率衝過門檻,協定直接中止,這次的金鑰作廢。" },
     ],
+  },
+  sheet: {
+    handle: "編碼表與鏈式規則",
+    open: "拉出編碼表與鏈式規則",
+    close: "收起",
+    note: "出自論文(Yang, Chiang, Kuo, 2026-11-28 版);表 1–3 的數值與 tests/ 裡的驗證一致",
+    now: "動畫正在演這一列",
+    nowRound: "第 {i} 輪對應這一列",
+    tabs: ["鏈式規則", "表 1 編碼表", "表 2 鏈式範例", "表 3 竊聽錯誤率"],
+    // 規則
+    resource: "量子資源(Eq. 1)",
+    gates: "閘的選擇(Eq. 4–7)",
+    gateCols: ["control bit", "Bob(qB1, qB2)", "Alice(qA1, qA2)"],
+    mapping: "Alice 的映射 R_s(Eq. 17–18)",
+    update: "鏈式更新(Eq. 26–28)",
+    updateBob: "Bob:這條鏈的 s ← b₁ ⊕ b₂",
+    updateAlice: "Alice:這條鏈的 s ← k₁ ⊕ k₂(用映射後的 K,不是測量結果)",
+    updateNote: "KEY 鏈與 CHECK 鏈各自更新;初始 s 由 Bob 秘密隨機選,傳完才公布",
+    rates: "錯誤率(Eq. 29–30)",
+    qc: "Q_C = CHECK 輪錯的位元數 ÷ (2 · n_C)",
+    qk: "Q_K = 抽查的 KEY 輪錯的位元數 ÷ (2 · ⌊n_K / 2⌋)",
+    // 表 1
+    t1: "表 1 · 同一條鏈、同一個 s 時,雙方的結果一一對應",
+    t1Cols: ["s", "Alice 測得 MR_A", "Bob 測得 MR_B", "K = R_s(MR_A)", "下一個 s"],
+    t1Note: "每一列機率都是 ¼;K 永遠等於 MR_B,所以雙方拿到同一組位元",
+    // 表 2
+    t2: "表 2 · 鏈式範例:s₁ = 0,Alice 依序測到 01, 01, 11, 00",
+    t2Cols: ["輪", "s", "MR_A", "K = R_s(MR_A)", "下一個 s = k₁⊕k₂"],
+    t2Note: "串起來 K = 10 11 01 00(Eq. 23);每一輪的 s 都由上一輪的 K 決定",
+    // 表 3
+    t3: "表 3 · Eve 攔下 qB1、qB2 做 Z 測量再重送",
+    t3Cols: ["(s_A, s_B)", "D_ZZ", "Q_ZZ", "D_Z,B1", "D_Z,B2"],
+    t3Note: "D = 區塊對不上的機率、Q = 位元錯誤率;ZZ = 兩顆都量,Z,B1 / Z,B2 = 只量一顆。任何設定下一致機率都 ≤ ½,所以一定被抓到",
+  },
+  // 抽屜後三個分頁:安全性、效率、與現有協定比較(專題書面報告 §2.5、§4.3、§4.4;原本在開場簡報 05dc321)
+  analysis: {
+    handle: "安全性與效率分析",
+    handleAll: "規則 · 安全性 · 效率",
+    open: "拉出安全性與效率分析",
+    tabs: ["安全性分析", "效率分析", "與現有協定比較"],
+    eff: {
+      def: "η = b / q",
+      defNote: "b = 扣除公開檢查後保留的共享位元;q = 全部使用的量子位元(Alice 保留 + 傳給 Bob)",
+      general: "η = (1 − α)(1 − β) / 2",
+      generalNote: "每組四粒子產生兩個候選位元;α = 第一次檢查公開的比例,β = 第二次檢查再公開的比例",
+      caveat: "尚未扣除資訊協調與隱私放大損耗,不等於最終安全金鑰率",
+      src: "專題書面報告 §4.4.1(Eq. 2、24,表 4.5)",
+    },
+    cmpSrc: "專題書面報告 §2.5 表 2.2、§4.4.3 表 4.7(原表照錄)",
+    byProtocol: {
+      cluster_dual_chain: {
+        sec: {
+          cards: [
+            { title: "攔截重送 (intercept-resend)", lines: [
+              { k: "note", v: "兩顆都攔、Z 量測後重送:每個 Check 回合偵測機率 1/2" },
+              { k: "formula", v: "P_D = 1 − (1/2)^c" },
+              { k: "note", v: "只攔一顆:平均每個 Check 回合 1/4" },
+              { k: "formula", v: "P_D = 1 − (3/4)^c" },
+              { k: "faint", v: "c = 受攻擊且被檢查的回合數;c = 10 時 1 − (1/2)^c ≈ 99.9%" },
+              { k: "result", v: "任何設定下 D_ZZ ≥ 1/2(見表 3)→ 竊聽一定在 CHECK 鏈留下錯誤" },
+            ] },
+            { title: "集體攻擊 (collective attack)", lines: [
+              { k: "formula", v: "U_E|0,E⟩ = a|0,e₀₀⟩ + b|1,e₀₁⟩" },
+              { k: "formula", v: "U_E|1,E⟩ = c|0,e₁₀⟩ + d|1,e₁₁⟩" },
+              { k: "note", v: "① 直接量測檢查的錯誤率 (|b|² + |c|²)/2 → 不被發現要 b = c = 0" },
+              { k: "note", v: "② H 後量測的表外機率 P_e = ‖a|e₀₀⟩ − d|e₁₁⟩‖²/4 → 還要 a|e₀₀⟩ = d|e₁₁⟩" },
+              { k: "result", v: "輔助態與叢集態完全解耦 → I(K:E) = 0" },
+            ] },
+          ],
+          src: "專題書面報告 §4.3(Eq. 14–20、22–23);表 3 數值與 tests/test_cluster_dual_chain_intercept.py 一致",
+        },
+        eff: {
+          steps: [
+            { label: "原始候選位元", set: "每組 4 顆 → 2 位元", value: "1/2" },
+            { label: "第一次檢查後", set: "α = 1/2", value: "1/4" },
+            { label: "兩階段檢查後", set: "α = β = 1/2", value: "1/8" },
+          ],
+          note: "鏈式先公開一半回合檢查,再公開剩餘候選金鑰的一半 → N/2 位元 ÷ 4N 量子位元",
+        },
+        cmp: [
+          { ...T22, ours: 4, note: null },
+          {
+            title: "表 4.7 鏈式相關協定的條件式資源比較",
+            cols: ["比較對象", "量子資源", "比較設定", "檢查後效率"],
+            rows: [
+              ["本研究鏈式協定", "四粒子叢集態", "全數製備粒子計入;兩階段各保留一半", "1/8"],
+              ["Yang 之鏈式協定", "貝爾態", "在此比較設定下,兩階段各保留一半", "1/8"],
+              ["Lin 與 Liao 之鏈式協定", "單光子", "每顆發送光子計入;一半用於檢查", "1/2"],
+            ],
+            ours: 0,
+            note: "這些數值反映各列所示的不同抽樣與資源條件,不能直接視為相同安全參數下的最終金鑰率",
+          },
+        ],
+      },
+      case_chart: {
+        sec: {
+          cards: [
+            { title: "攔截重送 (intercept-resend)", lines: [
+              { k: "note", v: "不可複製定理 → Eve 重送的粒子經 Bob 操作後,只有 1/2 機率出現正確結果;一半粒子拿來檢查" },
+              { k: "formula", v: "P_detected = 1 − (1/2)^(n/2)" },
+              { k: "faint", v: "n = 投入粒子數" },
+              { k: "result", v: "n → ∞ 時 P_detected → 1" },
+            ] },
+            { title: "集體攻擊 (collective attack)", lines: [
+              { k: "note", v: "Eve 對 S1、S2 與輔助粒子 |E⟩ 施加 U_E;要不被發現,必須滿足:" },
+              { k: "formula", v: "U_E(|00⟩|e′⟩) = a₀|00⟩|e₀₀⟩ + a₁|01⟩|e₀₁⟩ + a₂|10⟩|e₁₀⟩ + a₃|11⟩|e₁₁⟩" },
+              { k: "faint", v: "|01⟩、|10⟩、|11⟩ 同理(係數 b、c、d)" },
+              { k: "formula", v: "a₁ = a₂ = a₃ = b₀ = b₂ = b₃ = c₀ = c₁ = c₃ = d₀ = d₁ = d₂ = 0" },
+              { k: "result", v: "四種案例(含貝爾量測的 16 個輔助向量)都展開後:|A⟩ = |B⟩ = |C⟩ = |D⟩ = |F⟩ → |Ψ′⟩ = |C⟩ ⊗ |F⟩,I(K:E) = 0" },
+            ] },
+            { title: "木馬攻擊 (Trojan horse)", lines: [
+              { k: "note", v: "單向傳輸,探測光子回不到 Eve 手上 → 兩種木馬攻擊都沒有回收路徑" },
+            ] },
+          ],
+          src: "專題書面報告 §4.3.1–4.3.3(Eq. 4–13、21);references/submitt.docx",
+        },
+        eff: {
+          steps: [
+            { label: "原始候選位元", set: "每組 4 顆 → 2 位元", value: "1/2" },
+            { label: "一次檢查後", set: "α = 1/2、β = 0", value: "1/4" },
+          ],
+          note: "非鏈式以一半回合做一次檢查;1/4 與 1/8 的差異來自抽樣安排,α、β 相同時兩者效率相同",
+        },
+        cmp: [
+          { ...T22, ours: 3, note: null },
+        ],
+      },
+    } as Record<string, ProtocolAnalysis>,
   },
   packet: {
     open: "打開封包 #{i}",
