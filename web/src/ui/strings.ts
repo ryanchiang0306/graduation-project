@@ -119,6 +119,15 @@ export const S = {
     hBad: "有連線沒接上,先別開始",
   },
   eve: {
+    channel: "即時量子通道",
+    atEve: "封包抵達 Eve · 等待決定",
+    blocked: "封包已丟棄 · 不會送往 Bob",
+    resent: "測量後重送 → Bob",
+    forwarded: "封包放行 → Bob",
+    diagram: "光點代表量子封包的傳輸示意，不顯示未知量子態。",
+    attackHelp: "放行：不干預。測量重送：選 Z / X 基底攔截測量。丟棄：阻斷本輪傳輸。",
+    back: "返回攻擊選擇",
+
     title: "你是竊聽者 Eve",
     audience: "觀眾模式 — 主持人暫時關掉了 Eve,現在只能看",
     control: "大家都能按,截止前最後一個按的算數",
