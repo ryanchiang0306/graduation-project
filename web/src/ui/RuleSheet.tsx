@@ -98,7 +98,7 @@ export function RuleSheet({ open, onToggle, focus = NONE, nowLabel = S.sheet.now
 
   if (names.length === 0) return null;
   const kind = tab < nRules ? tab : tab - nRules + 4;   // 0–3 規則與表、4 安全性、5 效率、6 比較
-  const note = !an || kind < 4 ? S.sheet.note : kind === 4 ? an.sec.src : kind === 5 ? S.analysis.eff.src : an.cmpSrc;
+  const note = !an || kind < 4 ? S.sheet.note : kind === 4 ? an.sec.src : kind === 5 ? an.eff.src : an.cmpSrc;
   return (
     <div className={`${fixed ? "fixed inset-x-3 z-30" : "absolute inset-x-6 z-10"} bottom-0 flex flex-col items-center transition-transform duration-[var(--tk-motion-slow)] ease-[var(--tk-ease-settle)] motion-reduce:transition-none ${
       open ? "translate-y-0" : "translate-y-[calc(100%-2.25rem)]"}`}>
@@ -240,7 +240,7 @@ function Table3() {
   );
 }
 
-// ---- 安全性 / 效率 / 比較(內容來自 strings.ts,出處是專題書面報告) --------------
+// ---- 安全性 / 效率 / 比較(內容來自 strings.ts,出處是兩篇論文) --------------
 const LINE: Record<ProtocolAnalysis["sec"]["cards"][number]["lines"][number]["k"], string> = {
   note: "text-lg text-fg-muted",
   formula: "font-mono text-xl font-bold",
@@ -266,10 +266,10 @@ function Efficiency({ a }: { a: ProtocolAnalysis }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 lg:grid-cols-2">
-        {([[e.def, e.defNote], [e.general, e.generalNote]] as const).map(([f, n]) => (
-          <div key={f} className="flex flex-col gap-2 rounded-md border border-line bg-bg-base/60 p-4">
-            <span className="font-mono text-2xl font-bold text-gradient">{f}</span>
-            <span className="text-base text-fg-muted">{n}</span>
+        {a.eff.defs.map((d) => (
+          <div key={d.f} className="flex flex-col gap-2 rounded-md border border-line bg-bg-base/60 p-4">
+            <span className="font-mono text-2xl font-bold text-gradient">{d.f}</span>
+            <span className="text-base text-fg-muted">{d.note}</span>
           </div>
         ))}
       </div>

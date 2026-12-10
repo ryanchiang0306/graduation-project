@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Channel, CountUp, DeckTitle, Node, RunnerDot, STAGGER, useFlowWalker } from "../deck/deckFx";
 import "../deck/deck.css";
-import { fmt, PAPER_T2, S } from "../ui/strings";
+import { fmt, PAPER_T2, PAPER_T5, S } from "../ui/strings";
 
 /**
  * Demo 流程頁:監控畫面依序走七步(鏈式協定介紹 → 效能與安全性 → Demo → 編碼表協定同樣三步 → 專題總結)。
@@ -188,10 +188,10 @@ function StepsSlide({ steps, aside }: { steps: readonly { who: string; t: string
   );
 }
 
-/** 與現有協定比較:論文 Table 2(協定當欄),項目逐列出現,「本研究」那一欄標成重點 */
-function CmpSlide() {
-  const t = PAPER_T2;
+/** 與現有協定比較:各協定論文的比較表(協定當欄),項目逐列出現,「本研究」那一欄標成重點 */
+function CmpSlide({ t }: { t: typeof PAPER_T2 | typeof PAPER_T5 }) {
   const hi = (n: number) => (n === t.oursCol ? "bg-accent/10 font-bold text-accent" : "");
+  const pad = t.rows.length > 8 ? "py-1" : "py-2";   // 列多(Table 5 有 11 列)就壓縮行距,說明與出處才不會被切掉
   return (
     <div className="flex flex-col gap-5">
       <In i={0} className="text-lg font-bold text-fg-muted">{t.title}</In>
@@ -204,7 +204,7 @@ function CmpSlide() {
         <tbody>
           {t.rows.map((r, k) => (
             <tr key={r[0]} className="deck-in border-b border-line/60" style={delay(k + 2)}>
-              {r.map((c, n) => <td key={n} className={`px-3 py-2 ${n === 0 ? "font-bold" : hi(n)}`}>{c}</td>)}
+              {r.map((c, n) => <td key={n} className={`px-3 ${pad} ${n === 0 ? "font-bold" : hi(n)}`}>{c}</td>)}
             </tr>
           ))}
         </tbody>
@@ -215,20 +215,20 @@ function CmpSlide() {
   );
 }
 
-/** 效率:定義兩條公式 → 原始 1/2 一路檢查到最後的效率,長條跟著縮短(書面報告 §4.4.1) */
-function EffSlide({ steps, note }: { steps: readonly { label: string; set: string; frac: number; value: string }[]; note: string }) {
-  const e = P.eff;
+/** 效率:該協定論文的兩條定義 → 原始 1/2 一路檢查到最後的效率,長條跟著縮短 */
+function EffSlide({ id }: { id: "cluster_dual_chain" | "case_chart" }) {
+  const e = S.analysis.byProtocol[id].eff;
+  const steps = e.steps.map((st) => { const [n, d] = st.value.split("/").map(Number); return { ...st, frac: n / d }; });
+  const note = e.note;
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-2 gap-6">
-        <In i={1}><Card className="h-full">
-          <Formula big>{e.def}</Formula>
-          <div className="mt-1 text-base text-fg-muted">{e.defNote}</div>
-        </Card></In>
-        <In i={2}><Card className="h-full">
-          <Formula big>{e.general}</Formula>
-          <div className="mt-1 text-base text-fg-muted">{e.generalNote}</div>
-        </Card></In>
+        {e.defs.map((d, k) => (
+          <In key={d.f} i={k + 1}><Card className="h-full">
+            <Formula big>{d.f}</Formula>
+            <div className="mt-1 text-base text-fg-muted">{d.note}</div>
+          </Card></In>
+        ))}
       </div>
       <div className="flex items-stretch gap-4">
         {steps.map((st, k) => (
@@ -248,7 +248,7 @@ function EffSlide({ steps, note }: { steps: readonly { label: string; set: strin
         ))}
       </div>
       <In i={10} className="text-lg">{note}</In>
-      <div className="deck-alarm text-lg font-bold text-state-warn" style={delay(11)}>{e.caveat}</div>
+      <div className="deck-alarm text-lg font-bold text-state-warn" style={delay(11)}>{S.analysis.eff.caveat}</div>
       <In i={12}><Src>{e.src}</Src></In>
     </div>
   );
@@ -312,13 +312,9 @@ export const FLOW_PAGES: FlowPage[] = [
   },
   {
     step: 1, title: P.eff.titleA,
-    body: <EffSlide note={P.eff.noteA} steps={[
-      { label: P.eff.raw, set: P.eff.rawSet, frac: 1 / 2, value: "1/2" },
-      { label: P.eff.afterA1, set: P.eff.afterA1Set, frac: 1 / 4, value: "1/4" },
-      { label: P.eff.afterA2, set: P.eff.afterA2Set, frac: 1 / 8, value: "1/8" },
-    ]} />,
+    body: <EffSlide id="cluster_dual_chain" />,
   },
-  { step: 1, title: P.cmp.titleA, body: <CmpSlide /> },
+  { step: 1, title: P.cmp.titleA, body: <CmpSlide t={PAPER_T5} /> },
   { step: 2, demo: "cluster_dual_chain" },
   // ---- 協定 B
   {
@@ -378,12 +374,9 @@ export const FLOW_PAGES: FlowPage[] = [
   },
   {
     step: 4, title: P.eff.titleB,
-    body: <EffSlide note={P.eff.noteB} steps={[
-      { label: P.eff.raw, set: P.eff.rawSet, frac: 1 / 2, value: "1/2" },
-      { label: P.eff.afterB, set: P.eff.afterBSet, frac: 1 / 4, value: "1/4" },
-    ]} />,
+    body: <EffSlide id="case_chart" />,
   },
-  { step: 4, title: P.cmp.titleB, body: <CmpSlide /> },
+  { step: 4, title: P.cmp.titleB, body: <CmpSlide t={PAPER_T2} /> },
   { step: 5, demo: "case_chart" },
   {
     step: 6, title: P.sum.title,
