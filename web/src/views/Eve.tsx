@@ -4,6 +4,7 @@ import { phase } from "../lib/runView";
 import { useEventStream, wsUrl } from "../lib/stream";
 import type { Basis, Bit } from "../lib/types";
 import { fmt, S } from "../ui";
+import { BriefingOverlay } from "./common";
 
 type Offer = { run_id: string; round: number; deadline: number; control: boolean };
 type Result = { round: number; outcome: Bit[] | null; note: string };
@@ -83,6 +84,7 @@ export function Eve() {
 
   return (
     <div className="mx-auto flex min-h-full max-w-md flex-col gap-4 p-4 text-lg">
+      <BriefingOverlay url="/api/info" />
       {!control && <div className="rounded-md bg-state-warn p-3 text-center font-bold text-bg-base">{S.eve.audience}</div>}
       {!online && <div className="rounded-md bg-state-danger p-3 text-center font-bold text-bg-base">{S.eve.disconnected}</div>}
       <h1 className="text-center text-2xl font-bold text-actor-eve">{S.eve.title}</h1>

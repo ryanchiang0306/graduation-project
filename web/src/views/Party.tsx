@@ -9,7 +9,7 @@ import {
   STORY_PACE_MS, usePaced, useReducedMotion,
 } from "../ui";
 import { PartyPixel } from "./PartyPixel";
-import { ConnDot, PausedBadge, protocolIds, Rates, ResultTiles, useJson } from "./common";
+import { BriefingOverlay, ConnDot, PausedBadge, protocolIds, Rates, ResultTiles, useJson } from "./common";
 
 export type Pace = { delay_ms: number; paused: boolean; step?: boolean };
 export type Status = { role: string; running: boolean; progress: number; protocols: string[];
@@ -191,9 +191,14 @@ export function Party({ role }: { role: "alice" | "bob" }) {
     setMode(m);
     try { localStorage.setItem(VIEW_KEY, m); } catch { /* 私密模式 */ }
   };
-  return mode === "pixel"
-    ? <PartyPixel role={role} onDashboard={() => pick("dash")} />
-    : <PartyDashboard role={role} onPixel={() => pick("pixel")} />;
+  return (
+    <>
+      {mode === "pixel"
+        ? <PartyPixel role={role} onDashboard={() => pick("dash")} />
+        : <PartyDashboard role={role} onPixel={() => pick("pixel")} />}
+      <BriefingOverlay url="/api/status" />
+    </>
+  );
 }
 
 function PartyDashboard({ role, onPixel }: { role: "alice" | "bob"; onPixel: () => void }) {

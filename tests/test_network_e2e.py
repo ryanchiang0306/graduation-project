@@ -214,6 +214,25 @@ def test_api_pace_validates_and_reports(deployment):
     httpx.post(f"{base}/api/pace", json={"delay_ms": 0}, trust_env=False)
 
 
+def test_briefing_flag_reaches_alice_and_bob_and_sticks(deployment):
+    """監控畫面在說明頁 → Channel /api/info 與 Alice / Bob 的 status 都帶 briefing;
+    留到改報 on:false 為止(不靠續報)。"""
+    alice, bob = deployment["alice"], deployment["bob"]
+    stage = f"http://127.0.0.1:{deployment['channel']}"
+    base = f"http://127.0.0.1:{deployment['alice_port']}"
+    info = lambda: httpx.get(f"{stage}/api/info", trust_env=False).json()["briefing"]      # noqa: E731
+    status = lambda: httpx.get(f"{base}/api/status", trust_env=False).json()["briefing"]   # noqa: E731
+    assert info() is False and status() is False and bob.status()["briefing"] is False
+    for bad in ({}, {"on": 1}, {"on": "yes"}):
+        assert httpx.post(f"{stage}/api/briefing", json=bad, trust_env=False).status_code == 400, bad
+    for _ in range(2):   # 說明頁 → Demo 步驟 → 再回說明頁
+        assert httpx.post(f"{stage}/api/briefing", json={"on": True}, trust_env=False).status_code == 200
+        assert info() is True and status() is True and bob.status()["briefing"] is True
+        assert alice.status()["briefing"] is True
+        httpx.post(f"{stage}/api/briefing", json={"on": False}, trust_env=False)
+        assert info() is False and status() is False and bob.status()["briefing"] is False
+
+
 def test_protocol_switch_shared_by_stage_and_alice(deployment):
     """Stage(Channel)與 Alice 畫面點標題切換的是同一個選擇;/api/run 不帶協定就跑選到的那個。"""
     alice, bob = deployment["alice"], deployment["bob"]

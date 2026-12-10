@@ -600,6 +600,8 @@ export const S = {
     raw: "看原始 JSON(依 packet.sent 事件還原)",
     close: "關閉",
   },
+  // 投影的監控畫面停在說明頁時,Alice / Bob / 手機蓋上這一句
+  briefing: { title: "Demo 說明進行中", sub: "請看投影畫面;Demo 開始後這裡會自動恢復", dismiss: "先關掉" },
   conn: { online: "已連線", offline: "連線中斷" },
   log: { show: "展開", hide: "收起", empty: "還沒有事件" },
   // 協定專屬文字也集中在這裡(UI 規則 §5)

@@ -80,6 +80,27 @@ export function Monitor() {
     return () => window.removeEventListener("keydown", onKey);
   }, [go, page]);
   const onDemo = flow.demo !== undefined;
+  // 停在說明頁時告訴 Channel(Alice / Bob / 手機顯示「Demo 說明進行中」)。狀態留在 Channel,到這裡改報為止;
+  // 每 3 秒重報只是保險(Channel 重開時補上),不能靠它維持:背景分頁的計時器會被瀏覽器降速或凍結。
+  // 這個分頁關掉時報 on:false,其他畫面不會卡住
+  useEffect(() => {
+    const send = (on: boolean) => void fetch("/api/briefing", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ on }), keepalive: true,
+    }).catch(() => null);
+    send(!onDemo);
+    const t = window.setInterval(() => send(!onDemo), 3000);
+    const onShow = () => { if (!document.hidden) send(!onDemo); };
+    const onHide = () => { if (!onDemo) send(false); };
+    document.addEventListener("visibilitychange", onShow);
+    window.addEventListener("pagehide", onHide);
+    window.addEventListener("pageshow", onShow);
+    return () => {
+      window.clearInterval(t);
+      document.removeEventListener("visibilitychange", onShow);
+      window.removeEventListener("pagehide", onHide);
+      window.removeEventListener("pageshow", onShow);
+    };
+  }, [onDemo]);
 
   return (
     <div className="flex h-full flex-col gap-3 p-4 pb-9">

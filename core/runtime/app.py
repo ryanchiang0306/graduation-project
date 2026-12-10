@@ -103,12 +103,16 @@ class PartyService:
     def _channel_http(self) -> str:
         return self.channel_url.replace("ws://", "http://", 1)
 
-    def selected_protocol(self) -> str | None:
+    def _channel_info(self) -> dict[str, Any]:
         try:
             r = httpx.get(f"{self._channel_http()}/api/info", timeout=1.0, trust_env=False)
-            pid = r.json().get("selected")
+            data = r.json()
         except (httpx.HTTPError, ValueError):
-            return None
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def selected_protocol(self, info: dict[str, Any] | None = None) -> str | None:
+        pid = (self._channel_info() if info is None else info).get("selected")
         return pid if pid in self.protocols else None
 
     def select_protocol(self, pid: str) -> bool:
@@ -168,9 +172,12 @@ class PartyService:
         if self.last is not None:
             last = {k: v for k, v in asdict(self.last).items() if k != "key"}
             last["key_length"] = len(self.last.key) if self.last.key else 0
+        info = self._channel_info()
         return {"role": self.role, "running": self.busy.locked(), "progress": self.progress,
                 "protocols": sorted(self.protocols), "last": last,
-                "selected": self.selected_protocol() if self.role == "alice" else None,
+                "selected": self.selected_protocol(info) if self.role == "alice" else None,
+                # 投影的監控畫面正在說明頁:這台顯示「Demo 說明進行中」(連不到 Channel 當作沒有)
+                "briefing": info.get("briefing") is True,
                 "pace": self.pacer.to_json() if self.role == "alice" else None,
                 "view": self.view if self.role == "alice" else None}
 
