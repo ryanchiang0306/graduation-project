@@ -258,7 +258,8 @@ const ClusterNote = (
 
 function SecA() {
   return (
-    <div className="grid h-full grid-cols-[1fr_1.05fr] gap-6">
+    <FitBox>
+    <div className="grid grid-cols-[1fr_1.05fr] items-start gap-6">
       <div className="flex flex-col gap-2">
         <In i={1} className="text-lg">{P.secA.fig}</In>
         <In i={1} className="flex gap-6 text-base text-fg-muted">
@@ -275,7 +276,7 @@ function SecA() {
           </In>
         ))}
         <div className="deck-alarm text-xl font-bold text-state-ok" style={delay(8)}>{P.secA.claim}</div>
-        <In i={15} className="mt-auto"><Card className="!p-3">
+        <In i={15} className="mt-2"><Card className="!p-3">
           <div className="text-lg font-bold">{P.secA.ca}</div>
           <div className="font-mono text-base">{P.secA.caOp}</div>
           <div className="text-base text-fg-muted">① {P.secA.caStep1}　② {P.secA.caStep2}</div>
@@ -285,7 +286,7 @@ function SecA() {
       <div className="flex flex-col gap-3">
         <In i={9}><Card className="border-state-ok/60 shadow-glow">
           <div className="text-xl font-bold">{P.secA.curve}</div>
-          <div className="mx-auto max-w-[600px]"><DetectCurve i={10} id="deck-curve-a" f={(n) => 1 - 2 ** (-0.75 * n)} nmax={16} ticks={[0, 4, 8, 12, 16]}
+          <div className="mx-auto max-w-[520px]"><DetectCurve i={10} id="deck-curve-a" f={(n) => 1 - 2 ** (-0.75 * n)} nmax={16} ticks={[0, 4, 8, 12, 16]}
                        axis={P.secA.curveAxis} label={P.secA.curve} /></div>
           <div className="text-base text-fg-muted">{P.secA.curveNote}</div>
         </Card></In>
@@ -302,6 +303,7 @@ function SecA() {
         <In i={16}><Src>{P.secA.src}</Src></In>
       </div>
     </div>
+    </FitBox>
   );
 }
 
