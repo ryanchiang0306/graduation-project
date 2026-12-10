@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
@@ -38,9 +38,9 @@ from .relay import ChannelCore
 from .tap import EveTap
 
 
-def _same_machine(ws: WebSocket) -> bool:
-    """teach 串流:連線來自 Channel 這台機器自己(本機迴路,或用本機的內網 IP 連自己)。
-    手機、PC2 的瀏覽器連不到,raw key 不會流到投影機以外的地方。"""
+def _same_machine(ws: WebSocket | Request) -> bool:
+    """teach 串流與 Demo 控制:連線來自 Channel 這台機器自己(本機迴路,或用本機的內網 IP 連自己)。
+    手機、PC2 的瀏覽器連不到:raw key 不會流到投影機以外的地方,觀眾也按不到開始/暫停。"""
     client = ws.client.host if ws.client else ""
     if client in ("127.0.0.1", "::1", "localhost"):
         return True
@@ -319,6 +319,38 @@ def create_app(
                              "bob": peers["bob"].ws is not None,
                              "substrate": substrate_ok(),
                              "phones": tap.phones(), "eve_enabled": tap.enabled})
+
+    # ---- Demo 控制(開始、速度、暫停、逐輪):2026-12-10 起全部在投影的監控畫面按。
+    # run 由 Alice 程式發起,這裡原封不動轉給同一台的 Alice(info["alice_url"]);只准本機呼叫。
+    # 不是協定步驟、不進事件串流;Alice 的 /api/status 本來就不含金鑰
+    alice_url = (info or {}).get("alice_url")
+
+    async def to_alice(method: str, path: str, request: Request) -> JSONResponse:
+        if not _same_machine(request):
+            return JSONResponse({"ok": False, "error": "只能在 Channel 這台電腦操作"}, status_code=403)
+        if not alice_url:
+            return JSONResponse({"ok": False, "error": "Channel 不知道 Alice 在哪(缺 alice_url)"},
+                                status_code=503)
+        body = await request.body() if method == "POST" else None
+        try:
+            async with httpx.AsyncClient(trust_env=False, timeout=3.0) as c:
+                r = await c.request(method, f"{alice_url}{path}", content=body,
+                                    headers={"Content-Type": "application/json"})
+            return JSONResponse(r.json(), status_code=r.status_code)
+        except (httpx.HTTPError, ValueError):
+            return JSONResponse({"ok": False, "error": "連不到 Alice"}, status_code=502)
+
+    @app.get("/api/control")
+    async def api_control(request: Request) -> JSONResponse:
+        return await to_alice("GET", "/api/status", request)
+
+    @app.post("/api/run")
+    async def api_run(request: Request) -> JSONResponse:
+        return await to_alice("POST", "/api/run", request)
+
+    @app.post("/api/pace")
+    async def api_pace(request: Request) -> JSONResponse:
+        return await to_alice("POST", "/api/pace", request)
 
     @app.post("/api/protocol")
     def api_protocol(body: dict | None = None) -> JSONResponse:

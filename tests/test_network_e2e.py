@@ -72,7 +72,8 @@ def deployment():
     with _Server(substrate_app(Substrate(REGISTRY), tokens), sp), \
          _Server(channel_app(core, {"alice": "c-alice", "bob": "c-bob"},
                              {"eve_url": "x", "protocols": sorted(protos),
-                              "substrate_url": f"http://127.0.0.1:{sp}"}), cp):
+                              "substrate_url": f"http://127.0.0.1:{sp}",
+                              "alice_url": f"http://127.0.0.1:{ap}"}), cp):
         bob = PartyService("bob", env, protos, timeout=20)
         alice = PartyService("alice", env, protos, timeout=20)
         threading.Thread(target=bob.serve_forever, daemon=True).start()
@@ -272,3 +273,24 @@ def test_health_and_eve_switch(deployment):
     assert r.status_code == 200
     assert httpx.get(f"{base}/api/health", trust_env=False).json()["eve_enabled"] is False
     assert httpx.post(f"{base}/api/eve", json={"enabled": "no"}, trust_env=False).status_code == 400
+
+
+def test_monitor_controls_forward_to_alice(deployment):
+    """Demo 控制都在監控畫面(Channel):/api/control、/api/pace、/api/run 原封不動轉給 Alice。"""
+    alice, bob = deployment["alice"], deployment["bob"]
+    stage = f"http://127.0.0.1:{deployment['channel']}"
+    st = httpx.get(f"{stage}/api/control", trust_env=False).json()
+    assert st["role"] == "alice" and st["running"] is False and "key" not in (st["last"] or {})
+    assert httpx.post(f"{stage}/api/pace", json={"delay_ms": -1}, trust_env=False).status_code == 400
+    r = httpx.post(f"{stage}/api/pace", json={"delay_ms": 1500}, trust_env=False)
+    assert r.status_code == 200 and r.json()["pace"]["delay_ms"] == 1500
+    httpx.post(f"{stage}/api/pace", json={"delay_ms": 0}, trust_env=False)
+    r = httpx.post(f"{stage}/api/run", json={"protocol": "cluster_dual_chain", "rounds_n": 64},
+                   trust_env=False)
+    assert r.status_code == 200 and r.json()["ok"]
+    _wait_done(alice, bob)
+    assert alice.last is not None and alice.last.status == "ok", alice.last
+    # 回看哪一輪:監控畫面直接改 Channel,Alice 的 status 跟著 Channel
+    rid = httpx.get(f"{stage}/api/info", trust_env=False).json()["run_id"]
+    httpx.post(f"{stage}/api/view", json={"run_id": rid, "round": 3}, trust_env=False)
+    assert httpx.get(f"{stage}/api/control", trust_env=False).json()["view"] == {"run_id": rid, "round": 3}

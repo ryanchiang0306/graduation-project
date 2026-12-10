@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { PROTOCOL_VIEWS } from "../protocols";
-import { chainOf, phase, type RoundView } from "../lib/runView";
+import { chainOf, type RoundView } from "../lib/runView";
 import { useEventStream } from "../lib/stream";
 import type { Bit } from "../lib/types";
 import {
@@ -75,10 +75,15 @@ function SideDetail({ r, who, chained }: { r: RoundView | null; who: "alice" | "
   );
 }
 
-export function StartControl({ status, transmitting, protocol, latest = 0, viewing }: {
+/**
+ * Demo 控制列(一鍵模式、輪數、速度、暫停、逐輪、開始)。2026-12-10 起只放在投影的監控畫面:
+ * 那邊的 /api/run、/api/pace 由 Channel 轉給 Alice,/api/eve、/api/view 是 Channel 自己的。
+ */
+export function StartControl({ status, transmitting, protocol, latest = 0, viewing, className = "ml-auto flex items-center gap-2" }: {
   status: Status | null; transmitting: boolean; protocol: string;
   latest?: number;          // 已經送到第幾輪
   viewing?: ViewRound;      // 暫停時回看哪一輪
+  className?: string;
 }) {
   const [n, setN] = useState("1024");
   const [delay, setDelay] = useState<number>(S.control.speeds[1].ms);
@@ -135,7 +140,7 @@ export function StartControl({ status, transmitting, protocol, latest = 0, viewi
   const fast = S.control.speeds[0].ms;
 
   return (
-    <div className="ml-auto flex items-center gap-2">
+    <div className={className}>
       <span className="text-sm text-fg-muted">{S.control.modes}</span>
       <button type="button" disabled={running} title={S.control.modeTeachHint}
               className="rounded-full border border-line px-3 py-0.5 text-sm font-bold text-fg-muted hover:text-fg-primary disabled:opacity-40"
@@ -209,7 +214,6 @@ function PartyDashboard({ role, onPixel }: { role: "alice" | "bob"; onPixel: () 
   const ids = protocolIds(status?.protocols);
   // 選擇存在 Channel(Stage 投影畫面也能切換);點了先樂觀顯示,等 /api/status 帶回新值
   const chosen = status?.selected ?? view.protocol ?? (ids.includes("cluster_dual_chain") ? "cluster_dual_chain" : ids[0] ?? "cluster_dual_chain");
-  const viewing = useViewRound(status, view.runId, view.paused);
   const pv = PROTOCOL_VIEWS[view.started ? view.protocol ?? chosen : chosen];
   const chained = pv?.chained ?? true;
   const title = view.started && view.protocol === chosen ? view.started.spec.display_name_zh
@@ -247,8 +251,7 @@ function PartyDashboard({ role, onPixel }: { role: "alice" | "bob"; onPixel: () 
         {n > 0 && <span className="rounded-full border border-accent/50 bg-accent/10 px-3 py-0.5 font-mono text-accent">{fmt(S.header.round, { i: view.currentRound, n })}</span>}
         {view.paused && <PausedBadge />}
         <ConnDot online={online} />
-        {role === "alice" && <StartControl status={status} transmitting={phase(view) === "transmit"} protocol={chosen}
-                                           latest={view.currentRound} viewing={viewing} />}
+        {role === "alice" && <span className="ml-auto text-sm text-fg-faint">{S.control.onMonitor}</span>}
         <button type="button" title={S.px.viewHint} onClick={onPixel}
                 className={`${role === "alice" ? "" : "ml-auto"} rounded-full border border-line px-3 py-0.5 text-sm text-fg-muted hover:text-fg-primary`}>
           {S.px.viewPixel}

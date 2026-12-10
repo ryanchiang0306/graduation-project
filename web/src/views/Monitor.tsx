@@ -9,6 +9,7 @@ import { EveSwitch, HealthLights, type Health, type Info, eveUrl, Qr } from "./S
 import { NowBox } from "./PartyPixel";
 import { mailContent, screenLines, useMonitorBeats } from "./pixelBeats";
 import { ChainExplain } from "./ChainExplain";
+import { StartControl, type Status, useViewRound } from "./Party";
 
 /**
  * 監控畫面 = Demo 投影畫面(Channel 的 / 與 /monitor;舊版 Stage 留在 /stage):
@@ -21,8 +22,13 @@ export function Monitor() {
   const { view, online, teach } = useEventStream("teach");
   const health = useJson<Health>("/api/health", 2000);
   const info = useJson<Info>("/api/info", 700);   // 快一點:暫停時 Alice 按上一輪/下一輪,這裡要跟上
+  // Demo 控制全部在這裡:Alice 的狀態(running、節奏、回看哪一輪)經 Channel 轉來,只准本機
+  const ctl = useJson<Status>("/api/control", 1000);
+  const viewing = useViewRound(ctl, view.runId, view.paused);
   const [sheet, setSheet] = useState(false);
-  const focus = view.paused && info?.run_id === view.runId ? info?.view_round ?? null : null;
+  const [side, setSide] = useState(false);
+  const allOk = !!health && health.substrate && health.alice && health.bob;
+  const focus = view.paused ? viewing.round : null;
   const beats = useMonitorBeats(view, focus);
   const a = screenLines(view, "alice");
   const b = screenLines(view, "bob");
@@ -52,7 +58,7 @@ export function Monitor() {
   }, []);
 
   return (
-    <div className="mon-floor flex h-full flex-col gap-3 p-4 pb-14">
+    <div className="mon-floor flex h-full flex-col gap-3 p-4 pb-14 pr-20">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-1">
         <button type="button" onClick={switchProtocol} disabled={busy} title={S.teach.pick}
                 className="text-left text-4xl font-bold hover:text-accent disabled:hover:text-fg-primary">
@@ -61,9 +67,11 @@ export function Monitor() {
         {view.paused && <PausedBadge large />}
         {focus && <span className="font-pixel-zh text-state-warn">{fmt(S.control.viewing, { i: focus })}</span>}
         <span className="ml-auto"><ConnDot online={online} /></span>
+        <StartControl status={ctl} transmitting={ph === "transmit"} protocol={chosen} latest={view.currentRound}
+                      viewing={viewing} className="flex w-full flex-wrap items-center gap-x-3 gap-y-2" />
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-4">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4">
         <div className="flex min-h-0 min-w-0 flex-col gap-3">
           <PxBox className="grid shrink-0 grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-8 px-8 py-4">
             <div className="flex min-w-0 flex-col gap-3">
@@ -106,11 +114,21 @@ export function Monitor() {
             <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-fg-muted">{S.px.classical}</span>
           </PxBox>
         </div>
-        <aside className="glass flex w-80 flex-col items-center gap-3 self-start rounded-lg p-4 shadow-glow">
-          <div className="text-center font-bold text-actor-eve">{S.stage.scan}</div>
-          <Qr url={eveUrl(info)} className="w-60" />
+      </div>
+      {/* 右邊拉出:QR、Eve 開關、連線自檢。收起時只剩把手;把手上的燈 = 連線自檢有沒有全綠 */}
+      <div className={`fixed inset-y-0 right-0 z-40 flex items-center transition-transform duration-300 ${
+        side ? "translate-x-0" : "translate-x-[calc(100%-3.5rem)]"}`}>
+        <button type="button" onClick={() => setSide((x) => !x)} aria-expanded={side}
+                className="flex w-14 flex-col items-center gap-3 rounded-l-lg bg-bg-raised border border-r-0 border-actor-eve/60 py-6 font-bold text-actor-eve shadow-glow">
+          <span aria-hidden className={allOk ? "text-state-ok" : "text-state-danger"}>●</span>
+          <span className="[writing-mode:vertical-rl]">{side ? S.stage.drawerClose : S.stage.drawerOpen}</span>
+        </button>
+        <aside className="flex h-full w-[32rem] bg-bg-base flex-col items-center justify-center gap-5 overflow-y-auto border-l border-line p-6 shadow-glow">
+          <span className="text-center text-4xl font-bold text-actor-eve">{S.stage.scan}</span>
+          <Qr url={eveUrl(info)} className="w-80" />
+          <span className="break-all text-center font-mono text-fg-muted">{eveUrl(info)}</span>
           <EveSwitch enabled={health?.eve_enabled ?? null} />
-          {!busy && <HealthLights h={health} />}
+          <HealthLights h={health} />
         </aside>
       </div>
       {/* 底部上拉:編碼表、鏈式規則、安全性與效率 */}

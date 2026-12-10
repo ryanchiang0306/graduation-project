@@ -476,6 +476,12 @@ function canonical(msg: Record<string, unknown>): string {
 
 `GET /api/health` → `{alice, bob, substrate, phones, eve_enabled}`,給 Stage 開場自檢;不含任何協定資料。
 
+**Demo 控制在監控畫面(v0.9.3)**:開始、速度、暫停、逐輪全部在投影的監控畫面按。Channel `POST /api/run`、`POST /api/pace`
+原封不動轉給同一台的 Alice 程式(Channel 啟動參數 `alice_url`),`GET /api/control` 轉回 Alice 的 `GET /api/status`;
+**只准 Channel 那台機器自己呼叫**(判斷同 teach 串流),其他來源一律 `403`,手機與 PC2 按不到。Alice 的同名端點不變。
+回看哪一輪改由監控畫面直接寫 Channel `/api/view`,Alice `/api/status` 的 `view` 改讀 Channel(連不到才用自己記的)。
+不是協定步驟、不進事件串流;`/api/status` 本來就不含金鑰。
+
 **逐輪(v0.9)**:Alice `POST /api/pace {"step": true}` 只在暫停中有效(否則 409),放行**一輪**後繼續暫停;連按不累積,
 也不重送 `run.pace`(Bob 維持暫停狀態、不倒數逾時)。回看哪一輪只是畫面:Alice `POST /api/view {run_id, round|null}`
 轉給 Channel 的同名端點,Channel `GET /api/info` 帶 `view_round`(run_id 不符時為 `null`),Alice `/api/status` 帶 `view`。
@@ -815,6 +821,7 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | 2026-12-03 | v0.5 | §1.0 Substrate 認證（Bearer token）、角色與保管權；§1.7 `/handoff`；§1.8 `/run/start`、`/run/end`；統一錯誤格式與狀態碼 | 待 LJLiu review |
 | 2026-12-03 | v0.6 | §2.1 Channel `/ws/peer` 部署協定；§3.4 補 `verify.result`、`run.complete` 與欄位；§4、§5 訂閱端點；§6 介面與共用型別依實作定稿、§6.1 後處理（安全界限暫定）；§7 逾時 | 待 LJLiu review |
 | 2026-12-03 | v0.7 | §3.4 新增 `run.pace`(傳輸中暫停/繼續,收方不放進協定佇列、暫停期間不計封包逾時) | 待 LJLiu review |
+| 2026-12-10 | v0.9.3 | §4.5 Demo 控制搬到監控畫面:Channel `/api/run`、`/api/pace`、`/api/control` 轉給 Alice(只准本機);`/api/status` 的 `view` 讀 Channel | 待 LJLiu review |
 | 2026-12-10 | v0.9.2 | §5 新增 `teach` 串流(雙方完整事件,只准 Channel 本機訂閱,給監控畫面逐步說明);§4.5 說明頁搬到開場簡報,監控畫面只報 `briefing:false` | 待 LJLiu review |
 | 2026-12-10 | v0.9.1 | §4.5 新增「說明中」:`POST /api/briefing {on}`,`/api/info` 與 `/api/status` 帶 `briefing` | 待 ryanchiang review |
 | 2026-12-10 | v0.9 | §6.1 拿掉安全界限(`l = n_raw`),`no_positive_key_length` 只剩 raw key 為空;§4.5 暫停時逐輪送(`/api/pace {step}`)與回看(`/api/view`、`view_round`) | 待 LJLiu review |

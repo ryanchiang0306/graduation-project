@@ -39,7 +39,9 @@ def main() -> None:
     host, port = env["CHANNEL_HOST"], int(env["CHANNEL_PORT"])
     info = {"channel_host": host, "channel_port": port,
             "eve_url": f"http://{host}:{port}/eve", "protocols": sorted(protos),
-            "substrate_url": f"http://{env['SUBSTRATE_HOST']}:{env['SUBSTRATE_PORT']}"}
+            "substrate_url": f"http://{env['SUBSTRATE_HOST']}:{env['SUBSTRATE_PORT']}",
+            # 監控畫面的開始/暫停轉給 Alice(同一台 PC1)
+            "alice_url": f"http://{env.get('ALICE_HOST', '127.0.0.1')}:{env.get('ALICE_PORT', '8001')}"}
     app = create_app(core, {"alice": env["CHANNEL_TOKEN_ALICE"],
                             "bob": env["CHANNEL_TOKEN_BOB"]}, info)
     uvicorn.run(app, host=host, port=port, ws=WS_IMPL)

@@ -88,7 +88,7 @@ function Local({ s, side }: { s: Extract<SeqStep, { kind: "local" }>; side: "ali
  * 自己做的事畫在自己那一側,訊息畫成兩線之間的箭頭;最底下是圖例。
  */
 function SeqDiagram({ steps, aliceNote, bobNote, roomy = false }: { steps: readonly SeqStep[]; aliceNote?: ReactNode; bobNote?: ReactNode; roomy?: boolean }) {
-  const cols = "grid grid-cols-[1fr_1.05fr_1fr]";
+  const cols = "grid grid-cols-[1fr_0.9fr_1fr]";
   const lines = "border-x-[3px] border-l-actor-alice/70 border-r-actor-bob/70";
   return (
     <div className="flex flex-col">
@@ -252,8 +252,45 @@ function EffSlide({ id }: { id: "cluster_dual_chain" | "case_chart" }) {
 
 // ---------------------------------------------------------------- 協定 A
 
+/** 論文 Table 1:由 R_s 直接算出(與 RuleSheet、tests/test_cluster_dual_chain_ideal.py 一致) */
+type Bits = [number, number];
+const rMap = (s: number, [a1, a2]: Bits): Bits => (s === 0 ? [a1 ^ a2, a1] : [a2, a1 ^ a2]);
+const TABLE1 = [0, 1].flatMap((s) => ([[0, 0], [0, 1], [1, 0], [1, 1]] as Bits[]).map((a) => {
+  const k = rMap(s, a);
+  return { s, a: `${a[0]}${a[1]}`, k: `${k[0]}${k[1]}`, next: k[0] ^ k[1] };
+}));
+
+function Table1() {
+  const t = P.flow.t1;
+  return (
+    <Card className="!p-4 shadow-glow">
+      <div className="text-lg font-bold">{t.title}</div>
+      <table className="mt-2 w-full border-collapse text-center font-mono text-base">
+        <thead><tr className="border-b border-line font-sans text-sm text-fg-muted">
+          {t.cols.map((c) => <th key={c} className="px-1 py-1 font-normal">{c}</th>)}
+        </tr></thead>
+        <tbody>
+          {TABLE1.map((r, k) => (
+            <tr key={k} className={`deck-in border-b border-line/50 ${r.s ? "bg-accent/5" : ""}`} style={delay(k + 2)}>
+              <td className="py-1 font-bold">{r.s}</td>
+              <td className="py-1 text-fg-muted">{t.ops[r.s]}</td>
+              <td className="py-1 text-actor-alice">{r.a}</td>
+              <td className="py-1 text-actor-bob">{r.k}</td>
+              <td className="py-1 font-bold text-accent">{r.k}</td>
+              <td className="py-1">{r.next}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="mt-2 flex flex-col font-mono text-base">{t.r.map((x) => <span key={x}>{x}</span>)}</div>
+      <div className="mt-1 text-sm text-fg-muted">{t.note}</div>
+      <div className="mt-1 text-sm text-fg-faint">{P.src}:{t.src}</div>
+    </Card>
+  );
+}
+
 const ClusterNote = (
-  <span className="whitespace-nowrap font-mono text-sm text-fg-muted">{P.flow.resource}</span>
+  <span className="font-mono text-base text-gradient font-bold">{P.flow.resource}</span>
 );
 
 function SecA() {
@@ -292,11 +329,12 @@ function SecA() {
         </Card></In>
         <In i={12}><Card className="!p-4">
           <div className="text-xl font-bold">{P.secA.ir}</div>
-          <div className="mt-1 grid grid-cols-2 gap-4">
-            <div><div className="text-base text-fg-muted">{P.secA.irTwo}</div>
-              <Formula big>P<sub>D</sub> = 1 − (1/2)<sup>c</sup></Formula></div>
-            <div><div className="text-base text-fg-muted">{P.secA.irOne}</div>
-              <Formula big>P<sub>D</sub> = 1 − (3/4)<sup>c</sup></Formula></div>
+          {/* 兩欄:說明固定兩行高,公式對齊在同一條基線 */}
+          <div className="mt-2 grid grid-cols-2 gap-x-6">
+            <div className="min-h-[3rem] text-base leading-snug text-fg-muted">{P.secA.irTwo}</div>
+            <div className="min-h-[3rem] text-base leading-snug text-fg-muted">{P.secA.irOne}</div>
+            <Formula big>P<sub>D</sub> = 1 − (1/2)<sup>c</sup></Formula>
+            <Formula big>P<sub>D</sub> = 1 − (3/4)<sup>c</sup></Formula>
           </div>
           <div className="text-sm text-fg-faint">{P.secA.irNote}</div>
         </Card></In>
@@ -308,7 +346,19 @@ function SecA() {
 }
 
 export const SLIDES_A: { title: string; body: ReactNode }[] = [
-  { title: P.flow.titleA, body: <FitBox><SeqDiagram steps={P.flow.seqA as readonly SeqStep[]} aliceNote={ClusterNote} /></FitBox> },
+  {
+    title: P.flow.titleA1,
+    body: (
+      <div className="flex h-full gap-5">
+        <div className="min-w-0 flex-1"><FitBox><SeqDiagram roomy steps={(P.flow.seqA as readonly SeqStep[]).slice(0, 6)} /></FitBox></div>
+        <In i={0} className="flex w-[20rem] shrink-0 flex-col justify-center gap-3"><Card className="!p-3">{ClusterNote}</Card><Table1 /></In>
+      </div>
+    ),
+  },
+  {
+    title: P.flow.titleA2,
+    body: <FitBox><SeqDiagram roomy steps={(P.flow.seqA as readonly SeqStep[]).slice(6)} /></FitBox>,
+  },
   { title: P.secA.title, body: <SecA /> },
   { title: P.eff.titleA, body: <EffSlide id="cluster_dual_chain" /> },
   { title: P.cmp.titleA, body: <CmpSlide t={PAPER_T5} /> },

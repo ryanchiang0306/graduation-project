@@ -179,7 +179,9 @@ class PartyService:
                 # 投影的監控畫面正在說明頁:這台顯示「Demo 說明進行中」(連不到 Channel 當作沒有)
                 "briefing": info.get("briefing") is True,
                 "pace": self.pacer.to_json() if self.role == "alice" else None,
-                "view": self.view if self.role == "alice" else None}
+                # 回看哪一輪以 Channel 為準(監控畫面直接改 Channel);連不到才用自己記的
+                "view": ({"run_id": info.get("run_id"), "round": info.get("view_round")} if info
+                         else self.view) if self.role == "alice" else None}
 
 
 def create_app(service: PartyService, web_dist: Path = WEB_DIST) -> FastAPI:

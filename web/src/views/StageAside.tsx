@@ -10,7 +10,8 @@ import { themes } from "../ui/tokens";
 export type Health = { alice: boolean; bob: boolean; substrate: boolean; phones: number; eve_enabled: boolean };
 
 /** 開場自檢:三條連線 + 手機數。全綠才開始(對應 demo 腳本的檢查表) */
-export function HealthLights({ h }: { h: Health | null }) {
+/** compact:只留燈號與名稱(監控畫面窄側欄,字 30px 放不下「已連線」) */
+export function HealthLights({ h, compact = false }: { h: Health | null; compact?: boolean }) {
   const items: [string, boolean | null][] = [
     [S.stage.hSubstrate, h ? h.substrate : null],
     [S.stage.hAlice, h ? h.alice : null],
@@ -24,7 +25,7 @@ export function HealthLights({ h }: { h: Health | null }) {
         <div key={label} className="flex items-center gap-2">
           <span aria-hidden className={ok ? "text-state-ok" : "text-state-danger"}>●</span>
           <span>{label}</span>
-          <span className={`ml-auto text-sm ${ok ? "text-state-ok" : "text-state-danger"}`}>{ok ? S.conn.online : S.conn.offline}</span>
+          {!compact && <span className={`ml-auto text-sm ${ok ? "text-state-ok" : "text-state-danger"}`}>{ok ? S.conn.online : S.conn.offline}</span>}
         </div>
       ))}
       <div className="flex items-center gap-2">

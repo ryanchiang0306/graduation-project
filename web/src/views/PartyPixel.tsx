@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { chainOf, phase, type RunView } from "../lib/runView";
+import { chainOf, type RunView } from "../lib/runView";
 import { useEventStream } from "../lib/stream";
 import type { Bit } from "../lib/types";
 import { PROTOCOL_VIEWS } from "../protocols";
@@ -9,7 +9,7 @@ import {
 } from "../ui";
 import { actorText } from "../ui/ActorAvatar";
 import { ConnDot, PausedBadge, protocolIds, Rates, useJson } from "./common";
-import { lastWith, StartControl, type Status, useViewRound } from "./Party";
+import { lastWith, type Status, useViewRound } from "./Party";
 import { screenLines, usePartyBeats } from "./pixelBeats";
 
 /** 「現在」大字 + 五個階段 */
@@ -80,7 +80,6 @@ export function PartyPixel({ role, onDashboard }: { role: "alice" | "bob"; onDas
   const viewing = useViewRound(status, view.runId, view.paused);
   const { beat, mail } = usePartyBeats(view, role, viewing.round);
   const scr = screenLines(view, role);
-  const transmitting = phase(view) === "transmit";
 
   return (
     <div className="flex h-full flex-col gap-3 p-3">
@@ -96,8 +95,7 @@ export function PartyPixel({ role, onDashboard }: { role: "alice" | "bob"; onDas
         {view.paused && <PausedBadge />}
         {viewing.round && <span className="font-pixel-zh text-lg text-state-warn">{fmt(S.control.viewing, { i: viewing.round })}</span>}
         <ConnDot online={online} />
-        {role === "alice" && <StartControl status={status} transmitting={transmitting} protocol={chosen}
-                                           latest={view.currentRound} viewing={viewing} />}
+        {role === "alice" && <span className="ml-auto text-sm text-fg-faint">{S.control.onMonitor}</span>}
         <button type="button" title={S.px.viewHint} onClick={onDashboard}
                 className={`${role === "alice" ? "" : "ml-auto"} rounded-full border border-line px-3 py-0.5 text-sm text-fg-muted hover:text-fg-primary`}>
           {S.px.viewDash}
