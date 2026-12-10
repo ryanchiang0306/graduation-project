@@ -289,6 +289,64 @@ function Table1() {
   );
 }
 
+/** 鏈式結構示範:從 s=0 開始,三回合 Alice 的量測結果固定,K 與下一個 s 由 R_s 算出(同表 1) */
+const CHAIN_DEMO = (["11", "01", "01"] as const).reduce<{ s: number; a: string; k: string; next: number }[]>((acc, a) => {
+  const s = acc.length ? acc[acc.length - 1].next : 0;
+  const k = rMap(s, [Number(a[0]), Number(a[1])] as Bits);
+  return [...acc, { s, a, k: `${k[0]}${k[1]}`, next: k[0] ^ k[1] }];
+}, []);
+
+function ChainIntro() {
+  const c = P.chain;
+  const ops = P.flow.t1.ops;
+  return (
+    <FitBox>
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-3 gap-5">
+        {c.steps.map((x, k) => (
+          <In key={x.t} i={k * 2 + 1}><Card className="h-full">
+            <div className="flex items-baseline gap-2">
+              <span className="font-display text-2xl font-bold text-accent">{x.n}</span>
+              <span className="text-2xl font-bold">{x.t}</span>
+            </div>
+            <div className="mt-2 text-xl leading-snug text-fg-muted">{x.d}</div>
+          </Card></In>
+        ))}
+      </div>
+      <div className="flex items-stretch gap-3">
+        {CHAIN_DEMO.map((r, k) => {
+          const prev = CHAIN_DEMO[k - 1];
+          return (
+            <div key={k} className="contents">
+              {prev && (
+                <div className="deck-pop flex w-28 shrink-0 flex-col items-center justify-center text-center" style={delay(8 + k * 3)}>
+                  <span className="font-mono text-lg">{prev.k[0]} {prev.next ? "≠" : "="} {prev.k[1]}</span>
+                  <span className="text-3xl font-bold text-accent">→</span>
+                  <span className="text-base text-fg-muted">{prev.next ? c.diff : c.same}</span>
+                </div>
+              )}
+              <div className="deck-in flex-1" style={delay(9 + k * 3)}>
+                <Card className={`h-full !p-4 ${r.s ? "border-accent/60" : "border-accent-2/60"}`}>
+                  <div className="text-lg text-fg-muted">{c.round.replace("{i}", String(k + 1))}</div>
+                  <div className={`font-mono text-3xl font-bold ${r.s ? "text-accent" : "text-accent-2"}`}>{ops[r.s]}</div>
+                  <div className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 text-lg">
+                    <span className="text-fg-muted">{c.mrA}</span><span className="font-mono text-actor-alice">{r.a}</span>
+                    <span className="text-fg-muted">{c.key}</span><span className="font-mono font-bold">{r.k}</span>
+                  </div>
+                </Card>
+              </div>
+            </div>
+          );
+        })}
+        <div className="deck-in flex items-center text-4xl font-bold text-fg-muted" style={delay(17)}>{c.more}</div>
+      </div>
+      <div className="deck-alarm text-2xl font-bold text-state-ok" style={delay(18)}>{c.end}</div>
+      <In i={19}><Src>{c.src}</Src></In>
+    </div>
+    </FitBox>
+  );
+}
+
 const ClusterNote = (
   <span className="font-mono text-base text-gradient font-bold">{P.flow.resource}</span>
 );
@@ -346,6 +404,7 @@ function SecA() {
 }
 
 export const SLIDES_A: { title: string; body: ReactNode }[] = [
+  { title: P.chain.title, body: <ChainIntro /> },
   {
     title: P.flow.titleA1,
     body: (
