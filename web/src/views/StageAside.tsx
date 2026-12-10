@@ -59,7 +59,8 @@ export function EveSwitch({ enabled }: { enabled: boolean | null }) {
 }
 
 export type Info = { eve_url?: string; run_id?: string | null; protocols?: string[]; selected?: string | null;
-                     view_round?: number | null };
+                     view_round?: number | null;
+                     alice_page_url?: string | null; bob_page_url?: string | null };
 
 export function eveUrl(info: Info | null): string {
   const fromServer = info?.eve_url;
@@ -78,6 +79,26 @@ export function Qr({ url, className = "w-56" }: { url: string; className?: strin
   return <div className={`${className} rounded-md`} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
+/** Eve QR 下面:Alice、Bob 畫面的 QR(觀眾用手機看雙方畫面)。Bob 在 PC2 還沒連上時網址未知,顯示提示 */
+export function PartyQrs({ info, qrClass, showUrl = false }: { info: Info | null; qrClass: string; showUrl?: boolean }) {
+  const items = [
+    { name: "Alice", url: info?.alice_page_url ?? null, color: "text-actor-alice" },
+    { name: "Bob", url: info?.bob_page_url ?? null, color: "text-actor-bob" },
+  ];
+  return (
+    <div className="flex w-full justify-center gap-4">
+      {items.map(({ name, url, color }) => (
+        <div key={name} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={url ?? undefined}>
+          <span className={`font-bold ${color}`}>{fmt(S.stage.partyScreen, { name })}</span>
+          {url ? <Qr url={url} className={qrClass} />
+            : <div className={`${qrClass} flex aspect-square items-center justify-center rounded-md border border-dashed border-line text-center text-sm text-fg-muted`}>{S.stage.partyUnknown}</div>}
+          {showUrl && url && <span className="break-all text-center font-mono text-xs text-fg-muted">{url}</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** 右側欄:QR + 網址 + Eve 開關 + (還沒開始時)連線自檢 */
 export function StageAside({ info, health, busy, compact = false }: {
   info: Info | null; health: Health | null; busy: boolean; compact?: boolean;
@@ -88,6 +109,7 @@ export function StageAside({ info, health, busy, compact = false }: {
       <div className="text-center text-lg font-bold text-actor-eve">{S.stage.scan}</div>
       <Qr url={url} className={compact ? "w-44" : "w-56"} />
       <div className="break-all text-center font-mono text-sm text-fg-muted">{url}</div>
+      <PartyQrs info={info} qrClass={compact ? "w-20" : "w-24"} showUrl={!compact} />
       <EveSwitch enabled={health?.eve_enabled ?? null} />
       {!busy && <HealthLights h={health} />}
     </aside>

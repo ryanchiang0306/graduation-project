@@ -5,7 +5,7 @@ import { PROTOCOL_VIEWS } from "../protocols";
 import { fmt, MonitorScene, narrate, PxBox, S, StepChips } from "../ui";
 import { actorText } from "../ui/ActorAvatar";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, Rates, useJson } from "./common";
-import { EveSwitch, HealthLights, type Health, type Info, eveUrl, Qr } from "./StageAside";
+import { EveSwitch, HealthLights, type Health, type Info, eveUrl, PartyQrs, Qr } from "./StageAside";
 import { NowBox } from "./PartyPixel";
 import { mailContent, screenLines, useMonitorBeats } from "./pixelBeats";
 import { ChainExplain, explainedRound } from "./ChainExplain";
@@ -116,7 +116,7 @@ export function Monitor() {
           </PxBox>
         </div>
       </div>
-      {/* 右邊拉出:QR、Eve 開關、連線自檢。收起時只剩把手;把手上的燈 = 連線自檢有沒有全綠 */}
+      {/* 右邊拉出:Eve QR、Alice / Bob 畫面 QR、Eve 開關、連線自檢。收起時只剩把手;把手上的燈 = 連線自檢有沒有全綠 */}
       <div className={`fixed inset-y-0 right-0 z-40 flex items-center transition-transform duration-300 ${
         side ? "translate-x-0" : "translate-x-[calc(100%-2.5rem)]"}`}>
         <button type="button" onClick={() => setSide((x) => !x)} aria-expanded={side}
@@ -126,8 +126,9 @@ export function Monitor() {
         </button>
         <aside className="flex h-full w-[32rem] bg-bg-base flex-col items-center justify-center gap-5 overflow-y-auto border-l border-line p-6 shadow-glow">
           <span className="text-center text-4xl font-bold text-actor-eve">{S.stage.scan}</span>
-          <Qr url={eveUrl(info)} className="w-80" />
+          <Qr url={eveUrl(info)} className="w-72" />
           <span className="break-all text-center font-mono text-fg-muted">{eveUrl(info)}</span>
+          <PartyQrs info={info} qrClass="w-40" />
           <EveSwitch enabled={health?.eve_enabled ?? null} />
           <HealthLights h={health} />
         </aside>

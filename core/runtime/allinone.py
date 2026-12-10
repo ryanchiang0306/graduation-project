@@ -96,7 +96,12 @@ def main(mode: str = "all") -> None:
     _serve(channel_app(core, {"alice": tok["c_alice"], "bob": tok["c_bob"]},
                        {"eve_url": eve_url, "protocols": sorted(protos),
                         "substrate_url": f"http://{local}:{ports['SUBSTRATE']}",
-                        "alice_url": f"http://{local}:{ports['ALICE']}"}), bind, ports["CHANNEL"])
+                        "alice_url": f"http://{local}:{ports['ALICE']}",
+                        "alice_page_url": f"http://{public}:{ports['ALICE']}/",
+                        # all:Bob 在同一台;pc1:Bob 在 PC2,Channel 從 Bob 連進來的 IP 推網址
+                        # (PC2 與 PC1 用同一份 .env 的 BOB_PORT)
+                        **({"bob_page_url": f"http://{public}:{ports['BOB']}/"} if mode == "all"
+                           else {"bob_port": ports["BOB"]})}), bind, ports["CHANNEL"])
     lines = [f"Stage(投影)  http://{public}:{ports['CHANNEL']}/",
              f"Eve(手機)    {eve_url}",
              f"Alice        http://{public}:{ports['ALICE']}/"]
