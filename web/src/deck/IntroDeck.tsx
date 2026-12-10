@@ -4,6 +4,9 @@ import {
   useDeckStyle,
 } from "./deckFx";
 import { SLIDES_A, SLIDES_B, Summary } from "./ProtocolSlides";
+import logoNstc from "./logos/nstc.svg";
+import logoCisc from "./logos/cisc2026.png";
+import logoEpj from "./logos/epjqt-cover.webp";
 import { fmt, S } from "../ui/strings";
 import { deckVars, type DeckStyle } from "../ui/tokens";
 
@@ -23,6 +26,8 @@ type Slide = { sec: Sec; title: string; body: ReactNode };
 export function IntroDeck() {
   const [page, setPage] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
+  // 按 D:整個畫面蓋上「Demo」,切去現場 Demo 時用;再按一次回到原頁
+  const [demo, setDemo] = useState(false);
   const [style, setStyle] = useState<DeckStyle>(() => (loadStyle() === "plate" ? "plate" : "neon"));
   const flip = () => setStyle((s) => {
     const next = s === "neon" ? "plate" : "neon";
@@ -82,6 +87,7 @@ export function IntroDeck() {
       if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(1); }
       else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); }
       else if (e.key === "f" || e.key === "F") { e.preventDefault(); toggleFull(); }
+      else if (e.key === "d" || e.key === "D") { e.preventDefault(); setDemo((v) => !v); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -99,6 +105,18 @@ export function IntroDeck() {
       <div aria-hidden key={`bg${style}${slide.sec}`}
            className={`deck-fade absolute inset-0 -z-10 ${style === "neon" ? "deck-bg-neon" : "deck-bg-plate"}`}
            style={{ ["--deck-glow" as string]: GLOW[slide.sec] }} />
+      {demo && (
+        <button type="button" onClick={() => setDemo(false)} aria-label={D.demoCover}
+                className="deck-fade absolute inset-0 z-50 flex flex-col items-center justify-center bg-bg-base">
+          <span className="deck-pop font-display font-bold text-gradient" style={{ fontSize: "8.4vw", lineHeight: 1.1 }}>{D.demoCover}</span>
+          {/* 稍微朝右下的箭頭:請觀眾改看監控畫面 */}
+          <span aria-hidden className="deck-nudge-dr mt-[4vh] self-end pr-[14vw] text-accent">
+            <svg viewBox="0 0 120 80" style={{ width: "12.2vw" }} fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+              <g transform="rotate(22 60 40)"><path d="M8 40 H106" /><path d="M76 12 L108 40 L76 68" /></g>
+            </svg>
+          </span>
+        </button>
+      )}
       <div className="absolute flex flex-col gap-4 p-8"
            style={{ width: DESIGN_W, height: DESIGN_H, left: fit.x, top: fit.y,
                     transform: `scale(${fit.s})`, transformOrigin: "0 0" }}>
@@ -165,6 +183,9 @@ const STYLE_KEY = "lqkd-deck-style";
 function loadStyle(): string | null {
   try { return localStorage.getItem(STYLE_KEY); } catch { return null; }
 }
+/** 「研究成果與獲獎」三張卡片的標誌(官網下載後打包,不連外網),順序同 D.awards.items */
+const AWARD_LOGO = [logoNstc, logoCisc, logoEpj];
+
 /** 01 霓虹圖示風:光暈跟著段落換色 */
 const GLOW: Record<Sec, string> = {
   cover: "var(--tk-accent-2)", bg: "var(--tk-state-danger)", qkd: "var(--tk-accent-2)", evo: "var(--tk-accent)",
@@ -387,7 +408,7 @@ const SLIDES: Slide[] = [
               <div className="mt-1 text-sm text-fg-muted">{D.cost.yearNote}</div>
             </Card>
           </div>
-          <div className="deck-alarm flex flex-1 items-center text-xl font-bold text-state-danger" style={delay(11)}>{D.cost.end}</div>
+          <div className="deck-alarm flex flex-1 items-center whitespace-pre-line text-xl font-bold text-state-danger" style={delay(11)}>{D.cost.end}</div>
         </div>
         <In i={12} className="text-sm text-fg-faint">{D.cost.fx}</In>
         <In i={12}><Src>{D.cost.src}</Src></In>
@@ -401,30 +422,18 @@ const SLIDES: Slide[] = [
         <Channel photons={2}
           left={<Node who="alice" role={D.sqkd.quantum} size="md" />}
           right={<div className="flex items-center gap-4"><Node who="bob" role={D.sqkd.classical} size="md" />
-            <div className="grid grid-cols-2 gap-2">{D.sqkd.caps.map((c, k) => <LitChip key={c.name} i={k + 2}>{c.name}</LitChip>)}</div></div>} />
-        <div className="flex min-h-0 flex-1 gap-6">
-          <div className="flex flex-1 flex-col gap-2">
-            <In i={6} className="text-xl font-bold">{D.sqkd.lead}</In>
-            <In i={6} className="text-base text-fg-faint">{D.sqkd.unit}</In>
-            {D.sqkd.caps.map((c, k) => (
-              <In key={c.name} i={k + 7} className="grid grid-cols-[1fr_auto] items-center gap-6 border-b border-line/60 pb-1">
-                <div className="flex flex-col"><span className="text-xl font-bold">{c.name}</span>
-                  <span className="text-sm text-fg-muted">{c.hw}</span></div>
-                <span className="font-display text-2xl font-bold text-accent">
-                  <CountUp to={c.lo} delay={(k + 7) * STAGGER} decimals={c.lo < 1 ? 1 : 0} />–<CountUp to={c.hi} delay={(k + 7) * STAGGER} /> {D.sqkd.memUnit}{c.more ? D.sqkd.more : ""}
-                </span>
-              </In>
-            ))}
-          </div>
-          <div className="deck-alarm flex w-96 flex-col justify-center" style={delay(12)}>
-            <Card className="border-state-ok/60 shadow-glow">
-              <div className="text-lg font-bold text-state-ok">{D.sqkd.memHead}</div>
-              <div className="text-lg">{D.sqkd.memUsd}</div>
-              <div className="mt-1 font-display text-3xl font-bold text-state-ok">
-                {D.sqkd.memTwd} <CountUp to={320} delay={12 * STAGGER} dur={1400} /> {D.sqkd.memUnit}
-              </div>
-            </Card>
-          </div>
+            <div className="grid grid-cols-2 gap-2">{D.sqkd.caps.map((c, k) => <LitChip key={c} i={k + 2}>{c}</LitChip>)}</div></div>} />
+        <div className="grid min-h-0 flex-1 grid-cols-2 items-center gap-8">
+          {D.sqkd.vs.map((x, k) => (
+            <In key={x.name} i={k * 5 + 6}><Card className={k === 1 ? "border-state-ok/60 shadow-glow" : "border-state-danger/50"}>
+              <div className={`font-display text-3xl font-bold ${k === 1 ? "text-state-ok" : "text-state-danger"}`}>{x.name}</div>
+              <ul className="mt-3 flex flex-col gap-2 text-2xl">
+                <li>{x.pre}<span className={`font-bold ${k === 1 ? "text-state-ok" : "text-state-danger"}`}>{x.key}</span>
+                  {x.sub && <div className="text-xl text-fg-muted">{x.sub}</div>}</li>
+                {x.points.map((t) => <li key={t}>{t}</li>)}
+              </ul>
+            </Card></In>
+          ))}
         </div>
       </div>
     ),
@@ -453,7 +462,6 @@ const SLIDES: Slide[] = [
           </div>
         </Card></In>
         <In i={18} className="text-xl font-bold text-state-ok">{D.lqkd.oneWay}</In>
-        <In i={19}><Src>{D.lqkd.src}</Src></In>
       </div>
     ),
   },
@@ -474,7 +482,7 @@ const SLIDES: Slide[] = [
           ))}
         </div>
         <div className="deck-alarm text-center font-display text-4xl font-bold text-state-ok" style={delay(9)}>
-          {D.setup.runsHead} <CountUp to={10000} delay={9 * STAGGER} dur={1400} /> {D.setup.runsUnit}
+          {D.setup.runsHead} <CountUp to={100000} delay={9 * STAGGER} dur={1400} /> {D.setup.runsUnit}
         </div>
         <In i={11} className="text-center text-xl text-fg-muted">{D.setup.demo}</In>
       </div>
@@ -485,6 +493,25 @@ const SLIDES: Slide[] = [
   ...SLIDES_B.map((x) => ({ sec: "protoB" as const, ...x })),
   { sec: "demo", title: D.demoB.title, body: <DemoCue lead={D.demoB.lead} /> },
   { sec: "sum", title: S.pages.sum.title, body: <Summary /> },
+  {
+    sec: "sum", title: D.awards.title,
+    body: (
+      <div className="flex h-full flex-col justify-center gap-5">
+        {D.awards.items.map((x, k) => (
+          <In key={x.t} i={k * 2 + 1}><Card className={`flex items-center gap-6 ${x.pending ? "border-accent/60" : "border-state-ok/60"}`}>
+            <span className={`w-48 shrink-0 whitespace-nowrap text-center font-display text-3xl font-bold ${x.pending ? "text-accent" : "text-state-ok"}`}>{x.tag}</span>
+            <span className="flex h-24 w-64 shrink-0 items-center justify-center rounded-lg bg-white p-3">
+              <img src={AWARD_LOGO[k]} alt="" className="max-h-full max-w-full object-contain" />
+            </span>
+            <div>
+              <div className="text-3xl font-bold">{x.t}</div>
+              <div className="mt-1 text-xl text-fg-muted">{x.d}</div>
+            </div>
+          </Card></In>
+        ))}
+      </div>
+    ),
+  },
 ];
 
 /** 換到監控畫面 Demo 的提示頁 */

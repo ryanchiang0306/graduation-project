@@ -44,7 +44,7 @@ def params_from_env(env: dict[str, str], rounds_n: int | None = None) -> RunPara
         rounds_n=rounds_n or int(env.get("ROUNDS_N", "1024")),
         min_key_rounds=int(env.get("MIN_KEY_ROUNDS", "2")),
         min_check_rounds=int(env.get("MIN_CHECK_ROUNDS", "1")),
-        threshold_check=Ratio.parse(env.get("THRESHOLD_CHECK", "0")),
+        threshold_check=Ratio.parse(env.get("THRESHOLD_CHECK", "0.25")),   # 超過 25% 才中止
         threshold_key=Ratio.parse(env.get("THRESHOLD_KEY", "0")),
         security=SecurityParams(
             t_ver=int(env.get("SEC_T_VER", "32")),
@@ -78,7 +78,9 @@ class PartyService:
         self._stop = threading.Event()
 
     # ---- Alice
-    def start_run(self, protocol_id: str, rounds_n: int | None, delay_ms: int | None = None) -> bool:
+    def start_run(self, protocol_id: str, rounds_n: int | None, delay_ms: int | None = None,
+                  paused: bool = False) -> bool:
+        """paused=True(「初次示範」模式):一開始就是暫停狀態,每送完一輪停住,按「下一輪」才送下一輪。"""
         if not self.busy.acquire(blocking=False):
             return False
         proto = self.protocols[protocol_id]
@@ -86,6 +88,8 @@ class PartyService:
         if delay_ms is None:
             delay_ms = int(self.env.get("ROUND_DELAY_MS", "0"))
         self.pacer = Pacer(min(max(delay_ms, 0), MAX_DELAY_MS) / 1000)
+        if paused:
+            self.pacer.set(paused=True)
         pacer = self.pacer
 
         def work() -> None:
@@ -127,6 +131,15 @@ class PartyService:
         """一鍵模式用:轉給 Channel 的 /api/eve(Alice 畫面跟 Channel 不同 origin)。"""
         try:
             r = httpx.post(f"{self._channel_http()}/api/eve", json={"enabled": enabled},
+                           timeout=2.0, trust_env=False)
+        except httpx.HTTPError:
+            return False
+        return r.status_code == 200
+
+    def set_briefing(self, on: bool) -> bool:
+        """按 D「說明進行中」:轉給 Channel 的 /api/briefing,所有畫面一起蓋住 / 收起來。"""
+        try:
+            r = httpx.post(f"{self._channel_http()}/api/briefing", json={"on": on},
                            timeout=2.0, trust_env=False)
         except httpx.HTTPError:
             return False
@@ -192,6 +205,15 @@ def create_app(service: PartyService, web_dist: Path = WEB_DIST) -> FastAPI:
         return JSONResponse({"role": service.role,
                              "eve_url": service.channel_url.replace("ws://", "http://", 1) + "/eve"})
 
+    @app.post("/api/briefing")
+    def briefing(body: dict | None = None) -> JSONResponse:
+        on = (body or {}).get("on")
+        if not isinstance(on, bool):
+            return JSONResponse({"ok": False, "error": "on 必須是 true/false"}, status_code=400)
+        if not service.set_briefing(on):
+            return JSONResponse({"ok": False, "error": "連不到 Channel"}, status_code=502)
+        return JSONResponse({"ok": True, "briefing": on})
+
     @app.get("/api/status")
     def status() -> JSONResponse:
         return JSONResponse(service.status())
@@ -212,7 +234,10 @@ def create_app(service: PartyService, web_dist: Path = WEB_DIST) -> FastAPI:
                                       or not 0 <= delay <= MAX_DELAY_MS):
                 return JSONResponse({"ok": False, "error": f"delay_ms 必須是 0–{MAX_DELAY_MS} 的整數"},
                                     status_code=400)
-            ok = service.start_run(pid, n, delay)
+            paused = body.get("paused")
+            if paused is not None and not isinstance(paused, bool):
+                return JSONResponse({"ok": False, "error": "paused 必須是 true / false"}, status_code=400)
+            ok = service.start_run(pid, n, delay, bool(paused))
             return JSONResponse({"ok": ok, "error": None if ok else "已有 run 在進行"},
                                 status_code=200 if ok else 409)
 

@@ -215,6 +215,32 @@ def test_api_pace_validates_and_reports(deployment):
     httpx.post(f"{base}/api/pace", json={"delay_ms": 0}, trust_env=False)
 
 
+def test_run_can_start_paused_and_step_round_by_round(deployment):
+    """「初次示範」:/api/run 帶 paused → 送完第 1 輪就停;每次 step 只多送一輪;繼續後跑完。"""
+    alice = deployment["alice"]
+    base = f"http://127.0.0.1:{deployment['alice_port']}"
+    post = lambda path, body: httpx.post(f"{base}{path}", json=body, trust_env=False)   # noqa: E731
+    assert post("/api/run", {"rounds_n": 8, "paused": "x"}).status_code == 400
+    assert post("/api/run", {"protocol": "cluster_dual_chain", "rounds_n": 8, "delay_ms": 0,
+                             "paused": True}).status_code == 200
+
+    def settle(want: int) -> int:
+        end = time.monotonic() + 10
+        while time.monotonic() < end and alice.progress < want:
+            time.sleep(0.05)
+        time.sleep(0.4)          # 停住了就不會再往前
+        return alice.progress
+
+    assert settle(1) == 1 and alice.pacer.to_json()["paused"] is True
+    assert post("/api/pace", {"step": True}).status_code == 200
+    assert settle(2) == 2
+    assert post("/api/pace", {"paused": False}).status_code == 200
+    end = time.monotonic() + 20
+    while time.monotonic() < end and alice.busy.locked():
+        time.sleep(0.05)
+    assert alice.last is not None and alice.last.status == "ok" and alice.progress == 8
+
+
 def test_briefing_flag_reaches_alice_and_bob_and_sticks(deployment):
     """監控畫面在說明頁 → Channel /api/info 與 Alice / Bob 的 status 都帶 briefing;
     留到改報 on:false 為止(不靠續報)。"""
@@ -232,6 +258,11 @@ def test_briefing_flag_reaches_alice_and_bob_and_sticks(deployment):
         assert alice.status()["briefing"] is True
         httpx.post(f"{stage}/api/briefing", json={"on": False}, trust_env=False)
         assert info() is False and status() is False and bob.status()["briefing"] is False
+    # Alice 畫面按 D:經 Alice 程式轉給 Channel,大家一起蓋 / 收
+    assert httpx.post(f"{base}/api/briefing", json={"on": "x"}, trust_env=False).status_code == 400
+    assert httpx.post(f"{base}/api/briefing", json={"on": True}, trust_env=False).status_code == 200
+    assert info() is True and bob.status()["briefing"] is True
+    assert bob.set_briefing(False) and info() is False and status() is False
 
 
 def test_protocol_switch_shared_by_stage_and_alice(deployment):

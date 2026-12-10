@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { phase, type RunView } from "../lib/runView";
 import { PROTOCOL_VIEWS } from "../protocols";
 import { ErrorRateGauge, S, StatTile } from "../ui";
@@ -19,14 +19,16 @@ export function useJson<T>(url: string, everyMs = 0): T | null {
   return data;
 }
 
-export function Rates({ view, large = false, compact = false }: { view: RunView; large?: boolean; compact?: boolean }) {
+/** protocol:目前畫面顯示的協定(沒給就用這次 run 的);不抽樣 KEY 回合的協定(案例表)只畫 CHECK 一條 */
+export function Rates({ view, large = false, compact = false, protocol }: { view: RunView; large?: boolean; compact?: boolean; protocol?: string | null }) {
   const p = view.started?.params;
   const c = view.tests.check;
   const k = view.tests.key_sample;
+  const sampling = PROTOCOL_VIEWS[protocol ?? view.protocol ?? ""]?.keySampling !== false;
   return (
     <div className={`flex flex-col ${compact ? "gap-2" : "gap-3"}`}>
       <ErrorRateGauge large={large} compact={compact} label={S.test.check} rate={c?.rate ?? null} threshold={p?.threshold_check ?? null} />
-      <ErrorRateGauge large={large} compact={compact} label={S.test.key_sample} rate={k?.rate ?? null} threshold={p?.threshold_key ?? null} />
+      {sampling && <ErrorRateGauge large={large} compact={compact} label={S.test.key_sample} rate={k?.rate ?? null} threshold={p?.threshold_key ?? null} />}
     </div>
   );
 }
@@ -80,35 +82,57 @@ export function protocolIds(ids: string[] | undefined): string[] {
 }
 
 /**
- * 投影的監控畫面停在說明頁(協定介紹、效能與安全性、總結)時,蓋住整個畫面顯示「Demo 說明進行中」。
- * url:Alice / Bob 程式用 /api/status、Channel(手機 Eve)用 /api/info,兩邊都帶 briefing。
- * 監控畫面一走到 Demo 步驟(或關掉)就自動消失;純畫面狀態,不影響協定。
+ * 「說明進行中...」:任一台 Demo 畫面按 D,所有畫面(監控、Alice、Bob、Stage、手機 Eve)一起被蓋住,再按一次一起收起來。
+ * 狀態存在 Channel(POST /api/briefing;Alice / Bob 程式會轉送)。url 是讀狀態的地方:
+ * Alice / Bob 程式用 /api/status、Channel 用 /api/info,兩邊都帶 briefing。
+ * keys:這台有鍵盤,接 D 鍵;手機沒有鍵盤,改給一顆「先關掉」只收自己這台。純畫面狀態,不影響協定。
  */
-export function BriefingOverlay({ url }: { url: string }) {
+export function BriefingOverlay({ url, keys = false }: { url: string; keys?: boolean }) {
   const [on, setOn] = useState(false);
   const [closed, setClosed] = useState(false);
+  const hold = useRef(0);   // 剛按過 D:短時間內不讓輪詢到的舊值蓋回去
   // 自己輪詢,分頁在背景也照抓(useJson 在背景會停):切回這個分頁時狀態已經是對的
   useEffect(() => {
     let alive = true;
     const load = () => fetch(url, { cache: "no-store" }).then((r) => r.ok ? r.json() : null)
-      .then((d) => { if (alive && d) setOn(d.briefing === true); }).catch(() => { /* 暫時連不到:維持原狀 */ });
+      .then((d) => { if (alive && d && Date.now() > hold.current) setOn(d.briefing === true); })
+      .catch(() => { /* 暫時連不到:維持原狀 */ });
     load();
     const t = window.setInterval(load, 1000);
     document.addEventListener("visibilitychange", load);
     return () => { alive = false; window.clearInterval(t); document.removeEventListener("visibilitychange", load); };
   }, [url]);
   useEffect(() => { if (!on) setClosed(false); }, [on]);   // 下一次說明重新蓋上
+  useEffect(() => {
+    if (!keys) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "d" && e.key !== "D") return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      e.preventDefault();
+      const next = !on;
+      hold.current = Date.now() + 1500;
+      setOn(next);   // 這台先變,其他台下一次輪詢(1 秒內)跟上
+      void fetch("/api/briefing", { method: "POST", headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ on: next }) }).catch(() => null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [keys, on]);
   if (!on || closed) return null;
   return (
     <div role="status" aria-live="polite"
-         className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-bg-base/90 p-6 text-center backdrop-blur-sm">
-      <div className="anim-waiting font-display text-4xl font-bold text-gradient">{S.briefing.title}</div>
-      <div className="text-xl text-fg-muted">{S.briefing.sub}</div>
-      {/* 保險:監控畫面當掉沒報結束時,這台可以自己收起來 */}
-      <button type="button" onClick={() => setClosed(true)}
-              className="fixed bottom-3 right-4 rounded-full px-3 py-1 text-sm text-fg-faint opacity-60 hover:opacity-100">
-        {S.briefing.dismiss}
-      </button>
+         className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-bg-base p-6 text-center">
+      <div className="anim-waiting font-display text-[4.875rem] font-bold leading-tight text-gradient">{S.briefing.cover}</div>
+      {keys
+        ? <div className="fixed bottom-3 right-4 text-sm text-fg-faint opacity-60">{S.briefing.coverHint}</div>
+        : (
+          <button type="button" onClick={() => setClosed(true)}
+                  className="fixed bottom-3 right-4 rounded-full px-3 py-1 text-sm text-fg-faint opacity-60 hover:opacity-100">
+            {S.briefing.dismiss}
+          </button>
+        )}
     </div>
   );
 }

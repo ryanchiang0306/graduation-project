@@ -15,6 +15,9 @@
     key_sample()            → 古典訊息
                                             key_sampling_test(disclosure)
     raw_bits()                              raw_bits()
+
+協定類別寫 `key_sampling: ClassVar[bool] = False` 時,runtime 跳過 key_sample / key_sampling_test 這一步
+(不抽樣,KEY 輪全部留作金鑰;runtime 把 ctx.state["sample"] 設成空清單)。沒寫就是要抽樣。
 """
 from __future__ import annotations
 

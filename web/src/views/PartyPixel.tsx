@@ -110,7 +110,7 @@ export function PartyPixel({ role, onDashboard }: { role: "alice" | "bob"; onDas
       <PxBox className="grid shrink-0 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-6 px-6 py-5">
         <div className="flex min-w-0 flex-col gap-4">
           <NowBox view={view} viewer={role} chained={chained} />
-          <Rates view={view} />
+          <Rates view={view} protocol={view.started ? view.protocol ?? chosen : chosen} />
         </div>
         <RoundFacts view={view} role={role} chained={chained} focus={viewing.round} />
       </PxBox>

@@ -89,6 +89,8 @@
 .deck-ping { animation: deck-ping 1.2s ease-out infinite; }
 @keyframes deck-nudge { 50% { transform: translateX(12px); } }
 .deck-nudge { display: inline-block; animation: deck-nudge 1.2s var(--tk-ease-settle) infinite; }
+@keyframes deck-nudge-dr { 50% { transform: translate(18px, 8px); } }
+.deck-nudge-dr { display: inline-block; animation: deck-nudge-dr 1.2s var(--tk-ease-settle) infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   [class*="deck-"] { animation: none; }

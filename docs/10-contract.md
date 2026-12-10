@@ -1,6 +1,6 @@
 # 契約:封包 / 事件 / 協定介面
 
-> 狀態:**草案 v0.9.4** — 2026-12-10 拿掉後處理安全界限(最終長度 = raw key 長度)、暫停時可逐輪送與回看；KEY 抽樣輪號進公開事件 extra；待 LJLiu review
+> 狀態:**草案 v0.9.7** — 2026-12-10 拿掉後處理安全界限(最終長度 = raw key 長度)、暫停時可逐輪送與回看；KEY 抽樣輪號進公開事件 extra；待 LJLiu review
 > 架構決定:**採用 Substrate 版**。理由見 [`40-decisions.md`](40-decisions.md) ADR-001。
 > **凍結後任何改動都必須兩人同意並開 PR。** 這份檔案是兩人程式能對接的唯一依據。
 
@@ -487,9 +487,10 @@ function canonical(msg: Record<string, unknown>): string {
 轉給 Channel 的同名端點,Channel `GET /api/info` 帶 `view_round`(run_id 不符時為 `null`),Alice `/api/status` 帶 `view`。
 不是協定步驟、不進事件串流。
 
-**說明中(v0.9.1)**:投影的監控畫面停在說明頁時 `POST /api/briefing {"on": bool}`(Channel,不用認證,與 `/api/protocol` 同級),
-狀態留在 Channel 直到改報為止(不設逾時:背景分頁的計時器不可靠);監控畫面離開說明頁或關掉時報 `on:false`(v0.9.2 起說明頁搬到開場簡報,監控畫面打開時只報 `on:false`)。Channel `GET /api/info` 與 Alice / Bob `GET /api/status` 都帶
-`briefing: bool`,Alice、Bob、手機 Eve 畫面據此蓋上「Demo 說明進行中」。只是畫面狀態:不是協定步驟、不進事件串流、不擋任何 API。
+**說明進行中(v0.9.5)**:任一台 Demo 畫面(監控、Alice、Bob、Stage)按 D → `POST /api/briefing {"on": bool}`
+(Channel,不用認證,與 `/api/protocol` 同級;Alice / Bob 程式有同名端點轉送,連不到 Channel 回 502)。狀態留在 Channel
+直到改報為止,不設逾時。Channel `GET /api/info` 與 Alice / Bob `GET /api/status` 都帶 `briefing: bool`,所有畫面(含手機 Eve)
+據此整個蓋上「說明進行中...」。只是畫面狀態:不是協定步驟、不進事件串流、不擋任何 API、不暫停 run。
 
 ---
 
@@ -700,7 +701,7 @@ for i in 1..N: prepare_round(i)  ──►    receive_round(i, packet)
 decode(announcements)            → decode.complete
                                         disclose_check()      → disclose.check
 check_test(disclosure)           → test.check_result
-key_sample()                     → disclose.key_sample
+key_sample()                     → disclose.key_sample        (協定類別 key_sampling = False 時跳過這兩步,v0.9.6)
                                         key_sampling_test()   → test.key_result
 raw_bits()                              raw_bits()
 ```
@@ -821,6 +822,9 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | 2026-12-03 | v0.5 | §1.0 Substrate 認證（Bearer token）、角色與保管權；§1.7 `/handoff`；§1.8 `/run/start`、`/run/end`；統一錯誤格式與狀態碼 | 待 LJLiu review |
 | 2026-12-03 | v0.6 | §2.1 Channel `/ws/peer` 部署協定；§3.4 補 `verify.result`、`run.complete` 與欄位；§4、§5 訂閱端點；§6 介面與共用型別依實作定稿、§6.1 後處理（安全界限暫定）；§7 逾時 | 待 LJLiu review |
 | 2026-12-03 | v0.7 | §3.4 新增 `run.pace`(傳輸中暫停/繼續,收方不放進協定佇列、暫停期間不計封包逾時) | 待 LJLiu review |
+| 2026-12-11 | v0.9.7 | §4.5 `POST /api/run` 可帶 `paused: bool`(「初次示範」模式):run 一開始就是暫停狀態,每送完一輪停住,`/api/pace {step:true}` 才送下一輪;傳輸結束後的檢查與後處理不停 | 待 ryanchiang review |
+| 2026-12-11 | v0.9.6 | `THRESHOLD_CHECK` 預設 0 → 0.25(CHECK 錯誤率**超過** 25% 才中止,兩個協定都適用);協定類別可寫 `key_sampling = False`,runtime 跳過 `key_sample` / `key_sampling_test`(不送 `disclose.key_sample`、`test.key_result`,沒有 `key_sample` 的 `test.result`,KEY 輪全部留作金鑰)。目前只有 `case_chart` 關掉,`cluster_dual_chain` 照舊抽一半 | 待 ryanchiang review |
+| 2026-12-11 | v0.9.5 | §4.5「說明進行中」改成任一畫面按 D 切換、所有畫面一起蓋住;Alice / Bob 程式新增轉送用的 `POST /api/briefing`;監控畫面不再進來就報 `briefing:false` | 待 ryanchiang review |
 | 2026-12-10 | v0.9.4 | `disclose.key_sample` 的 `announce.published` 事件 `extra` 帶 `indices`(公開抽樣的 KEY 輪號,古典通道本來就公開;不含位元),監控畫面的位元對照用來標「抽 / 留」;沒有新事件、沒有改欄位 | 待 LJLiu review |
 | 2026-12-10 | v0.9.3 | §4.5 Demo 控制搬到監控畫面:Channel `/api/run`、`/api/pace`、`/api/control` 轉給 Alice(只准本機);`/api/status` 的 `view` 讀 Channel | 待 LJLiu review |
 | 2026-12-10 | v0.9.2 | §5 新增 `teach` 串流(雙方完整事件,只准 Channel 本機訂閱,給監控畫面逐步說明);§4.5 說明頁搬到開場簡報,監控畫面只報 `briefing:false` | 待 LJLiu review |

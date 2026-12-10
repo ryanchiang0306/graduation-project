@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BriefingOverlay } from "./views/common";
 import { Eve } from "./views/Eve";
 import { FitScreen } from "./views/FitScreen";
 import { Monitor } from "./views/Monitor";
@@ -26,10 +27,27 @@ export function App() {
       .catch(() => setRoute("monitor"));
   }, []);
 
+  // 按 F 進入 / 離開全螢幕(Esc 也能離開);監控、Alice、Bob、Stage 都一樣。在輸入框裡打字時不攔
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "f" && e.key !== "F") return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      e.preventDefault();
+      if (document.fullscreenElement) void document.exitFullscreen();
+      else void document.documentElement.requestFullscreen?.().catch(() => { /* 瀏覽器不給就算了 */ });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  // 按 D:所有畫面一起蓋上「說明進行中...」(狀態在 Channel;Alice / Bob 讀自己程式的 /api/status)
+  const veil = <BriefingOverlay keys url={route === "alice" || route === "bob" ? "/api/status" : "/api/info"} />;
+
   if (route === "eve") return <Eve />;
-  if (route === "stage") return <Stage />;
+  if (route === "stage") return <><Stage />{veil}</>;
   // 監控畫面給投影機:以 1920×1080 為基準等比縮放,解析度不同看起來都一樣
-  if (route === "monitor") return <FitScreen><Monitor /></FitScreen>;
-  if (route === "alice" || route === "bob") return <Party role={route} />;
+  if (route === "monitor") return <><FitScreen><Monitor /></FitScreen>{veil}</>;
+  if (route === "alice" || route === "bob") return <><Party role={route} />{veil}</>;
   return null;
 }

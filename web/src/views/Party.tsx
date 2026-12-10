@@ -9,7 +9,7 @@ import {
   STORY_PACE_MS, usePaced, useReducedMotion,
 } from "../ui";
 import { PartyPixel } from "./PartyPixel";
-import { BriefingOverlay, ConnDot, PausedBadge, protocolIds, Rates, ResultTiles, useJson } from "./common";
+import { ConnDot, PausedBadge, protocolIds, Rates, ResultTiles, useJson } from "./common";
 
 export type Pace = { delay_ms: number; paused: boolean; step?: boolean };
 export type Status = { role: string; running: boolean; progress: number; protocols: string[];
@@ -90,6 +90,8 @@ export function StartControl({ status, transmitting, protocol, latest = 0, viewi
   // 伺服器目前的節奏:POST 回應立刻更新,輪詢 /api/status 補上別的分頁改的
   const [live, setLive] = useState<Pace | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  // 「初次示範」:開始時就帶暫停,每送完一輪停住
+  const [stepMode, setStepMode] = useState(false);
   const running = !!status?.running;
   useEffect(() => { if (status?.pace) setLive(status.pace); }, [status?.pace?.delay_ms, status?.pace?.paused]);
   const shownDelay = running && live ? live.delay_ms : delay;
@@ -98,7 +100,7 @@ export function StartControl({ status, transmitting, protocol, latest = 0, viewi
   const start = async () => {
     setErr(null);
     const r = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" },
-                                        body: JSON.stringify({ protocol, rounds_n: Number(n), delay_ms: delay }) });
+                                        body: JSON.stringify({ protocol, rounds_n: Number(n), delay_ms: delay, paused: stepMode }) });
     const body = await r.json().catch(() => ({}));
     if (!r.ok) setErr(body.error ?? S.control.busy);
   };
@@ -114,10 +116,11 @@ export function StartControl({ status, transmitting, protocol, latest = 0, viewi
   // 速度隨時可以換:沒在跑就是下次開始用的速度,在跑就立刻生效
   const pick = (ms: number) => { setDelay(ms); if (running) void pace({ delay_ms: ms }); };
   // 一鍵模式:輪數 + 速度 + Eve 開關一次設好(不會自動開始,主持人按「開始」)
-  const mode = async (rounds: string, ms: number, eve: boolean) => {
+  const mode = async (rounds: string, ms: number, eve: boolean, step = false) => {
     setErr(null);
     setN(rounds);
     setDelay(ms);
+    setStepMode(step);
     const r = await fetch("/api/eve", { method: "POST", headers: { "Content-Type": "application/json" },
                                         body: JSON.stringify({ enabled: eve }) }).catch(() => null);
     if (!r?.ok) setErr(S.control.modeFailed);
@@ -142,6 +145,10 @@ export function StartControl({ status, transmitting, protocol, latest = 0, viewi
   return (
     <div className={className}>
       <span className="text-sm text-fg-muted">{S.control.modes}</span>
+      <button type="button" disabled={running} aria-pressed={stepMode} title={S.control.modeFirstHint}
+              className={`rounded-full border px-3 py-0.5 text-sm font-bold disabled:opacity-40 ${
+                stepMode ? "border-accent bg-accent/20 text-accent" : "border-line text-fg-muted hover:text-fg-primary"}`}
+              onClick={() => void mode("8", S.control.speeds[1].ms, true, true)}>{S.control.modeFirst}</button>
       <button type="button" disabled={running} title={S.control.modeTeachHint}
               className="rounded-full border border-line px-3 py-0.5 text-sm font-bold text-fg-muted hover:text-fg-primary disabled:opacity-40"
               onClick={() => void mode("16", slow, true)}>{S.control.modeTeach}</button>
@@ -201,7 +208,6 @@ export function Party({ role }: { role: "alice" | "bob" }) {
       {mode === "pixel"
         ? <PartyPixel role={role} onDashboard={() => pick("dash")} />
         : <PartyDashboard role={role} onPixel={() => pick("pixel")} />}
-      <BriefingOverlay url="/api/status" />
     </>
   );
 }

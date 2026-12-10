@@ -529,8 +529,6 @@ export function Summary() {
           </Card></In>
         ))}
       </div>
-      <div className="deck-alarm text-lg font-bold text-state-warn" style={delay(14)}>{P.sum.limit}</div>
-      <In i={15}><Src>{P.sum.src}</Src></In>
     </div>
   );
 }

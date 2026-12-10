@@ -8,7 +8,7 @@ WebSocket 端點:
 
 HTTP:
 - /api/info   綁定 IP、Eve 網址(給 Stage 畫 QR code)、下次要跑的協定(selected)
-- /api/briefing  POST {on}:監控畫面正在說明頁(Alice / Bob / 手機顯示「Demo 說明進行中」),留到改報為止
+- /api/briefing  POST {on}:任一畫面按 D,所有畫面(監控 / Alice / Bob / 手機)蓋上「說明進行中...」,留到改報為止
 - /api/protocol  POST {protocol}:切換下次要跑的協定(Stage / Alice 畫面點標題)
 - /api/eve    POST {enabled}:Eve 開/關(出金鑰模式關掉,每輪不用等手機)
 - /api/health 開場自檢:Alice/Bob 是否連上 Channel、Substrate 是否連得到、在線手機數
