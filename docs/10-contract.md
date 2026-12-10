@@ -1,6 +1,6 @@
 # 契約:封包 / 事件 / 協定介面
 
-> 狀態:**草案 v0.9** — 2026-12-10 拿掉後處理安全界限(最終長度 = raw key 長度)、暫停時可逐輪送與回看；待 LJLiu review
+> 狀態:**草案 v0.9.4** — 2026-12-10 拿掉後處理安全界限(最終長度 = raw key 長度)、暫停時可逐輪送與回看；KEY 抽樣輪號進公開事件 extra；待 LJLiu review
 > 架構決定:**採用 Substrate 版**。理由見 [`40-decisions.md`](40-decisions.md) ADR-001。
 > **凍結後任何改動都必須兩人同意並開 PR。** 這份檔案是兩人程式能對接的唯一依據。
 
@@ -821,6 +821,7 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | 2026-12-03 | v0.5 | §1.0 Substrate 認證（Bearer token）、角色與保管權；§1.7 `/handoff`；§1.8 `/run/start`、`/run/end`；統一錯誤格式與狀態碼 | 待 LJLiu review |
 | 2026-12-03 | v0.6 | §2.1 Channel `/ws/peer` 部署協定；§3.4 補 `verify.result`、`run.complete` 與欄位；§4、§5 訂閱端點；§6 介面與共用型別依實作定稿、§6.1 後處理（安全界限暫定）；§7 逾時 | 待 LJLiu review |
 | 2026-12-03 | v0.7 | §3.4 新增 `run.pace`(傳輸中暫停/繼續,收方不放進協定佇列、暫停期間不計封包逾時) | 待 LJLiu review |
+| 2026-12-10 | v0.9.4 | `disclose.key_sample` 的 `announce.published` 事件 `extra` 帶 `indices`(公開抽樣的 KEY 輪號,古典通道本來就公開;不含位元),監控畫面的位元對照用來標「抽 / 留」;沒有新事件、沒有改欄位 | 待 LJLiu review |
 | 2026-12-10 | v0.9.3 | §4.5 Demo 控制搬到監控畫面:Channel `/api/run`、`/api/pace`、`/api/control` 轉給 Alice(只准本機);`/api/status` 的 `view` 讀 Channel | 待 LJLiu review |
 | 2026-12-10 | v0.9.2 | §5 新增 `teach` 串流(雙方完整事件,只准 Channel 本機訂閱,給監控畫面逐步說明);§4.5 說明頁搬到開場簡報,監控畫面只報 `briefing:false` | 待 LJLiu review |
 | 2026-12-10 | v0.9.1 | §4.5 新增「說明中」:`POST /api/briefing {on}`,`/api/info` 與 `/api/status` 帶 `briefing` | 待 ryanchiang review |

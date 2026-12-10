@@ -33,8 +33,25 @@ function chainOfRound(r: RoundView | undefined, teach: boolean): string | null {
 const eveHit = (r: RoundView | undefined) => !!r?.tapped && r.tapped.action !== "pass";
 
 /** 鏈別記號:顏色 + 形狀(KEY 方塊、CHECK 菱形),色盲也分得出來 */
-function ChainMark({ chain }: { chain: string | null }) {
-  return <Shape chain={chain} size="h-6 w-6" />;
+function ChainMark({ chain, tag }: { chain: string | null; tag: string | null }) {
+  if (!tag) return <Shape chain={chain} size="h-6 w-6" />;
+  return (
+    <span className="inline-flex items-center gap-1">
+      <Shape chain={chain} size="h-5 w-5" />
+      <span className={`font-sans ${tag === L.tagKept ? "font-bold text-chain-key" : "text-fg-muted"}`}>{tag}</span>
+    </span>
+  );
+}
+
+/** disclose.key_sample 的公開輪號(後端放在事件 extra.indices);還沒公布就是 null */
+function sampledRounds(view: RunView): Set<number> | null {
+  for (let k = view.announcements.length - 1; k >= 0; k--) {
+    const a = view.announcements[k];
+    if (a.kind !== "disclose.key_sample") continue;
+    const idx = (a.extra as Record<string, unknown> | undefined)?.indices;
+    return Array.isArray(idx) ? new Set(idx.filter((x): x is number => typeof x === "number")) : null;
+  }
+  return null;
 }
 
 /** 用方塊畫:字型裡的 ■ ◆ 太小,投影看不清楚 */
@@ -60,6 +77,8 @@ export function RoundLedger({ view, here, teach, chained, children, onSelect }: 
   const slots = Array.from({ length: n }, (_, i) => view.rounds[i]);
   const verdicts = slots.map(verdictOf);
   const same = verdicts.filter((v) => v === "same").length;
+  // Alice 公布 KEY 抽樣後才知道:抽到的輪公開比對,沒抽到的 KEY 輪留下當金鑰
+  const sampled = sampledRounds(view);
   const diff = verdicts.filter((v) => v === "diff").length;
 
   const header = (
@@ -77,7 +96,7 @@ export function RoundLedger({ view, here, teach, chained, children, onSelect }: 
         </span>
       )}
       <span className="ml-auto text-fg-muted">
-        <Shape chain="KEY" size="h-5 w-5" /> {key}
+        <Shape chain="KEY" size="h-5 w-5" /> {sampled ? (chained ? L.keySampled : L.keySampledFlat) : key}
         <span className="mx-3 text-fg-faint">·</span>
         <Shape chain="CHECK" size="h-5 w-5" /> {check}
       </span>
@@ -123,7 +142,7 @@ export function RoundLedger({ view, here, teach, chained, children, onSelect }: 
         {/* 第 1 列:鏈別 */}
         <span className={`${label} font-sans text-fg-muted`}>{chained ? L.rowChain : L.rowChainFlat}</span>
         {slots.map((r, i) => (
-          <Col key={`c${i}`} r={r} here={here === i + 1} onClick={onSelect && r?.sent ? () => onSelect(i + 1) : undefined} pos="top"><ChainMark chain={chainOfRound(r, teach)} /></Col>
+          <Col key={`c${i}`} r={r} here={here === i + 1} onClick={onSelect && r?.sent ? () => onSelect(i + 1) : undefined} pos="top"><ChainMark chain={chainOfRound(r, teach)} tag={sampled && chainOfRound(r, teach) === "KEY" ? (sampled.has(i + 1) ? L.tagSampled : L.tagKept) : null} /></Col>
         ))}
         {/* 第 2 列:Bob */}
         <span className={`${label} font-sans font-bold text-actor-bob`}>Bob</span>

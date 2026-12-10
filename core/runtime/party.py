@@ -341,7 +341,10 @@ def run_alice(
                     "rate": check.rate.to_json()})
 
         sample = protocol.key_sample(ctx)
-        party.send({**sample, "kind": "disclose.key_sample"})
+        # 抽了哪幾輪本來就在古典通道公開;只把輪號放進公開事件給 UI 標「抽樣 / 留作金鑰」(位元不放)
+        idx = sample.get("indices")
+        party.send({**sample, "kind": "disclose.key_sample"},
+                   public_extra={"indices": list(idx)} if isinstance(idx, list) else None)
         kr = party.expect("test.key_result")
         key_errors, key_samples = int(kr["errors"]), int(kr["samples"])
 
