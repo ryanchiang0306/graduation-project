@@ -6,9 +6,9 @@ import { defineConfig, type Plugin } from "vite";
 
 // 開場簡報的獨立建置:npm run build:deck → repo 根目錄的 deck/(index.html + assets/)。
 // 純靜態、全部相對路徑、不連任何伺服器:可以放 GitHub Pages,也可以直接雙擊 deck/index.html。
-const OUT = resolve(import.meta.dirname, "../deck");
+const OUT = process.env.DECK_OUT ?? resolve(import.meta.dirname, "../deck");
 // 簡報畫面上會出現的字都在這幾個檔案裡;用來挑出需要的中文字型分片
-const TEXT_SOURCES = ["src/ui/strings.ts", "src/deck/IntroDeck.tsx", "src/deck/deckFx.tsx"];
+const TEXT_SOURCES = ["src/ui/strings.ts", "src/deck/IntroDeck.tsx", "src/deck/deckFx.tsx", "src/deck/ProtocolSlides.tsx"];
 
 /** `U+4e00-4eff,U+5??,U+3401` → 判斷 used 裡有沒有任何一個字落在裡面 */
 function rangeHits(range: string, used: Set<number>): boolean {

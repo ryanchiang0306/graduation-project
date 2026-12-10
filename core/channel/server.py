@@ -2,7 +2,8 @@
 
 WebSocket 端點:
 - /ws/peer    Alice / Bob 的程式連進來(Bearer token)。承載古典訊息、量子封包、事件發布
-- /ws/events  事件訂閱。stream=public 不用認證;stream=alice|bob 要對應 token
+- /ws/events  事件訂閱。stream=public 不用認證;stream=alice|bob 要對應 token;
+               stream=teach(雙方完整事件,監控畫面教學用)只准 Channel 這台機器自己連
 - /ws/eve     手機 Eve 的 tap
 
 HTTP:
@@ -35,6 +36,17 @@ from .events import EventError, EventHub
 from .packet import ContractViolation, QPacket
 from .relay import ChannelCore
 from .tap import EveTap
+
+
+def _same_machine(ws: WebSocket) -> bool:
+    """teach 串流:連線來自 Channel 這台機器自己(本機迴路,或用本機的內網 IP 連自己)。
+    手機、PC2 的瀏覽器連不到,raw key 不會流到投影機以外的地方。"""
+    client = ws.client.host if ws.client else ""
+    if client in ("127.0.0.1", "::1", "localhost"):
+        return True
+    server = ws.scope.get("server")
+    return bool(server) and client == server[0]
+
 
 WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
 # uvicorn 的 WebSocket 實作。sans-I/O 版比預設的舊版(websockets legacy,已棄用)每輪省約 3 成 CPU;
@@ -157,6 +169,10 @@ def create_app(
         stream = ws.query_params.get("stream", "public")
         if stream in ("alice", "bob"):
             if _match(_token_of(ws), peer_tokens) != stream:
+                await ws.close(code=4403)
+                return
+        elif stream == "teach":
+            if not _same_machine(ws):
                 await ws.close(code=4403)
                 return
         elif stream != "public":

@@ -169,3 +169,8 @@ h1, h2, h3, .font-display { font-family: var(--tk-font-display); letter-spacing:
   .anim-packet, .anim-collapse, .anim-waiting, .anim-sweep, .anim-pop, .branch-row { animation: none; }
   .branch-row { transition: none; }
 }
+
+/* 監控畫面(講台投影):所有字至少 30px,比照左上角的協定名稱(text-3xl)。
+   只放大比 30px 小的級距,更大的字維持原樣 */
+.mon-floor { font-size: 30px; }
+.mon-floor :is(.text-xs, .text-sm, .text-base, .text-lg, .text-xl, .text-2xl) { font-size: 30px; line-height: 1.25; }

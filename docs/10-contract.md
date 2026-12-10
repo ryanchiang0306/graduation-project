@@ -482,7 +482,7 @@ function canonical(msg: Record<string, unknown>): string {
 不是協定步驟、不進事件串流。
 
 **說明中(v0.9.1)**:投影的監控畫面停在說明頁時 `POST /api/briefing {"on": bool}`(Channel,不用認證,與 `/api/protocol` 同級),
-狀態留在 Channel 直到改報為止(不設逾時:背景分頁的計時器不可靠);監控畫面離開說明頁或關掉時報 `on:false`。Channel `GET /api/info` 與 Alice / Bob `GET /api/status` 都帶
+狀態留在 Channel 直到改報為止(不設逾時:背景分頁的計時器不可靠);監控畫面離開說明頁或關掉時報 `on:false`(v0.9.2 起說明頁搬到開場簡報,監控畫面打開時只報 `on:false`)。Channel `GET /api/info` 與 Alice / Bob `GET /api/status` 都帶
 `briefing: bool`,Alice、Bob、手機 Eve 畫面據此蓋上「Demo 說明進行中」。只是畫面狀態:不是協定步驟、不進事件串流、不擋任何 API。
 
 ---
@@ -491,11 +491,12 @@ function canonical(msg: Record<string, unknown>): string {
 
 **兩個協定使用同一套事件 schema。** 共用 UI 依規格渲染，私有資料由伺服器依訂閱者身分過濾，不能把完整內部事件直接廣播。
 
-WebSocket，Channel → Alice／Bob 各自受認證的私有訂閱，以及 Eve／Stage 的公開訂閱。端點 `/ws/events?stream=public|alice|bob&run_id=&from_seq=`;私有串流要對應的 `CHANNEL_TOKEN_*`,瀏覽器不直接拿 token,而是連自己那台的 Alice／Bob 程式 `/ws/events`,由伺服器端轉接。run 換了或歷史已清除時先送 `{type:"stream.reset", run_id}`。同一名稱可有遮蔽欄位，但只有宣告 nullable 的欄位可以遮蔽為 `null`。
+WebSocket，Channel → Alice／Bob 各自受認證的私有訂閱，以及 Eve／Stage 的公開訂閱。端點 `/ws/events?stream=public|alice|bob|teach&run_id=&from_seq=`;私有串流要對應的 `CHANNEL_TOKEN_*`,瀏覽器不直接拿 token,而是連自己那台的 Alice／Bob 程式 `/ws/events`,由伺服器端轉接。run 換了或歷史已清除時先送 `{type:"stream.reset", run_id}`。同一名稱可有遮蔽欄位，但只有宣告 nullable 的欄位可以遮蔽為 `null`。
 
 - Alice／Bob 只取得各自的私有測量與鏈紀錄，另加協定已公開的內容；不能把對方 raw key 傳給自己來解碼或驗證
 - 公開訂閱的 `round.measured`、`chain.updated` 中，私有欄位填 `null`；公布鏈分配後只能公開鏈別，不能補發私有 KEY 結果。CHECK／KEY 抽樣只能公布已納入測試並從候選金鑰移除的位元
 - Eve／Stage 不接收私有 control bit、依它決定的矩陣、未公開鏈別、raw key、最終金鑰或最終金鑰雜湊。重播與 `extra` 同樣要過濾；教學重播需另用不產生可用金鑰的資料
+- **teach(v0.9.2)**:投影的監控畫面教學用,雙方的事件都不遮蔽(看得到 control bit、矩陣、量測結果、raw key 位元),讓觀眾看懂每一輪在做什麼。**只准 Channel 那台機器自己連**(本機迴路,或用本機 IP 連自己),其他來源一律 `4403`;手機 Eve 只能訂 `public`。teach 一樣不含最終金鑰。代價:投影畫面上看得到 raw key,這是 Demo 教學的取捨(2026-12-10 ryanchiang 決定)
 
 ```json
 {
@@ -814,6 +815,7 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | 2026-12-03 | v0.5 | §1.0 Substrate 認證（Bearer token）、角色與保管權；§1.7 `/handoff`；§1.8 `/run/start`、`/run/end`；統一錯誤格式與狀態碼 | 待 LJLiu review |
 | 2026-12-03 | v0.6 | §2.1 Channel `/ws/peer` 部署協定；§3.4 補 `verify.result`、`run.complete` 與欄位；§4、§5 訂閱端點；§6 介面與共用型別依實作定稿、§6.1 後處理（安全界限暫定）；§7 逾時 | 待 LJLiu review |
 | 2026-12-03 | v0.7 | §3.4 新增 `run.pace`(傳輸中暫停/繼續,收方不放進協定佇列、暫停期間不計封包逾時) | 待 LJLiu review |
+| 2026-12-10 | v0.9.2 | §5 新增 `teach` 串流(雙方完整事件,只准 Channel 本機訂閱,給監控畫面逐步說明);§4.5 說明頁搬到開場簡報,監控畫面只報 `briefing:false` | 待 LJLiu review |
 | 2026-12-10 | v0.9.1 | §4.5 新增「說明中」:`POST /api/briefing {on}`,`/api/info` 與 `/api/status` 帶 `briefing` | 待 ryanchiang review |
 | 2026-12-10 | v0.9 | §6.1 拿掉安全界限(`l = n_raw`),`no_positive_key_length` 只剩 raw key 為空;§4.5 暫停時逐輪送(`/api/pace {step}`)與回看(`/api/view`、`view_round`) | 待 LJLiu review |
 | 2026-12-09 | v0.8 | §4 Eve 改成多支手機都能按、截止前最後一個決定生效,全部按過提早結束;新增 §4.5 Eve 開/關(`/api/eve`、`tap.status`)與 `/api/health` | 待 LJLiu review |

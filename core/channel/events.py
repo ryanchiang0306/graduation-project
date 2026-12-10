@@ -1,9 +1,10 @@
 """事件串流(契約 §5)。UI 唯一資料來源。
 
-三條串流,各自獨立編 seq(從 1 開始,嚴格遞增):
+四條串流,各自獨立編 seq(從 1 開始,嚴格遞增):
 - alice:Alice 自己的完整事件 + 其他人的公開版本
 - bob  :Bob 自己的完整事件 + 其他人的公開版本
 - public:Eve 手機與 Stage 看的。所有私有欄位都是 null
+- teach:投影的監控畫面教學用,雙方完整事件都不遮蔽(契約 §5 v0.9.2;只准 Channel 本機訂閱,見 server.py)
 
 發布者在 publish() 時宣告哪些 data 欄位是私有的(private_fields)與公開版的 extra。
 非擁有者的串流裡,私有欄位一律填 null、extra 換成 public_extra。
@@ -22,7 +23,7 @@ EVENTS = frozenset({
     "postprocess.step", "key.final", "run.aborted",
 })
 ACTORS = frozenset({"alice", "bob", "eve", "system"})
-STREAMS = ("alice", "bob", "public")
+STREAMS = ("alice", "bob", "public", "teach")
 
 # 每種事件 data 的欄位(不含 extra)與可為 null 的欄位(契約 §5 型別定義)
 SCHEMA: dict[str, tuple[frozenset[str], frozenset[str]]] = {
@@ -126,7 +127,7 @@ class EventHub:
             ts = str(time.time_ns())
             out: list[tuple[_Stream, dict]] = []
             for name, stream in self._streams.items():
-                owner = name == actor
+                owner = name == actor or name == "teach"
                 d = _copy(data)
                 if not owner:
                     for k in private:
