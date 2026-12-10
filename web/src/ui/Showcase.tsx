@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useReducedMotion } from "./motion";
-import { RuleSheet, stepFocus } from "./RuleSheet";
 import { fmt, S } from "./strings";
 import { ease, tokenVar } from "./tokens";
 
@@ -137,15 +136,6 @@ export function Showcase({ open, viewer, onClose }: { open: boolean; viewer: Vie
   const reduced = useReducedMotion();
   const c = useClock(open, reduced);
   const wasPlaying = useRef(false);
-  // 底部抽屜:拉出來時先暫停讓人看表,收起時回到原本的播放狀態
-  const [sheet, setSheet] = useState(false);
-  const playedBeforeSheet = useRef(false);
-  const toggleSheet = () => {
-    if (!sheet) { playedBeforeSheet.current = c.playing; c.setPlaying(false); }
-    else if (playedBeforeSheet.current) c.setPlaying(true);
-    setSheet(!sheet);
-  };
-  useEffect(() => { if (!open) setSheet(false); }, [open]);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -162,8 +152,6 @@ export function Showcase({ open, viewer, onClose }: { open: boolean; viewer: Vie
   const prev = () => c.seek(c.t - START[ch] > 1_500 ? START[ch] : START[(ch + n) % (n + 1)]);
   const next = () => c.seek(START[(ch + 1) % (n + 1)]);
   const onKey = (e: KeyboardEvent) => {
-    // Esc:抽屜開著就先收抽屜,不要直接關掉整個展示(擋掉 keydown 預設動作,dialog 就不會 cancel)
-    if (e.key === "Escape" && sheet) { e.preventDefault(); toggleSheet(); return; }
     const tag = (e.target as HTMLElement).tagName;
     if (e.key === "ArrowRight" && tag !== "INPUT") { e.preventDefault(); next(); return; }
     if (e.key === "ArrowLeft" && tag !== "INPUT") { e.preventDefault(); prev(); return; }
@@ -175,7 +163,7 @@ export function Showcase({ open, viewer, onClose }: { open: boolean; viewer: Vie
     <dialog ref={ref} onClose={onClose} onKeyDown={onKey} aria-label={fmt(S.show.badge, { who })}
             className="m-0 h-dvh max-h-none w-dvw max-w-none border-0 bg-bg-base p-0 text-fg-primary backdrop:bg-bg-base">
       {open && (
-        <div className="relative flex h-full flex-col gap-3 overflow-hidden p-6 pb-14">
+        <div className="relative flex h-full flex-col gap-3 overflow-hidden p-6">
           <div className="flex items-center gap-3">
             <span className="rounded-full border border-accent/50 bg-accent/10 px-3 py-0.5 font-mono text-sm text-accent">
               {fmt(S.show.badge, { who })}
@@ -228,7 +216,6 @@ export function Showcase({ open, viewer, onClose }: { open: boolean; viewer: Vie
                      className="w-full accent-accent" />
             </div>
           </div>
-          <RuleSheet open={sheet} onToggle={toggleSheet} focus={stepFocus(ch)} />
         </div>
       )}
     </dialog>

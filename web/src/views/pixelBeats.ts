@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { percent } from "../lib/ratio";
 import { chainOf, phase, type RoundView, type RunView } from "../lib/runView";
 import type { Bit } from "../lib/types";
+import { PROTOCOL_VIEWS } from "../protocols";
 import {
   MAIL_FLY, MON, S, usePaced, useStamp, type ChannelBeat, type MailBeat, type StationBeat,
 } from "../ui";
@@ -28,7 +29,8 @@ export function mailContent(v: RunView, a: RunView["announcements"][number]): st
   const x = a.extra;
   if (typeof x.chains === "string") {
     const c = x.chains;
-    return `${S.px.chainsLabel} ${c.length > 28 ? `${c.slice(0, 28)}…(${c.length})` : c}`;
+    const flat = PROTOCOL_VIEWS[v.protocol ?? ""]?.chained === false;
+    return `${flat ? S.px.chainsLabelFlat : S.px.chainsLabel} ${c.length > 28 ? `${c.slice(0, 28)}…(${c.length})` : c}`;
   }
   const bits = Object.entries(x).filter(([k, val]) => k.startsWith("s_") && typeof val === "number");
   if (bits.length) return bits.map(([k, val]) => `${k}=${val}`).join("  ");

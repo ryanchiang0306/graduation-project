@@ -71,7 +71,7 @@ function Announcements(view: RunView) {
         )}
         {chains && (
           <div className="font-mono text-base">
-            <ChainBadge chain="KEY" /> {nK} {T.rounds} · <ChainBadge chain="CHECK" /> {nC} {T.rounds}
+            <ChainBadge chain="KEY" flat /> {nK} {T.rounds} · <ChainBadge chain="CHECK" flat /> {nC} {T.rounds}
           </div>
         )}
       </div>

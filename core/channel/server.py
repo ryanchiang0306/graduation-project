@@ -7,6 +7,7 @@ WebSocket 端點:
 
 HTTP:
 - /api/info   綁定 IP、Eve 網址(給 Stage 畫 QR code)、下次要跑的協定(selected)
+- /api/briefing  POST {on}:監控畫面正在說明頁(Alice / Bob / 手機顯示「Demo 說明進行中」),留到改報為止
 - /api/protocol  POST {protocol}:切換下次要跑的協定(Stage / Alice 畫面點標題)
 - /api/eve    POST {enabled}:Eve 開/關(出金鑰模式關掉,每輪不用等手機)
 - /api/health 開場自檢:Alice/Bob 是否連上 Channel、Substrate 是否連得到、在線手機數
@@ -237,13 +238,28 @@ def create_app(
     # 只是畫面要看哪一格,不是協定步驟;換了 run 就失效
     viewing: dict = {"run_id": None, "round": None}
 
+    # 投影的監控畫面正停在說明頁(協定介紹、效能與安全性、總結):Alice / Bob / 手機顯示「Demo 說明進行中」。
+    # 狀態一直留到監控畫面改報為止:不靠定時續報(瀏覽器會把背景分頁的計時器降速甚至凍結,續報會斷)。
+    # 監控畫面關掉時會報 on:false;萬一當掉,Alice / Bob / 手機的遮罩上有「先關掉」可以自己收起來。
+    # 只是畫面狀態,不是協定步驟、不進事件串流
+    briefing = {"on": False}
+
     @app.get("/api/info")
     def api_info() -> JSONResponse:
         public = {k: v for k, v in (info or {}).items() if k != "substrate_url"}
         view_round = viewing["round"] if viewing["run_id"] == core.run_id else None
         return JSONResponse({**public, "run_id": core.run_id,
                              "eve_controller": tap.controller(), "selected": selected["id"],
-                             "eve_enabled": tap.enabled, "view_round": view_round})
+                             "eve_enabled": tap.enabled, "view_round": view_round,
+                             "briefing": briefing["on"]})
+
+    @app.post("/api/briefing")
+    def api_briefing(body: dict | None = None) -> JSONResponse:
+        on = (body or {}).get("on")
+        if not isinstance(on, bool):
+            return JSONResponse({"ok": False, "error": "on 必須是 true/false"}, status_code=400)
+        briefing["on"] = on
+        return JSONResponse({"ok": True, "briefing": on})
 
     @app.post("/api/view")
     def api_view(body: dict | None = None) -> JSONResponse:

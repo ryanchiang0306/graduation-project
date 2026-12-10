@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { phase, type RunView } from "../lib/runView";
 import { PROTOCOL_VIEWS } from "../protocols";
 import { ErrorRateGauge, S, StatTile } from "../ui";
@@ -79,45 +79,36 @@ export function protocolIds(ids: string[] | undefined): string[] {
   return Object.keys(PROTOCOL_VIEWS).filter((id) => want.has(id));
 }
 
-/** 畫面上方的協定名稱:點下去選下次要跑的協定(執行中鎖住;Bob 自動跟著 Alice 跑的協定) */
-export function ProtocolSwitch({ ids, chosen, title, locked, onPick, large = false }: {
-  ids: string[]; chosen: string; title: string; locked: boolean; onPick: (id: string) => void; large?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
+/**
+ * 投影的監控畫面停在說明頁(協定介紹、效能與安全性、總結)時,蓋住整個畫面顯示「Demo 說明進行中」。
+ * url:Alice / Bob 程式用 /api/status、Channel(手機 Eve)用 /api/info,兩邊都帶 briefing。
+ * 監控畫面一走到 Demo 步驟(或關掉)就自動消失;純畫面狀態,不影響協定。
+ */
+export function BriefingOverlay({ url }: { url: string }) {
+  const [on, setOn] = useState(false);
+  const [closed, setClosed] = useState(false);
+  // 自己輪詢,分頁在背景也照抓(useJson 在背景會停):切回這個分頁時狀態已經是對的
   useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
-  }, [open]);
-  useEffect(() => { if (locked) setOpen(false); }, [locked]);
+    let alive = true;
+    const load = () => fetch(url, { cache: "no-store" }).then((r) => r.ok ? r.json() : null)
+      .then((d) => { if (alive && d) setOn(d.briefing === true); }).catch(() => { /* 暫時連不到:維持原狀 */ });
+    load();
+    const t = window.setInterval(load, 1000);
+    document.addEventListener("visibilitychange", load);
+    return () => { alive = false; window.clearInterval(t); document.removeEventListener("visibilitychange", load); };
+  }, [url]);
+  useEffect(() => { if (!on) setClosed(false); }, [on]);   // 下一次說明重新蓋上
+  if (!on || closed) return null;
   return (
-    <div ref={box} className="relative">
-      <button type="button" aria-haspopup="listbox" aria-expanded={open} disabled={locked}
-              title={locked ? S.header.switchLocked : S.header.switchHint}
-              className={`group flex items-center gap-2 rounded-md px-1 text-left font-bold ${large ? "text-3xl" : "text-xl"} hover:text-accent disabled:cursor-default disabled:hover:text-fg-primary`}
-              onClick={() => setOpen((x) => !x)}>
-        {title}
-        {!locked && <span aria-hidden className="text-base text-fg-faint group-hover:text-accent">▾</span>}
+    <div role="status" aria-live="polite"
+         className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-bg-base/90 p-6 text-center backdrop-blur-sm">
+      <div className="anim-waiting font-display text-4xl font-bold text-gradient">{S.briefing.title}</div>
+      <div className="text-xl text-fg-muted">{S.briefing.sub}</div>
+      {/* 保險:監控畫面當掉沒報結束時,這台可以自己收起來 */}
+      <button type="button" onClick={() => setClosed(true)}
+              className="fixed bottom-3 right-4 rounded-full px-3 py-1 text-sm text-fg-faint opacity-60 hover:opacity-100">
+        {S.briefing.dismiss}
       </button>
-      {open && (
-        <ul role="listbox" aria-label={S.header.switchTitle}
-            className="absolute left-0 top-full z-30 mt-1 flex min-w-72 flex-col gap-1 rounded-lg border border-line bg-bg-base p-1.5 shadow-panel">
-          {ids.map((id) => (
-            <li key={id} role="option" aria-selected={id === chosen}>
-              <button type="button"
-                      className={`w-full rounded-md px-3 py-2 text-left ${large ? "text-xl" : "text-base"} ${id === chosen ? "bg-accent/15 font-bold text-accent" : "hover:bg-bg-raised"}`}
-                      onClick={() => { onPick(id); setOpen(false); }}>
-                {PROTOCOL_VIEWS[id]?.name ?? id}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }
-

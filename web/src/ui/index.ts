@@ -15,6 +15,5 @@ export { narrate, PxBox, StepChips, type Narration } from "./PixelPanel";
 export { QubitChip } from "./QubitChip";
 export { RoundTimeline } from "./RoundTimeline";
 export { Shell } from "./Shell";
-export { RuleSheet, roundFocus, stepFocus, type SheetFocus } from "./RuleSheet";
 export { Showcase } from "./Showcase";
 export { fmt, S } from "./strings";

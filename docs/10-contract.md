@@ -481,6 +481,10 @@ function canonical(msg: Record<string, unknown>): string {
 轉給 Channel 的同名端點,Channel `GET /api/info` 帶 `view_round`(run_id 不符時為 `null`),Alice `/api/status` 帶 `view`。
 不是協定步驟、不進事件串流。
 
+**說明中(v0.9.1)**:投影的監控畫面停在說明頁時 `POST /api/briefing {"on": bool}`(Channel,不用認證,與 `/api/protocol` 同級),
+狀態留在 Channel 直到改報為止(不設逾時:背景分頁的計時器不可靠);監控畫面離開說明頁或關掉時報 `on:false`。Channel `GET /api/info` 與 Alice / Bob `GET /api/status` 都帶
+`briefing: bool`,Alice、Bob、手機 Eve 畫面據此蓋上「Demo 說明進行中」。只是畫面狀態:不是協定步驟、不進事件串流、不擋任何 API。
+
 ---
 
 ## 5. 事件串流(UI 唯一資料來源)
@@ -810,5 +814,6 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | 2026-12-03 | v0.5 | §1.0 Substrate 認證（Bearer token）、角色與保管權；§1.7 `/handoff`；§1.8 `/run/start`、`/run/end`；統一錯誤格式與狀態碼 | 待 LJLiu review |
 | 2026-12-03 | v0.6 | §2.1 Channel `/ws/peer` 部署協定；§3.4 補 `verify.result`、`run.complete` 與欄位；§4、§5 訂閱端點；§6 介面與共用型別依實作定稿、§6.1 後處理（安全界限暫定）；§7 逾時 | 待 LJLiu review |
 | 2026-12-03 | v0.7 | §3.4 新增 `run.pace`(傳輸中暫停/繼續,收方不放進協定佇列、暫停期間不計封包逾時) | 待 LJLiu review |
+| 2026-12-10 | v0.9.1 | §4.5 新增「說明中」:`POST /api/briefing {on}`,`/api/info` 與 `/api/status` 帶 `briefing` | 待 ryanchiang review |
 | 2026-12-10 | v0.9 | §6.1 拿掉安全界限(`l = n_raw`),`no_positive_key_length` 只剩 raw key 為空;§4.5 暫停時逐輪送(`/api/pace {step}`)與回看(`/api/view`、`view_round`) | 待 LJLiu review |
 | 2026-12-09 | v0.8 | §4 Eve 改成多支手機都能按、截止前最後一個決定生效,全部按過提早結束;新增 §4.5 Eve 開/關(`/api/eve`、`tap.status`)與 `/api/health` | 待 LJLiu review |
