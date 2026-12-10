@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Channel, CountUp, DeckTitle, Node, RunnerDot, STAGGER, useFlowWalker } from "../deck/deckFx";
 import "../deck/deck.css";
-import { fmt, S } from "../ui/strings";
+import { fmt, PAPER_T2, S } from "../ui/strings";
 
 /**
  * Demo 流程頁:監控畫面依序走七步(鏈式協定介紹 → 效能與安全性 → Demo → 編碼表協定同樣三步 → 專題總結)。
@@ -188,49 +188,29 @@ function StepsSlide({ steps, aside }: { steps: readonly { who: string; t: string
   );
 }
 
-/** 與現有協定比較:表格逐列出現,本研究那一列標成重點(數字來自書面報告表 2.2、4.7) */
-function CmpTable({ cols, rows, ours }: { cols: readonly string[]; rows: readonly (readonly string[])[]; ours: readonly string[] }) {
+/** 與現有協定比較:論文 Table 2(協定當欄),項目逐列出現,「本研究」那一欄標成重點 */
+function CmpSlide() {
+  const t = PAPER_T2;
+  const hi = (n: number) => (n === t.oursCol ? "bg-accent/10 font-bold text-accent" : "");
   return (
-    <table className="w-full border-collapse text-left text-lg">
-      <thead>
-        <tr className="deck-in border-b border-line text-fg-muted" style={delay(1)}>
-          {cols.map((c) => <th key={c} className="px-3 py-2 font-normal">{c}</th>)}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r, k) => (
-          <tr key={r[0]} className="deck-in border-b border-line/60" style={delay(k + 2)}>
-            {r.map((c, n) => <td key={n} className={`px-3 py-2 ${n === 0 ? "font-bold" : ""}`}>{c}</td>)}
+    <div className="flex flex-col gap-5">
+      <In i={0} className="text-lg font-bold text-fg-muted">{t.title}</In>
+      <table className="w-full border-collapse text-left text-lg">
+        <thead>
+          <tr className="deck-in border-b border-line text-fg-muted" style={delay(1)}>
+            {t.cols.map((c, n) => <th key={n} className={`px-3 py-2 font-normal ${hi(n)}`}>{c}</th>)}
           </tr>
-        ))}
-        <tr className="deck-alarm border-b border-accent/60 bg-accent/10 font-bold text-accent" style={delay(rows.length + 3)}>
-          {ours.map((c, n) => <td key={n} className="px-3 py-3">{c}</td>)}
-        </tr>
-      </tbody>
-    </table>
-  );
-}
-
-function CmpA() {
-  const c = P.cmp;
-  return (
-    <div className="flex flex-col gap-5">
-      <CmpTable cols={c.colsA} rows={c.rowsA.map((r) => [r.who, r.res, r.how, r.set, r.eta])}
-                ours={[c.oursA.who, c.oursA.res, c.oursA.how, c.oursA.set, c.oursA.eta]} />
-      <In i={7} className="text-lg text-fg-muted">{c.noteA}</In>
-      <In i={8}><Src>{c.src}</Src></In>
-    </div>
-  );
-}
-
-function CmpB() {
-  const c = P.cmp;
-  return (
-    <div className="flex flex-col gap-5">
-      <CmpTable cols={c.colsB} rows={c.rowsB.map((r) => [r.who, r.res, r.how, r.rel])}
-                ours={[c.oursB.who, c.oursB.res, c.oursB.how, c.oursB.rel]} />
-      <In i={8} className="text-lg text-fg-muted">{c.noteB}</In>
-      <In i={9}><Src>{c.src}</Src></In>
+        </thead>
+        <tbody>
+          {t.rows.map((r, k) => (
+            <tr key={r[0]} className="deck-in border-b border-line/60" style={delay(k + 2)}>
+              {r.map((c, n) => <td key={n} className={`px-3 py-2 ${n === 0 ? "font-bold" : hi(n)}`}>{c}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <In i={t.rows.length + 2} className="text-lg text-fg-muted">{t.note}</In>
+      <In i={t.rows.length + 3}><Src>{t.src}</Src></In>
     </div>
   );
 }
@@ -338,7 +318,7 @@ export const FLOW_PAGES: FlowPage[] = [
       { label: P.eff.afterA2, set: P.eff.afterA2Set, frac: 1 / 8, value: "1/8" },
     ]} />,
   },
-  { step: 1, title: P.cmp.titleA, body: <CmpA /> },
+  { step: 1, title: P.cmp.titleA, body: <CmpSlide /> },
   { step: 2, demo: "cluster_dual_chain" },
   // ---- 協定 B
   {
@@ -403,7 +383,7 @@ export const FLOW_PAGES: FlowPage[] = [
       { label: P.eff.afterB, set: P.eff.afterBSet, frac: 1 / 4, value: "1/4" },
     ]} />,
   },
-  { step: 4, title: P.cmp.titleB, body: <CmpB /> },
+  { step: 4, title: P.cmp.titleB, body: <CmpSlide /> },
   { step: 5, demo: "case_chart" },
   {
     step: 6, title: P.sum.title,
