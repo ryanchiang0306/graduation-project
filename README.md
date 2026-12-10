@@ -52,7 +52,7 @@ Python 3.12 + NumPy + FastAPI(後端) / Vite + React + TypeScript + Tailwind(前
 | [docs/10-contract.md](docs/10-contract.md) | **封包 / 事件 / 協定介面契約** |
 | [docs/20-ui-guide.md](docs/20-ui-guide.md) | UI 規則 |
 | [docs/30-demo-runbook.md](docs/30-demo-runbook.md) | Demo 腳本與預期問答 |
-| [docs/Demo開場簡報講稿.md](docs/Demo開場簡報講稿.md) | 開場簡報逐頁講稿與時間預算(約 4 分鐘,尚未計時演練) |
+| [docs/Demo開場簡報講稿.md](docs/Demo開場簡報講稿.md) | 簡報 24 頁的逐頁講稿與時間預算(說明約 8 分鐘 + 兩段 Demo,尚未計時演練) |
 | [docs/Demo開場簡報流程.md](docs/Demo開場簡報流程.md) | 開場簡報頁序草稿(2026-12-09,簡報已拆成獨立頁面前寫的,部分描述已過時) |
 | [docs/40-decisions.md](docs/40-decisions.md) | 架構決策紀錄(為什麼這樣做) |
 | [docs/50-document-review.md](docs/50-document-review.md) | 文件核對結果、校方時程與待確認事項 |

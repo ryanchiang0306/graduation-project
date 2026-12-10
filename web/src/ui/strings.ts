@@ -146,6 +146,9 @@ export const S = {
     lastKey: "上次金鑰長度",
     // 一鍵模式:同時設好輪數、速度、Eve 開關
     modes: "一鍵模式",
+    // 初次示範:輪數少,而且每送完一輪自動暫停,主持人按「下一輪」才繼續
+    modeFirst: "初次示範",
+    modeFirstHint: "8 輪・每一輪送完自動暫停(按「下一輪」繼續)・Eve 開",
     modeTeach: "教學",
     modeTeachHint: "16 輪・慢速・Eve 開",
     modeKey: "出金鑰",
@@ -232,7 +235,7 @@ export const S = {
     diff: "不一致 {n} 輪",
     key: "KEY 鏈(抽樣比對,其餘成為金鑰)",
     check: "CHECK 鏈(全部公開比對)",
-    keyFlat: "金鑰位元(抽樣比對,其餘成為金鑰)",
+    keyFlat: "金鑰位元(全部成為金鑰)",
     checkFlat: "檢查位元(全部公開比對)",
     keyFlatShort: "金鑰位元",
     checkFlatShort: "檢查位元",
@@ -342,7 +345,8 @@ export const S = {
     prev: "◀ 上一頁",
     next: "下一頁 ▶",
     page: "第 {i} 頁",
-    keys: "← → 翻頁 · F 全螢幕",
+    keys: "← → 翻頁 · F 全螢幕 · D Demo",
+    demoCover: "Demo 進行中…",
     full: "全螢幕 (F)",
     exitFull: "離開全螢幕 (Esc)",
     todo: "待補",
@@ -370,15 +374,15 @@ export const S = {
       team: ["江建瑩", "劉隆進"],
     },
     crypto: {
-      title: "現在的加密,靠的是「數學很難算」",
+      title: "現在的加密,靠的是「數學難題」",
       algos: [
-        { name: "RSA", hard: "大數分解" },
+        { name: "RSA", hard: "大質因數分解" },
         { name: "ECC", hard: "橢圓曲線離散對數" },
       ],
       pub: "公鑰",
       priv: "私鑰",
       lock: "用一般電腦反推,要算好幾千年",
-      turn: "只要找到數學捷徑,或算力夠大,這道鎖就打得開",
+      turn: "只要找到高效能演算法,或算力夠大,這道鎖就打得開",
     },
     news: {
       title: "2026 年 12 月:現行密碼的數學出現弱點",
@@ -395,8 +399,8 @@ export const S = {
       title: "QKD 的出現:把安全交給物理定律",
       old: {
         name: "現行密碼",
-        how: "安全性靠「數學很難算」",
-        bad: "數學出現捷徑,或算力夠大 → 失效",
+        how: "安全性靠「數學難題」",
+        bad: "出現高效能演算法,或算力夠大 → 失效",
       },
       qkd: {
         name: "量子金鑰分配 QKD",
@@ -411,7 +415,7 @@ export const S = {
       title: "QKD 簡單介紹:用量子態分配金鑰",
       steps: [
         { t: "用量子態傳金鑰", d: "Alice 把位元編在量子態(例如光子)上,經量子通道送給 Bob 量測" },
-        { t: "偷看一定留下痕跡", d: "量測會擾動量子態,未知的量子態也無法複製 → Eve 一測就改變結果" },
+        { t: "偷看一定留下痕跡", d: "根據量子力學原理,一旦攻擊者嘗試竊聽金鑰,就會被察覺" },
         { t: "公開比對,算錯誤率", d: "雙方拿一部分結果出來比:超過門檻 → 中止;沒超過 → 留下的位元做成共同金鑰" },
       ],
       eve: "Eve 攔截量測 → 重送的粒子已經不是原來的狀態",
@@ -439,28 +443,19 @@ export const S = {
       yearBody: "Toshiba 那套以 5 年攤提:€187,000 ÷ 5 = 每年 €37,400",
       yearTwd: "≈ 每年新台幣",
       yearNote: "MadQCI 論文採 5 年折舊,並指出電信設備 5 年後維護費很高;光纖、機房、人力都還沒算",
-      end: "完整 QKD 兩端都要這種等級的設備 → 所以要把 Bob 那一端做到最輕",
+      end: "完整 QKD 兩端都要這種等級的設備\n→ 所以要盡量降低使用者負擔",
       fx: "台幣為粗估:1 美元 ≈ 32 元、1 歐元 ≈ 35 元",
       src: "[1] Updating Quantum Cryptography Report ver. 1, arXiv:0905.4325(2009);[2] Buruaga 等, Entropy 28(3), 283(2026), doi:10.3390/e28030283;[3] Wikipedia「SNSPD」引 Yan, UBC 學位論文",
     },
     sqkd: {
       title: "SQKD:半量子(Boyer 等 2007)— Bob 降為「經典使用者」",
-      lead: "經典使用者的能力限制在這四種,常見的 SQKD 協定用其中三種:",
       quantum: "量子使用者",
       classical: "經典使用者",
-      caps: [
-        { name: "Z 基底量測", hw: "單光子偵測器 + 偏振分光鏡", lo: 25, hi: 45, more: false },
-        { name: "Z 基底製備", hw: "脈衝雷射 + 衰減器 + 偏振控制", lo: 5, hi: 30, more: false },
-        { name: "反射", hw: "反射鏡 / 光路切換", lo: 0.5, hi: 5, more: false },
-        { name: "重新排序", hw: "光纖延遲線 + 光學開關", lo: 5, hi: 30, more: true },
+      caps: ["Z 基底量測", "Z 基底製備", "反射", "重新排序"],
+      vs: [
+        { name: "全量子金鑰分配協定", pre: "要求所有使用者都具備", key: "完全量子能力", sub: "", points: ["高部署成本", "高維護難度", "實作性低"] },
+        { name: "半量子金鑰分配協定", pre: "允許使用者間有", key: "不對稱量子能力", sub: "其中部分使用者只具備部分量子能力", points: ["部署成本較低", "維護難度較低", "實作性較高"] },
       ],
-      unit: "粗估硬體預算(新台幣萬元)",
-      range: "{lo}–{hi} 萬",
-      more: "以上",
-      memHead: "Bob 不用量子記憶體 → 省下這一筆",
-      memUsd: "Qunnect Qu-MEM:約 10 萬美元/台",
-      memTwd: "≈ 新台幣",
-      memUnit: "萬",
     },
     lqkd: {
       title: "LQKD:受限量子環境(Tsai 等 2021)",
@@ -475,7 +470,6 @@ export const S = {
       dropped: "Bob 不需要",
       drops: ["製備量子態", "反射", "重新排序", "量子記憶體"],
       oneWay: "單向傳輸:粒子不回傳 → 木馬攻擊沒有回收路徑,不必另加光子數分離器、波長濾波器",
-      src: "本組論文(references/submitt.docx)",
     },
     setup: {
       title: "我們怎麼做:先推導,再用 Qiskit 驗證",
@@ -487,6 +481,14 @@ export const S = {
       runsHead: "每項模擬跑了",
       runsUnit: "次",
       demo: "接下來的現場 Demo:把同一套協定放到兩台電腦上跑,觀眾用手機當竊聽者 Eve",
+    },
+    awards: {
+      title: "研究成果與獲獎",
+      items: [
+        { tag: "補助 × 2", t: "國科會大專學生研究計畫", d: "兩項計畫獲得補助", pending: false },
+        { tag: "獲獎", t: "CISC 2026 全國資訊安全會議", d: "研究成果於第 36 屆全國資訊安全會議獲獎", pending: false },
+        { tag: "投稿中", t: "EPJ Quantum Technology", d: "鏈式協定論文投稿中", pending: true },
+      ],
     },
     demoA: { title: "現場 Demo ①:鏈式協定", lead: "切到監控畫面 · 請用手機掃 QR code 扮演 Eve" },
     demoB: { title: "現場 Demo ②:編碼表協定", lead: "切到監控畫面 · 再當一次 Eve" },
@@ -553,7 +555,7 @@ export const S = {
       seqB: [
         { kind: "local", who: "alice", t: "製備 n 組叢集態,拆成 S1–S4", d: "自己留 S3、S4" },
         { kind: "q", from: "alice", t: "送出 S1、S2" },
-        { kind: "local", who: "bob" },
+        { kind: "local", who: "bob", t: "隨機產生 LogS1、LogS2 ∈ {I, H}ⁿ", d: "照 Log 對 S1、S2 做 I 或 H,立刻 Z 基底量測" },
         { kind: "c", from: "bob", t: "操作紀錄 Log" },
         { kind: "local", who: "alice", t: "查案例表操作 S3、S4 後量測", d: "分成 MrA_k(金鑰)與 MrA_c(檢查)" },
         { kind: "c", from: "alice", t: "MrA_c 的位置與結果" },
@@ -621,8 +623,6 @@ export const S = {
         { name: "攔截重送", res: "P_D → 1", note: "逃過的機率每回合減半" },
         { name: "木馬攻擊", res: "無回傳路徑", note: "單向傳輸,粒子不回傳" },
       ],
-      limit: "限制:分析建立於理想、無雜訊條件;後續將納入通道雜訊、有限金鑰長度與實驗驗證",
-      src: "專題書面報告 §4.3、§4.4;專題海報結論",
     },
   },
   // 暫停時「打開封包」:讓觀眾看到通道上真正傳的東西
@@ -851,7 +851,7 @@ export const S = {
     close: "關閉",
   },
   // 投影的監控畫面停在說明頁時,Alice / Bob / 手機蓋上這一句
-  briefing: { title: "Demo 說明進行中", sub: "請看投影畫面;Demo 開始後這裡會自動恢復", dismiss: "先關掉" },
+  briefing: { cover: "說明進行中...", coverHint: "按 D 回到 Demo", dismiss: "先關掉" },
   conn: { online: "已連線", offline: "連線中斷" },
   log: { show: "展開", hide: "收起", empty: "還沒有事件" },
   // 協定專屬文字也集中在這裡(UI 規則 §5)

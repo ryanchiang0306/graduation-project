@@ -56,7 +56,7 @@ export function Stage() {
             {!chains && n > 0 && <div className="text-lg text-fg-muted">{S.stage.chainsHidden}</div>}
             <RoundTimeline large={n <= 256} rounds={view.rounds} current={sent} chainOf={(r) => chainOf(r, "public")} />
           </div>
-          <div className="glass rounded-lg p-6 shadow-panel"><Rates view={view} large /></div>
+          <div className="glass rounded-lg p-6 shadow-panel"><Rates view={view} large protocol={shown} /></div>
         </div>
         )}
         <StageAside info={info} health={health} busy={busy} />

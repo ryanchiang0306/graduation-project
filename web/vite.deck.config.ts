@@ -75,6 +75,8 @@ function standaloneDeck(): Plugin {
 export default defineConfig({
   base: "./",
   plugins: [react(), tailwindcss(), standaloneDeck()],
+  // JS 會被寫進 index.html,從 JS 引用的圖檔要改成相對 index.html 的路徑(不然少一層 assets/)
+  experimental: { renderBuiltUrl: (file, { hostType }) => (hostType === "js" ? "./" + file : { relative: true }) },
   build: {
     outDir: OUT,
     emptyOutDir: true,

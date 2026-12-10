@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useEventStream } from "../lib/stream";
 import { phase } from "../lib/runView";
 import { PROTOCOL_VIEWS } from "../protocols";
-import { fmt, MonitorScene, narrate, PxBox, RuleSheet, S, StepChips } from "../ui";
+import { fmt, MonitorScene, narrate, PxBox, S, StepChips } from "../ui";
 import { actorText } from "../ui/ActorAvatar";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, Rates, useJson } from "./common";
 import { EveSwitch, HealthLights, type Health, type Info, eveUrl, Qr } from "./StageAside";
@@ -27,7 +27,6 @@ export function Monitor() {
   // Demo 控制全部在這裡:Alice 的狀態(running、節奏、回看哪一輪)經 Channel 轉來,只准本機
   const ctl = useJson<Status>("/api/control", 1000);
   const viewing = useViewRound(ctl, view.runId, view.paused);
-  const [sheet, setSheet] = useState(false);
   const [side, setSide] = useState(false);
   const allOk = !!health && health.substrate && health.alice && health.bob;
   // 點位元對照的某一欄就鎖定看那一輪(只影響這個畫面);換新的 run 就放開
@@ -55,14 +54,9 @@ export function Monitor() {
     setPicked(next);
     void pickProtocol(next);
   };
-  // 說明頁已搬到開場簡報:進來時把「Demo 說明進行中」關掉(舊版監控畫面可能留著 on)
-  useEffect(() => {
-    void fetch("/api/briefing", { method: "POST", headers: { "Content-Type": "application/json" },
-                                  body: JSON.stringify({ on: false }) }).catch(() => null);
-  }, []);
 
   return (
-    <div className="mon-floor flex h-full flex-col gap-3 p-4 pb-11 pr-14">
+    <div className="mon-floor flex h-full flex-col gap-3 p-4 pr-14">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-1">
         <button type="button" onClick={switchProtocol} disabled={busy} title={S.teach.pick}
                 className="text-left text-4xl font-bold hover:text-accent disabled:hover:text-fg-primary">
@@ -101,7 +95,7 @@ export function Monitor() {
                   </>)}
                 </div>
               </div>
-              <Rates view={view} large compact />
+              <Rates view={view} large compact protocol={shown} />
             </div>
           </PxBox>
           {/* 位元對照 + 下面說明亮起來的那一欄(鏈式協定才有逐步說明) */}
@@ -139,7 +133,6 @@ export function Monitor() {
         </aside>
       </div>
       {/* 底部上拉:編碼表、鏈式規則、安全性與效率 */}
-      <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)} protocol={shown} rules={chained} />
     </div>
   );
 }

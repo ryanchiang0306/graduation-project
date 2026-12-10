@@ -79,7 +79,8 @@ def test_raw_length():
     chains = next(e["data"]["extra"]["chains"] for e in pub
                   if e["event"] == "announce.published" and e["data"]["kind"] == "announce.chains")
     n_k = chains.count("K")
-    assert r.alice.stats["n_raw"] == 2 * (n_k - n_k // 2)
+    assert r.alice.stats["n_raw"] == 2 * n_k          # 不另外抽樣:KEY 輪全部留作金鑰
+    assert r.alice.stats["key_samples"] == 0
     assert r.alice.stats["check_samples"] == 2 * chains.count("C")
 
 
@@ -104,3 +105,22 @@ def test_insufficient_rounds():
     r = run_local(CaseChart, P(2))
     assert r.alice.reason == "insufficient_chain_rounds"
     assert r.bob.status == "aborted"
+
+
+def test_no_key_sampling_step():
+    """案例表不另外抽樣 KEY 回合:古典通道沒有 disclose.key_sample / test.key_result,test.result 只有 check"""
+    r = run_local(CaseChart, P(64))
+    assert r.alice.status == "ok" and r.alice.key == r.bob.key
+    for stream in ("public", "alice", "bob"):
+        ev = r.hub.history(stream)
+        kinds = {e["data"]["kind"] for e in ev if e["event"] == "announce.published"}
+        assert not kinds & {"disclose.key_sample", "test.key_result"}, stream
+        assert {e["data"]["test"] for e in ev if e["event"] == "test.result"} <= {"check"}, stream
+
+
+def test_default_check_threshold_is_quarter():
+    from core.protocol_base.types import Ratio
+    from core.runtime.app import params_from_env
+    p = params_from_env({})
+    assert p.threshold_check == Ratio(1, 4)
+    assert not Ratio(1, 4).exceeds(p.threshold_check) and Ratio(13, 50).exceeds(p.threshold_check)

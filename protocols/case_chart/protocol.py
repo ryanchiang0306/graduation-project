@@ -91,6 +91,10 @@ def _log(s: object, n: int) -> str:
 
 
 class CaseChart:
+    # 不另外抽樣 KEY 回合(2026-12-11 決定):竊聽檢測只看 CHECK 回合,KEY 回合全部留作金鑰。
+    # runtime 看到 False 就跳過 key_sample / key_sampling_test
+    key_sampling: ClassVar[bool] = False
+
     spec: ClassVar[ProtocolSpec] = ProtocolSpec(
         id="case_chart",
         display_name_zh="兩方輕量化叢集態量子金鑰分配(案例表)",

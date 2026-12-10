@@ -259,6 +259,14 @@ def _step(party: _Party, step: str, detail: str, ok: bool = True) -> None:
 
 # ---------------------------------------------------------------- Alice
 
+def _key_sampling(protocol: LQKDProtocol) -> bool:
+    """這個協定的 KEY 輪要不要另外抽樣公開比對(協定類別的 key_sampling,沒寫就是要)。
+    False(案例表,2026-12-11 決定):竊聽檢測只看 CHECK 錯誤率,KEY 輪全部留作金鑰;
+    不送 disclose.key_sample / test.key_result,也沒有 key_sample 的 test.result 事件。
+    Alice、Bob 用同一個協定類別判斷,兩邊一定一致。"""
+    return bool(getattr(protocol, "key_sampling", True))
+
+
 def run_alice(
     protocol: LQKDProtocol,
     link: AliceLink,
@@ -340,13 +348,17 @@ def run_alice(
                     "errors": check.errors, "samples": check.samples,
                     "rate": check.rate.to_json()})
 
-        sample = protocol.key_sample(ctx)
-        # 抽了哪幾輪本來就在古典通道公開;只把輪號放進公開事件給 UI 標「抽樣 / 留作金鑰」(位元不放)
-        idx = sample.get("indices")
-        party.send({**sample, "kind": "disclose.key_sample"},
-                   public_extra={"indices": list(idx)} if isinstance(idx, list) else None)
-        kr = party.expect("test.key_result")
-        key_errors, key_samples = int(kr["errors"]), int(kr["samples"])
+        if _key_sampling(protocol):
+            sample = protocol.key_sample(ctx)
+            # 抽了哪幾輪本來就在古典通道公開;只把輪號放進公開事件給 UI 標「抽樣 / 留作金鑰」(位元不放)
+            idx = sample.get("indices")
+            party.send({**sample, "kind": "disclose.key_sample"},
+                       public_extra={"indices": list(idx)} if isinstance(idx, list) else None)
+            kr = party.expect("test.key_result")
+            key_errors, key_samples = int(kr["errors"]), int(kr["samples"])
+        else:
+            ctx.state["sample"] = []   # 沒抽樣:所有 KEY 輪都留作金鑰(raw_bits 讀這個)
+            key_errors = key_samples = 0
 
         # ---- 後處理
         x = protocol.raw_bits(ctx)
@@ -456,12 +468,15 @@ def run_bob(
         party.send({**protocol.disclose_check(ctx), "kind": "disclose.check"})
         party.expect("test.check_result")
 
-        key = protocol.key_sampling_test(ctx, party.expect("disclose.key_sample"))
-        _test_event(party, key)
-        if not key.passed:
-            raise AbortRun("key_threshold_exceeded")
-        party.send({"kind": "test.key_result", "passed": True, "errors": key.errors,
-                    "samples": key.samples, "rate": key.rate.to_json()})
+        if _key_sampling(protocol):
+            key = protocol.key_sampling_test(ctx, party.expect("disclose.key_sample"))
+            _test_event(party, key)
+            if not key.passed:
+                raise AbortRun("key_threshold_exceeded")
+            party.send({"kind": "test.key_result", "passed": True, "errors": key.errors,
+                        "samples": key.samples, "rate": key.rate.to_json()})
+        else:
+            ctx.state["sample"] = []   # 與 Alice 一致:所有 KEY 輪都留作金鑰
 
         y = protocol.raw_bits(ctx)
         syn = party.expect("reconcile.syndrome")
