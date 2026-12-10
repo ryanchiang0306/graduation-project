@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import { useEventStream } from "../lib/stream";
 import { phase } from "../lib/runView";
 import { PROTOCOL_VIEWS } from "../protocols";
-import { fmt, MonitorScene, PxBox, RuleSheet, S, StatTile } from "../ui";
+import { fmt, MonitorScene, narrate, PxBox, RuleSheet, S, StepChips } from "../ui";
 import { actorText } from "../ui/ActorAvatar";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, Rates, useJson } from "./common";
 import { EveSwitch, HealthLights, type Health, type Info, eveUrl, Qr } from "./StageAside";
 import { NowBox } from "./PartyPixel";
 import { mailContent, screenLines, useMonitorBeats } from "./pixelBeats";
-import { ChainExplain } from "./ChainExplain";
+import { ChainExplain, explainedRound } from "./ChainExplain";
+import { RoundLedger } from "./RoundLedger";
+import { CaseExplain } from "./CaseExplain";
 import { StartControl, type Status, useViewRound } from "./Party";
 
 /**
@@ -28,11 +30,13 @@ export function Monitor() {
   const [sheet, setSheet] = useState(false);
   const [side, setSide] = useState(false);
   const allOk = !!health && health.substrate && health.alice && health.bob;
-  const focus = view.paused ? viewing.round : null;
+  // 點位元對照的某一欄就鎖定看那一輪(只影響這個畫面);換新的 run 就放開
+  const [pin, setPin] = useState<number | null>(null);
+  useEffect(() => setPin(null), [view.runId]);
+  const focus = pin ?? (view.paused ? viewing.round : null);
   const beats = useMonitorBeats(view, focus);
   const a = screenLines(view, "alice");
   const b = screenLines(view, "bob");
-  const n = view.started?.params.rounds_n ?? 0;
   const msg = view.announcements[view.announcements.length - 1];
   const ph = phase(view);
   const busy = ph === "transmit" || ph === "test" || ph === "post";
@@ -66,44 +70,47 @@ export function Monitor() {
         </button>
         {view.paused && <PausedBadge large />}
         {focus && <span className="font-pixel-zh text-state-warn">{fmt(S.control.viewing, { i: focus })}</span>}
+        {pin && (
+          <button type="button" onClick={() => setPin(null)}
+                  className="mon-ctl rounded-full border-2 border-state-warn px-3 text-state-warn hover:bg-state-warn/10">
+            {S.ledger.unpin}
+          </button>
+        )}
         <span className="mon-ctl ml-auto"><ConnDot online={online} /></span>
         <StartControl status={ctl} transmitting={ph === "transmit"} protocol={chosen} latest={view.currentRound}
-                      viewing={viewing} className="mon-ctl flex w-full flex-wrap items-center gap-x-2 gap-y-1" />
+                      viewing={viewing} className="mon-ctl flex flex-wrap items-center gap-x-2 gap-y-1" />
       </header>
 
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4">
         <div className="flex min-h-0 min-w-0 flex-col gap-3">
-          <PxBox className="grid shrink-0 grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-8 px-8 py-4">
-            <div className="flex min-w-0 flex-col gap-3">
-              <NowBox view={view} viewer="public" large chained={chained} />
-              <div className="grid grid-cols-3 gap-3">
-                <StatTile big label={S.px.progress} value={n ? `${view.currentRound} / ${n}` : "—"} />
-                <StatTile big label={S.tap.mark} value={fmt(S.stage.eveCount, { n: view.eveRounds })}
-                          tone={view.eveRounds ? "danger" : "default"} />
-                <StatTile big label={S.result.title}
-                          value={ph === "done" ? (view.keyFinal?.matched ? S.result.matched : S.result.mismatched)
-                            : ph === "aborted" ? S.result.aborted : "—"}
-                          tone={ph === "done" ? "ok" : ph === "aborted" ? "danger" : "default"} />
-              </div>
-            </div>
-            <div className="flex min-w-0 flex-col gap-3">
-              <Rates view={view} large />
-              <div className="flex min-w-0 flex-col">
-                <span className="text-fg-muted">{S.px.recent}</span>
-                {!msg && <span className="font-pixel-zh text-fg-faint">{S.px.noMsg}</span>}
-                {msg && (
-                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 font-pixel-zh">
+          <PxBox className="flex shrink-0 flex-col gap-3 px-8 py-3">
+            {/* 五個階段排一行;下面左邊是「現在」大字與最近一則古典訊息,右邊是錯誤率 */}
+            <StepChips step={narrate(view, "public").step} large flat={!chained} />
+            <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-8">
+              <div className="flex min-w-0 flex-col gap-1">
+                <NowBox view={view} viewer="public" large chained={chained} chips={false} />
+                <div className="flex min-w-0 items-baseline gap-x-3 font-pixel-zh">
+                  <span className="shrink-0 text-fg-muted">✉</span>
+                  {!msg && <span className="text-fg-faint">{S.px.noMsg}</span>}
+                  {msg && (<>
                     <span className={`shrink-0 whitespace-nowrap ${actorText(msg.actor)}`}>
                       {msg.actor === "alice" ? "Alice → Bob" : msg.actor === "bob" ? "Bob → Alice" : S.role.system}
                     </span>
-                    <span>{msg.summary}</span>
+                    <span className="min-w-0 truncate">{msg.summary}</span>
                     {mailContent(view, msg) && <span className="min-w-0 truncate font-mono text-accent">{mailContent(view, msg)}</span>}
-                  </div>
-                )}
+                  </>)}
+                </div>
               </div>
+              <Rates view={view} large compact />
             </div>
           </PxBox>
-          {chained && <ChainExplain view={view} focus={focus} teach={teach} />}
+          {/* 位元對照 + 下面說明亮起來的那一欄(鏈式協定才有逐步說明) */}
+          <RoundLedger view={view} teach={teach} chained={chained}
+                       onSelect={(i) => setPin((p) => (p === i ? null : i))}
+                       here={teach ? explainedRound(view, focus)?.round ?? null : focus ?? view.currentRound}>
+            {chained ? <ChainExplain view={view} focus={focus} teach={teach} bare />
+              : <CaseExplain view={view} focus={focus} teach={teach} />}
+          </RoundLedger>
           <PxBox className="relative min-h-0 flex-1 overflow-hidden">
             <MonitorScene noText alice={beats.alice} bob={beats.bob} channel={beats.channel} mail={beats.mail}
                           aliceLines={a.lines} bobLines={b.lines} tone={a.tone} eveOn={health?.eve_enabled ?? true} />

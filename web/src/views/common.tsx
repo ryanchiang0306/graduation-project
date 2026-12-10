@@ -19,14 +19,14 @@ export function useJson<T>(url: string, everyMs = 0): T | null {
   return data;
 }
 
-export function Rates({ view, large = false }: { view: RunView; large?: boolean }) {
+export function Rates({ view, large = false, compact = false }: { view: RunView; large?: boolean; compact?: boolean }) {
   const p = view.started?.params;
   const c = view.tests.check;
   const k = view.tests.key_sample;
   return (
-    <div className="flex flex-col gap-3">
-      <ErrorRateGauge large={large} label={S.test.check} rate={c?.rate ?? null} threshold={p?.threshold_check ?? null} />
-      <ErrorRateGauge large={large} label={S.test.key_sample} rate={k?.rate ?? null} threshold={p?.threshold_key ?? null} />
+    <div className={`flex flex-col ${compact ? "gap-2" : "gap-3"}`}>
+      <ErrorRateGauge large={large} compact={compact} label={S.test.check} rate={c?.rate ?? null} threshold={p?.threshold_check ?? null} />
+      <ErrorRateGauge large={large} compact={compact} label={S.test.key_sample} rate={k?.rate ?? null} threshold={p?.threshold_key ?? null} />
     </div>
   );
 }
