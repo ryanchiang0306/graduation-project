@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   Channel, CountUp, CrackLock, DeckStyleCtx, DeckTitle, DropChip, Envelope, LitChip, Node, STAGGER, TravelOnce,
   useDeckStyle,
@@ -166,6 +166,7 @@ function loadStyle(): string | null {
 /** 01 霓虹圖示風:光暈跟著段落換色 */
 const GLOW: Record<Sec, string> = {
   cover: "var(--tk-accent-2)", bg: "var(--tk-state-danger)", qkd: "var(--tk-accent-2)", evo: "var(--tk-accent)",
+  method: "var(--tk-state-ok)",
   demo: "var(--tk-actor-eve)",
 };
 
@@ -190,12 +191,6 @@ function Src({ children }: { children: ReactNode }) {
     : <div className="text-sm text-fg-faint">{D.src}:{children}</div>;
 }
 
-
-function Mark({ on, i }: { on: boolean; i: number }) {
-  return on
-    ? <span className="deck-pop inline-block font-bold text-state-ok" style={delay(i)} aria-label={D.yes}>{D.yes}</span>
-    : <span className="deck-pop inline-block text-fg-faint" style={delay(i)} aria-label={D.no}>{D.no}</span>;
-}
 
 function Chip({ children, off = false }: { children: ReactNode; off?: boolean }) {
   return (
@@ -430,28 +425,6 @@ const SLIDES: Slide[] = [
     ),
   },
   {
-    sec: "evo", title: D.kinds.title,
-    body: (
-      <div className="flex flex-col gap-6">
-        <table className="w-full border-collapse text-center text-xl">
-          <thead><tr className="deck-in border-b border-line text-fg-muted" style={delay(1)}>
-            {D.kinds.cols.map((c, k) => <th key={c} className={`px-4 py-3 font-normal ${k === 0 ? "text-left" : ""}`}>{c}</th>)}
-          </tr></thead>
-          <tbody>
-            {D.kinds.rows.map((r, k) => (
-              <tr key={r.cap} className="deck-in border-b border-line/60" style={delay(k * 2 + 2)}>
-                <td className="px-4 py-3 text-left">{r.cap}</td>
-                <td className="px-4 py-3"><Mark on={r.a} i={k * 2 + 3} /></td>
-                <td className="px-4 py-3"><Mark on={r.b} i={k * 2 + 4} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="deck-alarm text-2xl font-bold text-state-danger" style={delay(12)}>{D.kinds.note}</div>
-      </div>
-    ),
-  },
-  {
     sec: "evo", title: D.lqkd.title,
     body: (
       <div className="flex flex-col gap-4">
@@ -476,6 +449,29 @@ const SLIDES: Slide[] = [
         </Card></In>
         <In i={18} className="text-xl font-bold text-state-ok">{D.lqkd.oneWay}</In>
         <In i={19}><Src>{D.lqkd.src}</Src></In>
+      </div>
+    ),
+  },
+  {
+    sec: "method", title: D.setup.title,
+    body: (
+      <div className="flex h-full flex-col justify-center gap-10">
+        <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-stretch gap-4">
+          {D.setup.steps.map((x, k) => (
+            <Fragment key={x.t}>
+              {k > 0 && <In i={k * 3} className="flex items-center text-4xl text-accent">→</In>}
+              <In i={k * 3 + 1}><Card className={`h-full ${k === 2 ? "border-state-ok/60 shadow-glow" : "border-accent/60"}`}>
+                <div className="font-mono text-base text-fg-muted">{x.n}</div>
+                <div className={`font-display text-3xl font-bold ${k === 2 ? "text-state-ok" : "text-accent"}`}>{x.t}</div>
+                <div className="mt-2 text-xl">{x.d}</div>
+              </Card></In>
+            </Fragment>
+          ))}
+        </div>
+        <div className="deck-alarm text-center font-display text-4xl font-bold text-state-ok" style={delay(9)}>
+          {D.setup.runsHead} <CountUp to={10000} delay={9 * STAGGER} dur={1400} /> {D.setup.runsUnit}
+        </div>
+        <In i={11} className="text-center text-xl text-fg-muted">{D.setup.demo}</In>
       </div>
     ),
   },
