@@ -174,6 +174,8 @@ export const S = {
     hPhones: "手機 {n} 支",
     hAllOk: "全部就緒",
     hBad: "有連線沒接上,先別開始",
+    partyScreen: "{name} 畫面",
+    partyUnknown: "等 Bob 連上",
   },
   eve: {
     channel: "即時量子通道",

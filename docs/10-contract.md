@@ -1,6 +1,6 @@
 # 契約:封包 / 事件 / 協定介面
 
-> 狀態:**草案 v0.9.8** — 2026-12-10 拿掉後處理安全界限(最終長度 = raw key 長度)、暫停時可逐輪送與回看；KEY 抽樣輪號進公開事件 extra；待 LJLiu review
+> 狀態:**草案 v0.9.9** — 2026-12-10 拿掉後處理安全界限(最終長度 = raw key 長度)、暫停時可逐輪送與回看；KEY 抽樣輪號進公開事件 extra；待 LJLiu review
 > 架構決定:**採用 Substrate 版**。理由見 [`40-decisions.md`](40-decisions.md) ADR-001。
 > **凍結後任何改動都必須兩人同意並開 PR。** 這份檔案是兩人程式能對接的唯一依據。
 
@@ -476,6 +476,10 @@ function canonical(msg: Record<string, unknown>): string {
 
 `GET /api/health` → `{alice, bob, substrate, phones, eve_enabled}`,給 Stage 開場自檢;不含任何協定資料。
 
+**雙方畫面 QR(v0.9.9)**:Channel `GET /api/info` 帶 `alice_page_url`、`bob_page_url`(`string | null`),監控畫面在 Eve 的
+QR 下面畫成 QR code。啟動時給了就用;兩台電腦時 PC1 不知道 PC2 位址,`bob_page_url` 由 Bob 連進 `/ws/peer` 的來源 IP
+加 `BOB_PORT` 推出,Bob 還沒連上(或從本機連)時為 `null`。只是網址,不含協定資料。
+
 **Demo 控制在監控畫面(v0.9.3)**:開始、速度、暫停、逐輪全部在投影的監控畫面按。Channel `POST /api/run`、`POST /api/pace`
 原封不動轉給同一台的 Alice 程式(Channel 啟動參數 `alice_url`),`GET /api/control` 轉回 Alice 的 `GET /api/status`;
 **只准 Channel 那台機器自己呼叫**(判斷同 teach 串流),其他來源一律 `403`,手機與 PC2 按不到。Alice 的同名端點不變。
@@ -826,6 +830,7 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | 2026-12-03 | v0.5 | §1.0 Substrate 認證（Bearer token）、角色與保管權；§1.7 `/handoff`；§1.8 `/run/start`、`/run/end`；統一錯誤格式與狀態碼 | 待 LJLiu review |
 | 2026-12-03 | v0.6 | §2.1 Channel `/ws/peer` 部署協定；§3.4 補 `verify.result`、`run.complete` 與欄位；§4、§5 訂閱端點；§6 介面與共用型別依實作定稿、§6.1 後處理（安全界限暫定）；§7 逾時 | 待 LJLiu review |
 | 2026-12-03 | v0.7 | §3.4 新增 `run.pace`(傳輸中暫停/繼續,收方不放進協定佇列、暫停期間不計封包逾時) | 待 LJLiu review |
+| 2026-12-11 | v0.9.9 | §4.5 `/api/info` 加 `alice_page_url`、`bob_page_url`(監控畫面畫雙方畫面 QR;Bob 的由 `/ws/peer` 來源 IP 推) | 待 ryanchiang review |
 | 2026-12-11 | v0.9.8 | §3.4 `run.pace` 也可在第 1 輪之前送;§4.5 補「初次示範」:`paused: true` 開始時第 1 輪之前就停住,第 1 輪也要 `/api/pace {step:true}` 才送 | 待 ryanchiang review |
 | 2026-12-11 | v0.9.7 | §4.5 `POST /api/run` 可帶 `paused: bool`(「初次示範」模式):run 一開始就是暫停狀態,每送完一輪停住,`/api/pace {step:true}` 才送下一輪;傳輸結束後的檢查與後處理不停 | 待 ryanchiang review |
 | 2026-12-11 | v0.9.6 | `THRESHOLD_CHECK` 預設 0 → 0.25(CHECK 錯誤率**超過** 25% 才中止,兩個協定都適用);協定類別可寫 `key_sampling = False`,runtime 跳過 `key_sample` / `key_sampling_test`(不送 `disclose.key_sample`、`test.key_result`,沒有 `key_sample` 的 `test.result`,KEY 輪全部留作金鑰)。目前只有 `case_chart` 關掉,`cluster_dual_chain` 照舊抽一半 | 待 ryanchiang review |

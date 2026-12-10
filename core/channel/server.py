@@ -7,7 +7,7 @@ WebSocket 端點:
 - /ws/eve     手機 Eve 的 tap
 
 HTTP:
-- /api/info   綁定 IP、Eve 網址(給 Stage 畫 QR code)、下次要跑的協定(selected)
+- /api/info   綁定 IP、Eve / Alice / Bob 網址(給監控畫面畫 QR code)、下次要跑的協定(selected)
 - /api/briefing  POST {on}:任一畫面按 D,所有畫面(監控 / Alice / Bob / 手機)蓋上「說明進行中...」,留到改報為止
 - /api/protocol  POST {protocol}:切換下次要跑的協定(Stage / Alice 畫面點標題)
 - /api/eve    POST {enabled}:Eve 開/關(出金鑰模式關掉,每輪不用等手機)
@@ -87,6 +87,18 @@ def create_app(
     tap: EveTap = core.tap
     peers = {"alice": _Peer(), "bob": _Peer()}
     lock = asyncio.Lock()
+    # 對方程式連進 /ws/peer 時的來源 IP:兩台電腦時 PC1 不知道 PC2 的位址,從這裡推 Bob 畫面網址(給 QR code)
+    peer_host: dict[str, str | None] = {"alice": None, "bob": None}
+
+    def page_url(role: str) -> str | None:
+        """Alice / Bob 畫面網址(給監控畫面畫 QR code)。啟動時給了就用;否則用 Bob 連進來的 IP + bob_port。"""
+        given = (info or {}).get(f"{role}_page_url")
+        if given:
+            return given
+        host, port = peer_host.get(role), (info or {}).get(f"{role}_port")
+        if not host or not port or host in ("127.0.0.1", "::1", "localhost"):
+            return None
+        return f"http://[{host}]:{port}/" if ":" in host else f"http://{host}:{port}/"
 
     async def to_peer(role: str, msg: dict) -> None:
         async with lock:
@@ -105,6 +117,7 @@ def create_app(
             await ws.close(code=4401)
             return
         await ws.accept()
+        peer_host[role] = ws.client.host if ws.client else None
         async with lock:
             peers[role].ws = ws
             backlog, peers[role].backlog = peers[role].backlog, []
@@ -262,9 +275,11 @@ def create_app(
 
     @app.get("/api/info")
     def api_info() -> JSONResponse:
-        public = {k: v for k, v in (info or {}).items() if k != "substrate_url"}
+        hidden = {"substrate_url", "alice_port", "bob_port"}
+        public = {k: v for k, v in (info or {}).items() if k not in hidden}
         view_round = viewing["round"] if viewing["run_id"] == core.run_id else None
         return JSONResponse({**public, "run_id": core.run_id,
+                             "alice_page_url": page_url("alice"), "bob_page_url": page_url("bob"),
                              "eve_controller": tap.controller(), "selected": selected["id"],
                              "eve_enabled": tap.enabled, "view_round": view_round,
                              "briefing": briefing["on"]})
