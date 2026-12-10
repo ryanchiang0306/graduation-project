@@ -232,14 +232,13 @@ export const S = {
     exitFull: "離開全螢幕 (Esc)",
     todo: "待補",
     src: "來源",
-    yes: "✓",
-    no: "✗",
     style: { neon: "01 霓虹圖示風", plate: "02 論文圖版風", hint: "點一下切換簡報風格" },
     sections: {
       cover: "專題",
       bg: "背景",
       qkd: "QKD 簡介",
       evo: "演進:為什麼要一直降低量子成本",
+      method: "研究方法",
       demo: "Demo",
     },
     cover: {
@@ -345,17 +344,6 @@ export const S = {
       memTwd: "≈ 新台幣",
       memUnit: "萬",
     },
-    kinds: {
-      title: "兩種 SQKD:四種能力選三種",
-      cols: ["Bob 的能力", "量測重送 SQKD", "隨機化 SQKD"],
-      rows: [
-        { cap: "Z 基底量測", a: true, b: true },
-        { cap: "Z 基底製備", a: true, b: false },
-        { cap: "反射", a: true, b: true },
-        { cap: "重新排序", a: false, b: true },
-      ],
-      note: "經典使用者仍需部分量子設備 → 部署成本與實作複雜度還是高,資源受限的終端用不起",
-    },
     lqkd: {
       title: "LQKD:受限量子環境(Tsai 等 2021)",
       morph: "SQKD 的 Bob 拿掉三種能力,換成 H → 只剩兩件事",
@@ -370,6 +358,17 @@ export const S = {
       drops: ["製備量子態", "反射", "重新排序", "量子記憶體"],
       oneWay: "單向傳輸:粒子不回傳 → 木馬攻擊沒有回收路徑,不必另加光子數分離器、波長濾波器",
       src: "本組論文(references/submitt.docx)",
+    },
+    setup: {
+      title: "我們怎麼做:先推導,再用 Qiskit 驗證",
+      steps: [
+        { n: "步驟 1", t: "數學公式推導", d: "從四粒子叢集態出發,推導雙方的操作、量測結果與竊聽時的錯誤率" },
+        { n: "步驟 2", t: "建立協定", d: "依推導結果訂出協定流程:編碼規則、竊聽檢測與金鑰產生" },
+        { n: "步驟 3", t: "Qiskit 模擬驗證", d: "把協定寫成量子電路實際跑,和推導的理論值對照" },
+      ],
+      runsHead: "每項模擬約跑",
+      runsUnit: "次",
+      demo: "接下來的現場 Demo:把同一套協定放到兩台電腦上跑,觀眾用手機當竊聽者 Eve",
     },
     end: {
       title: "接下來:現場 Demo",
