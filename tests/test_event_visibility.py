@@ -128,3 +128,16 @@ def test_extra_filtered_for_non_owner(hub):
     assert hub.history("bob")[0]["data"]["extra"] == {"secret": 1}
     assert hub.history("public")[0]["data"]["extra"] == {}
     assert hub.history("alice")[0]["data"]["extra"] == {}
+
+
+def test_teach_stream_sees_both_sides_unmasked(hub):
+    """teach(監控畫面教學用)看得到雙方私有欄位;public 仍然全遮"""
+    for actor in ("alice", "bob"):
+        hub.publish("round.measured", actor, 1,
+                    {"chain": "KEY", "control_bit": 1, "matrix": None, "outcome": [1, 0],
+                     "bits": [1, 0], "extra": {"secret": 1}},
+                    private_fields=set(PRIVATE_ROUND))
+    teach = hub.history("teach")
+    assert [e["data"]["control_bit"] for e in teach] == [1, 1]
+    assert all(e["data"]["extra"] == {"secret": 1} for e in teach)
+    assert all(e["data"]["control_bit"] is None for e in hub.history("public"))

@@ -8,7 +8,7 @@
  * 古典訊息),換一輪就重播一次,不無限循環。光子只是黃色小點,不帶任何態資訊。
  * 全部用 SVG 方塊畫(低解析度 viewBox 放大 + crispEdges),顏色只用 tokens 的 --px-* / --tk-*。
  */
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useRef, type CSSProperties, type ReactNode } from "react";
 import type { Bit } from "../lib/types";
 import { S } from "./strings";
 
@@ -174,9 +174,11 @@ function BitTile({ x, y, bit, chain }: { x: number; y: number; bit: Bit | null; 
       <rect x={x} y={y} width={9} height={9} fill="var(--px-ink)" />
       <rect x={x + 1} y={y + 1} width={7} height={7} fill={edge} />
       <rect x={x + 2} y={y + 2} width={5} height={5} fill="var(--px-ink)" />
-      <text className="px-en" x={x + 4.5} y={y + 6.6} fontSize={4.5} textAnchor="middle" fill="var(--px-light)">
-        {bit ?? "?"}
-      </text>
+      {!useContext(NoText) && (
+        <text className="px-en" x={x + 4.5} y={y + 6.6} fontSize={4.5} textAnchor="middle" fill="var(--px-light)">
+          {bit ?? "?"}
+        </text>
+      )}
     </g>
   );
 }
@@ -223,7 +225,7 @@ function Computer({ x, y, lines, tone, busyKey, side }: {
       <rect x={x + 3} y={y + 3} width={30} height={17} fill="var(--px-ink)" />
       <rect x={x + 4} y={y + 4} width={28} height={15} fill="var(--px-screen)" />
       <g key={busyKey ?? "idle"} className="px-a" style={busyKey ? { animation: "px-blink 160ms steps(1) 0ms 4" } : undefined}>
-        {lines.slice(0, 2).map((t, i) => (
+        {!useContext(NoText) && lines.slice(0, 2).map((t, i) => (
           <text key={i} className="px-en" x={x + 6} y={y + 10 + i * 7} fontSize={4.5} fill={fg}>{t}</text>
         ))}
       </g>
@@ -265,7 +267,7 @@ function Factory({ x, y, sign, gate, busyKey, busyDelay, flip }: {
         {/* 招牌 */}
         <rect x={x + 4} y={y + 2} width={44} height={11} fill="var(--px-ink)" />
         <rect x={x + 5} y={y + 3} width={42} height={9} fill="var(--px-light)" />
-        <text x={x + 26} y={y + 10.4} fontSize={7} textAnchor="middle" fill="var(--px-ink)">{sign}</text>
+        {!useContext(NoText) && <text x={x + 26} y={y + 10.4} fontSize={7} textAnchor="middle" fill="var(--px-ink)">{sign}</text>}
         {/* 窗(運轉時閃) */}
         <g className="px-a" style={busyKey ? { animation: `px-blink 220ms steps(1) ${ms(busyDelay)} 4` } : undefined}>
           {[9, 19].map((dx) => (
@@ -283,7 +285,7 @@ function Factory({ x, y, sign, gate, busyKey, busyDelay, flip }: {
           <g>
             <rect x={F(29, 16)} y={y + 15} width={16} height={9} fill="var(--px-ink)" />
             <rect x={F(30, 14)} y={y + 16} width={14} height={7} fill="var(--px-window)" />
-            <text x={F(29, 16) + 8} y={y + 21.6} fontSize={5.5} textAnchor="middle" fill="var(--px-ink)">{gate}</text>
+            {!useContext(NoText) && <text x={F(29, 16) + 8} y={y + 21.6} fontSize={5.5} textAnchor="middle" fill="var(--px-ink)">{gate}</text>}
           </g>
         )}
       </g>
@@ -385,6 +387,9 @@ function MailCaption({ cx, w, mail, arrive }: { cx: number; w: number; mail: Mai
 }
 
 /** 一個站在本地座標的版面(以 Alice 為準,Bob 左右鏡像) */
+/** 投影用:場景裡的小字不畫(MonitorScene noText) */
+const NoText = createContext(false);
+
 const L = {
   ground: 80, wireY: 90,
   pc: 20, pcY: 48,          // 電腦左上角
@@ -533,9 +538,11 @@ export const MONITOR_TEMPO = 0.8;
 /** 監控畫面:光子在 Alice 站走到通道入口的時間、通道每一段的時間 */
 export const MON = { enter: (T.prepPhoton + T.prepOut) * MONITOR_TEMPO, leg: 450 };
 
-export function MonitorScene({ alice, bob, channel, mail, aliceLines, bobLines, tone = "default", eveOn }: {
+export function MonitorScene({ alice, bob, channel, mail, aliceLines, bobLines, tone = "default", eveOn, noText = false }: {
   alice: StationBeat | null; bob: StationBeat | null; channel: ChannelBeat | null; mail: MailBeat | null;
   aliceLines: string[]; bobLines: string[]; tone?: "default" | "ok" | "danger"; eveOn: boolean;
+  /** 投影用:場景裡的小字全部不畫(字放大到 30px 會撐破方塊),標籤由外面的 HTML 畫 */
+  noText?: boolean;
 }) {
   const SW = L.width, CW = 120;
   const W = SW * 2 + CW, H = 100;
@@ -544,12 +551,13 @@ export function MonitorScene({ alice, bob, channel, mail, aliceLines, bobLines, 
   const act = channel?.action ?? null;
   const tapped = act === "measure_resend" || act === "block";
   return (
+    <NoText.Provider value={noText}>
     <svg className="px-scene h-full w-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="img"
          aria-label={S.px.monitor}>
       <Backdrop w={W} h={H} ground={L.ground} />
       {/* 量子通道:兩個工廠之間的光纖 */}
       <Fiber x1={L.port} x2={W - L.port} y={L.fiberY} />
-      <text x={c1 + 4} y={L.fiberY + 10} fontSize={7} fill="var(--px-photon)">{S.px.quantum}</text>
+      {!noText && <text x={c1 + 4} y={L.fiberY + 10} fontSize={7} fill="var(--px-photon)">{S.px.quantum}</text>}
       {/* Eve 站在通道正中間 */}
       <g opacity={eveOn ? 1 : 0.35}>
         <rect x={mid - 9} y={L.fiberY - 4} width={18} height={2} fill="var(--px-dark)" />
@@ -559,13 +567,13 @@ export function MonitorScene({ alice, bob, channel, mail, aliceLines, bobLines, 
           <Sprite map={EVE} x={mid - 6} y={L.fiberY - 21} />
           {act === "measure_resend" && <Sprite map={MAGNIFIER} x={mid + 5} y={L.fiberY - 13} />}
         </g>
-        <text x={mid} y={L.fiberY - 25} fontSize={6} textAnchor="middle" fill="var(--tk-actor-eve)">Eve</text>
+        {!noText && <text x={mid} y={L.fiberY - 25} fontSize={6} textAnchor="middle" fill="var(--tk-actor-eve)">Eve</text>}
       </g>
       {/* 古典通道:兩台電腦之間 */}
       <Wire x1={aPc} x2={bPc} y={L.wireY} />
       <rect x={aPc - 1} y={L.pcY + 32} width={2} height={L.wireY - L.pcY - 32} fill="var(--px-wire)" />
       <rect x={bPc - 1} y={L.pcY + 32} width={2} height={L.wireY - L.pcY - 32} fill="var(--px-wire)" />
-      <text x={mid} y={L.wireY + 8} fontSize={6} textAnchor="middle" fill="var(--px-mid)">{S.px.classical}</text>
+      {!noText && <text x={mid} y={L.wireY + 8} fontSize={6} textAnchor="middle" fill="var(--px-mid)">{S.px.classical}</text>}
 
       <Station side="alice" ox={0} w={SW} beat={alice} lines={aliceLines} tone={tone} tempo={MONITOR_TEMPO} />
       <Station side="bob" ox={c2} w={SW} beat={bob} lines={bobLines} tone={tone} tempo={MONITOR_TEMPO} />
@@ -600,8 +608,9 @@ export function MonitorScene({ alice, bob, channel, mail, aliceLines, bobLines, 
                delay={0} dur={MAIL_FLY.monitor} steps={20}>
           <Sprite map={ENVELOPE} x={-4} y={-3} />
         </Mover>
-        <MailCaption mail={mail} cx={mid} w={200} arrive={MAIL_FLY.monitor} />
+        {!noText && <MailCaption mail={mail} cx={mid} w={200} arrive={MAIL_FLY.monitor} />}
       </>)}
     </svg>
+    </NoText.Provider>
   );
 }

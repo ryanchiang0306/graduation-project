@@ -3,6 +3,7 @@ import {
   Channel, CountUp, CrackLock, DeckStyleCtx, DeckTitle, DropChip, Envelope, LitChip, Node, STAGGER, TravelOnce,
   useDeckStyle,
 } from "./deckFx";
+import { SLIDES_A, SLIDES_B, Summary } from "./ProtocolSlides";
 import { fmt, S } from "../ui/strings";
 import { deckVars, type DeckStyle } from "../ui/tokens";
 
@@ -13,7 +14,8 @@ type Slide = { sec: Sec; title: string; body: ReactNode };
 
 /**
  * 開場簡報(獨立頁面,入口 web/deck.html,建置到 repo 根目錄的 deck/):一按換一頁,不自動翻頁、沒有暫停。
- * 背景(數學難題 → 數學弱點 → QKD 的出現)→ QKD 簡介 → QKD / SQKD / LQKD 的演進 → 接 Demo(協定 A、B 的細節不放簡報,現場用畫面講)。
+ * 背景(數學難題 → 數學弱點 → QKD 的出現)→ QKD 簡介 → QKD / SQKD / LQKD 的演進 → 研究方法
+ * → 協定一(流程、安全、效率、比較)→ 換監控畫面 Demo ① → 協定二(同四頁)→ Demo ② → 總結(ProtocolSlides.tsx)。
  * 進頁時整頁滑入、標題逐字浮現,各頁有自己的動畫(光子、糾纏線、數字跳動、鎖裂開…);
  * 尊重減少動態(直接顯示終點)。純教學內容,不讀任何執行中的資料。
  * 公式與數字只放論文或 tests/ 裡有的;沒有的標「待補」。
@@ -168,6 +170,9 @@ const GLOW: Record<Sec, string> = {
   cover: "var(--tk-accent-2)", bg: "var(--tk-state-danger)", qkd: "var(--tk-accent-2)", evo: "var(--tk-accent)",
   method: "var(--tk-state-ok)",
   demo: "var(--tk-actor-eve)",
+  protoA: "var(--tk-actor-alice)",
+  protoB: "var(--tk-actor-bob)",
+  sum: "var(--tk-accent)",
 };
 
 // ---------------------------------------------------------------- 小積木
@@ -475,14 +480,20 @@ const SLIDES: Slide[] = [
       </div>
     ),
   },
-  {
-    sec: "demo", title: D.end.title,
-    body: (
-      <div className="flex h-full flex-col items-center justify-center gap-4">
-        <div className="deck-pop text-center text-3xl font-bold text-actor-eve" style={delay(2)}>
-          {D.end.lead} <span className="deck-nudge">→</span>
-        </div>
-      </div>
-    ),
-  },
+  ...SLIDES_A.map((x) => ({ sec: "protoA" as const, ...x })),
+  { sec: "demo", title: D.demoA.title, body: <DemoCue lead={D.demoA.lead} /> },
+  ...SLIDES_B.map((x) => ({ sec: "protoB" as const, ...x })),
+  { sec: "demo", title: D.demoB.title, body: <DemoCue lead={D.demoB.lead} /> },
+  { sec: "sum", title: S.pages.sum.title, body: <Summary /> },
 ];
+
+/** 換到監控畫面 Demo 的提示頁 */
+function DemoCue({ lead }: { lead: string }) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-4">
+      <div className="deck-pop text-center text-4xl font-bold text-actor-eve" style={delay(2)}>
+        {lead} <span className="deck-nudge">→</span>
+      </div>
+    </div>
+  );
+}
