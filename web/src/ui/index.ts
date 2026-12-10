@@ -7,6 +7,7 @@ export { EventLog } from "./EventLog";
 export { DensityMatrixView, MatrixView, StateVectorView } from "./MatrixView";
 export { PacketFlight } from "./PacketFlight";
 export { PacketInspector } from "./PacketInspector";
+export { RuleSheet, roundFocus, stepFocus, type SheetFocus } from "./RuleSheet";
 export { Panel, PanelSection, StatTile } from "./Panel";
 export { QuantumStory, STORY_PACE_MS, type QResource } from "./QuantumStory";
 export { usePaced, useReducedMotion } from "./motion";

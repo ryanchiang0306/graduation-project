@@ -41,6 +41,8 @@ export function Eve() {
           if (!msg.enabled) setOffer(null);
         } else if (msg.type === "tap.offer") {
           setControl(!!msg.control);
+          setNow(Date.now());
+          setResult(null);
           setStep("choose");
           setSent(null);
           setOffer(msg.control && msg.deadline_ms > 0
@@ -54,6 +56,8 @@ export function Eve() {
       };
       sock.onclose = () => {
         setOnline(false);
+        setOffer(null);
+        setSent(null);
         if (!stopped) timer = window.setTimeout(open, 1000);
       };
     };
@@ -68,8 +72,8 @@ export function Eve() {
   }, [offer]);
 
   const decide = (action: "pass" | "block" | "measure_resend", basis: Basis | null = null) => {
-    if (!offer) return;
-    ws.current?.send(JSON.stringify({
+    if (!offer || !control || Date.now() >= offer.deadline || ws.current?.readyState !== WebSocket.OPEN) return;
+    ws.current.send(JSON.stringify({
       v: 1, type: "tap.decision", run_id: offer.run_id, round: offer.round, action,
       basis: action === "measure_resend" ? basis : null,
       resend: action === "measure_resend" ? "as_measured" : null,
@@ -78,6 +82,18 @@ export function Eve() {
     setOffer(null);
   };
 
+  useEffect(() => {
+    if (offer && now >= offer.deadline) {
+      setOffer(null);
+      setStep("choose");
+    }
+  }, [offer, now]);
+
+  const round = offer?.round ?? view.currentRound;
+  const current = view.rounds[round - 1];
+  const pending = !!offer || (!!current?.sent && !current.tapped);
+  const blocked = current?.tapped?.action === "block";
+  const attacked = current?.tapped?.action === "measure_resend";
   const ph = phase(view);
   const failed = Object.values(view.tests).find((t) => t && !t.passed);
   const left = offer ? Math.max(0, Math.ceil((offer.deadline - now) / 1000)) : 0;
@@ -90,9 +106,37 @@ export function Eve() {
       <h1 className="text-center text-2xl font-bold text-actor-eve">{S.eve.title}</h1>
       {control && <div className="text-center text-fg-muted">{S.eve.control}</div>}
 
+      <section className="rounded-lg border border-line bg-bg-panel p-4" aria-label={S.eve.channel}>
+        <div className="flex justify-between text-sm text-fg-muted">
+          <span>{S.eve.channel}</span><span className="font-mono">{round > 0 ? `#${round}` : "—"}</span>
+        </div>
+        <div className="mt-4 flex justify-between font-bold">
+          <span className="text-actor-alice">{S.role.alice}</span>
+          <span className="text-actor-eve">{S.role.eve}</span>
+          <span className="text-actor-bob">{S.role.bob}</span>
+        </div>
+        <div className="relative my-4 h-8 overflow-hidden" aria-hidden="true">
+          <div className="absolute inset-x-0 top-1/2 h-0.5 bg-line" />
+          {round > 0 && <div key={`${view.runId}:${round}:${pending}:${blocked}:${attacked}`}
+            className={`absolute inset-y-0 ${pending ? "left-0 right-1/2" : "left-1/2 right-4"}`}>
+            {blocked
+              ? <span className="absolute left-0 text-2xl font-bold text-state-danger">×</span>
+              : <>
+                <span className={`anim-packet absolute inset-0 motion-reduce:hidden`}>
+                  <span className={`absolute top-2 h-4 w-4 rounded-full ${attacked ? "bg-actor-eve" : "bg-accent"}`} />
+                </span>
+                <span className={`absolute right-0 top-2 hidden h-4 w-4 rounded-full motion-reduce:block ${attacked ? "bg-actor-eve" : "bg-accent"}`} />
+              </>}
+          </div>}
+        </div>
+        <p className="text-center font-bold" role="status">{round === 0 ? S.eve.waiting : pending ? S.eve.atEve : blocked ? S.eve.blocked : attacked ? S.eve.resent : S.eve.forwarded}</p>
+        <p className="mt-2 text-sm text-fg-muted">{S.eve.diagram}</p>
+      </section>
+
       {offer && step === "choose" && (
         <div className="flex flex-col gap-4">
           <div className="text-center text-xl">{fmt(S.eve.offer, { i: offer.round })}</div>
+          <p className="text-sm text-fg-muted">{S.eve.attackHelp}</p>
           <button className={`${BTN} bg-bg-raised`} onClick={() => decide("pass")}>{S.tap.pass}</button>
           <button className={`${BTN} bg-actor-eve text-bg-base`} onClick={() => setStep("basis")}>{S.tap.measure}</button>
           <button className={`${BTN} bg-state-danger text-bg-base`} onClick={() => decide("block")}>{S.tap.block}</button>
@@ -104,6 +148,7 @@ export function Eve() {
           <div className="text-center text-xl">{S.eve.chooseBasis}</div>
           <button className={`${BTN} bg-actor-eve text-bg-base`} onClick={() => decide("measure_resend", "Z")}>{S.eve.basisZ}</button>
           <button className={`${BTN} bg-actor-eve text-bg-base`} onClick={() => decide("measure_resend", "X")}>{S.eve.basisX}</button>
+          <button className={`${BTN} bg-bg-raised`} onClick={() => setStep("choose")}>{S.eve.back}</button>
           <div className="text-center text-sm text-fg-muted">{fmt(S.eve.deadline, { s: left })}</div>
         </div>
       )}

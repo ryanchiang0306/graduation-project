@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useEventStream } from "../lib/stream";
 import { phase } from "../lib/runView";
 import { PROTOCOL_VIEWS } from "../protocols";
-import { fmt, MonitorScene, PxBox, S, StatTile } from "../ui";
+import { fmt, MonitorScene, PxBox, RuleSheet, S, StatTile } from "../ui";
 import { actorText } from "../ui/ActorAvatar";
 import { ConnDot, PausedBadge, pickProtocol, protocolIds, Rates, useJson } from "./common";
 import { type Health, type Info, StageAside } from "./StageAside";
@@ -29,6 +29,7 @@ export function Monitor() {
   const { view, online } = useEventStream("public");
   const health = useJson<Health>("/api/health", 2000);
   const info = useJson<Info>("/api/info", 700);   // 快一點:暫停時 Alice 按上一輪/下一輪,這裡要跟上
+  const [sheet, setSheet] = useState(false);
   const focus = view.paused && info?.run_id === view.runId ? info?.view_round ?? null : null;
   const beats = useMonitorBeats(view, focus);
   const a = screenLines(view, "alice");
@@ -103,7 +104,7 @@ export function Monitor() {
   }, [onDemo]);
 
   return (
-    <div className="flex h-full flex-col gap-3 p-4 pb-9">
+    <div className="flex h-full flex-col gap-3 p-4 pb-12">
       <header className="flex flex-wrap items-end gap-x-6 gap-y-1">
         {/* 標題只顯示目前的協定,不能點:協定跟著流程頁切換(go) */}
         <h1 className="text-3xl font-bold">{title}</h1>
@@ -155,6 +156,9 @@ export function Monitor() {
       </div>
       <StageAside info={info} health={health} busy={busy} compact />
       </div>
+      {/* 底部上拉:編碼表、鏈式規則、安全性與效率。公開畫面看不到 control bit,所以不亮任何一列 */}
+      <RuleSheet fixed open={sheet} onToggle={() => setSheet((x) => !x)}
+                 protocol={shown} rules={PROTOCOL_VIEWS[shown]?.chained ?? true} />
     </div>
   );
 }
