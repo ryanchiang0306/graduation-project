@@ -27,7 +27,8 @@ export function NowBox({ view, viewer, large = false, chained = true, chips = tr
       {chips && <StepChips step={n.step} large={large} flat={!chained} />}
       <div className="flex items-baseline gap-3">
         <span className={`shrink-0 font-pixel-zh ${large ? "text-2xl" : "text-xl"} ${actorText(n.actor)}`}>▶ {S.px.now}</span>
-        <h2 key={n.title} className={`anim-pop font-pixel-zh leading-tight ${large ? "text-5xl" : "text-3xl"} ${tone}`}>{n.title}</h2>
+        {/* key 去掉數字:輪次每輪都變,用整句當 key 會讓進場動畫一直重來,快速模式下標題永遠是透明的 */}
+        <h2 key={`${n.step}:${n.tone}:${n.title.replace(/\d+/g, "#")}`} className={`anim-pop font-pixel-zh leading-tight ${large ? "text-5xl" : "text-3xl"} ${tone}`}>{n.title}</h2>
       </div>
       {/* 固定兩行高:說明長短不同時,下面的動畫不會跟著跳 */}
       <p className={`min-h-[2.6em] font-pixel-zh leading-snug ${n.tone === "danger" ? "text-state-danger" : "text-fg-muted"} ${large ? "text-xl" : "text-lg"} line-clamp-2`}>{n.detail}</p>

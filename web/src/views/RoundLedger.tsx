@@ -124,10 +124,12 @@ export function RoundLedger({ view, here, teach, chained, children, onSelect }: 
             const bad = v === "diff" || eveHit(r);
             const fill = !r?.sent ? "bg-bg-raised" : c === "KEY" ? "bg-chain-key"
               : c === "CHECK" ? "bg-chain-check rotate-45 scale-75" : "bg-fg-faint";
-            return <span key={i} className={`h-2.5 w-2.5 ${fill} ${bad ? "outline outline-2 outline-state-danger" : ""}`} />;
+            // 公布抽樣後:抽到的 KEY 輪變淡,留下當金鑰的保持亮色
+            const dim = sampled && c === "KEY" && sampled.has(i + 1) ? "opacity-35" : "";
+            return <span key={i} className={`h-2.5 w-2.5 ${fill} ${dim} ${bad ? "outline outline-2 outline-state-danger" : ""}`} />;
           })}
         </div>
-        <span className="text-fg-muted">{L.bigHint}</span>
+        <span className="text-fg-muted">{L.bigHint}{sampled ? L.bigSampled : ""}</span>
         {children && <div className="mt-1 border-t-2 border-line pt-3">{children}</div>}
       </PxBox>
     );
