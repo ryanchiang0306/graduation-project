@@ -104,7 +104,7 @@ export function RuleSheet({ open, onToggle, focus = NONE, nowLabel = S.sheet.now
       open ? "translate-y-0" : "translate-y-[calc(100%-2.25rem)]"}`}>
       <button type="button" onClick={onToggle} aria-expanded={open} aria-controls="rule-sheet"
               aria-label={open ? S.sheet.close : openLabel}
-              className="flex h-9 items-center gap-2 rounded-t-lg border border-b-0 border-accent/50 bg-bg-panel px-5 text-sm font-bold text-accent shadow-glow hover:text-fg-primary">
+              className="mon-ctl flex h-9 items-center gap-2 rounded-t-lg border border-b-0 border-accent/50 bg-bg-panel px-5 text-sm font-bold text-accent shadow-glow hover:text-fg-primary">
         <span aria-hidden className={`inline-block transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}>▲</span>
         {open ? S.sheet.close : handle}
       </button>

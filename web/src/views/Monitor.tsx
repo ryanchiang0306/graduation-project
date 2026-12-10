@@ -58,7 +58,7 @@ export function Monitor() {
   }, []);
 
   return (
-    <div className="mon-floor flex h-full flex-col gap-3 p-4 pb-14 pr-20">
+    <div className="mon-floor flex h-full flex-col gap-3 p-4 pb-11 pr-14">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-1">
         <button type="button" onClick={switchProtocol} disabled={busy} title={S.teach.pick}
                 className="text-left text-4xl font-bold hover:text-accent disabled:hover:text-fg-primary">
@@ -66,9 +66,9 @@ export function Monitor() {
         </button>
         {view.paused && <PausedBadge large />}
         {focus && <span className="font-pixel-zh text-state-warn">{fmt(S.control.viewing, { i: focus })}</span>}
-        <span className="ml-auto"><ConnDot online={online} /></span>
+        <span className="mon-ctl ml-auto"><ConnDot online={online} /></span>
         <StartControl status={ctl} transmitting={ph === "transmit"} protocol={chosen} latest={view.currentRound}
-                      viewing={viewing} className="flex w-full flex-wrap items-center gap-x-3 gap-y-2" />
+                      viewing={viewing} className="mon-ctl flex w-full flex-wrap items-center gap-x-2 gap-y-1" />
       </header>
 
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4">
@@ -117,9 +117,9 @@ export function Monitor() {
       </div>
       {/* 右邊拉出:QR、Eve 開關、連線自檢。收起時只剩把手;把手上的燈 = 連線自檢有沒有全綠 */}
       <div className={`fixed inset-y-0 right-0 z-40 flex items-center transition-transform duration-300 ${
-        side ? "translate-x-0" : "translate-x-[calc(100%-3.5rem)]"}`}>
+        side ? "translate-x-0" : "translate-x-[calc(100%-2.5rem)]"}`}>
         <button type="button" onClick={() => setSide((x) => !x)} aria-expanded={side}
-                className="flex w-14 flex-col items-center gap-3 rounded-l-lg bg-bg-raised border border-r-0 border-actor-eve/60 py-6 font-bold text-actor-eve shadow-glow">
+                className="mon-ctl flex w-10 flex-col items-center gap-2 rounded-l-lg bg-bg-raised border border-r-0 border-actor-eve/60 py-6 font-bold text-actor-eve shadow-glow">
           <span aria-hidden className={allOk ? "text-state-ok" : "text-state-danger"}>●</span>
           <span className="[writing-mode:vertical-rl]">{side ? S.stage.drawerClose : S.stage.drawerOpen}</span>
         </button>

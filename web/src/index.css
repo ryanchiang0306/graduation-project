@@ -174,3 +174,6 @@ h1, h2, h3, .font-display { font-family: var(--tk-font-display); letter-spacing:
    只放大比 30px 小的級距,更大的字維持原樣 */
 .mon-floor { font-size: 30px; }
 .mon-floor :is(.text-xs, .text-sm, .text-base, .text-lg, .text-xl, .text-2xl) { font-size: 30px; line-height: 1.25; }
+/* 主持人自己按的控制(控制列、連線燈、拉出把手)不是給觀眾看的,不套 30px */
+.mon-floor .mon-ctl,
+.mon-floor .mon-ctl :is(.text-xs, .text-sm, .text-base, .text-lg, .text-xl, .text-2xl) { font-size: 18px; line-height: 1.4; }
