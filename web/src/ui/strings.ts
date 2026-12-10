@@ -4,22 +4,28 @@
 export interface ProtocolAnalysis {
   sec: { cards: { title: string; lines: { k: "note" | "formula" | "faint" | "result"; v: string }[] }[]; src: string };
   eff: { steps: { label: string; set: string; value: string }[]; note: string };
-  /** 論文原表照抄;ours = 本協定在 rows 裡的索引(標亮),-1 = 不標 */
-  cmp: { title: string; cols: string[]; rows: string[][]; ours: number; note: string | null }[];
+  /** 原表照錄;ours = 本協定在 rows 的索引、oursCol = 在欄的索引(表格轉置時用),-1 = 不標 */
+  cmp: { title: string; cols: string[]; rows: string[][]; ours: number; oursCol?: number; note: string | null }[];
+  cmpSrc: string;
 }
 
-/** 專題書面報告 §2.5 表 2.2(原表照錄):兩個協定共用,只差標亮哪一列 */
-const T22 = {
-  title: "表 2.2 相關協定與本研究之比較表",
-  cols: ["比較對象", "通訊架構與量子資源", "編碼或金鑰建立方式", "與本研究的關係"],
+/** 論文 Table 2(原表照錄,協定當欄):抽屜兩個協定與 Demo 流程頁共用這一份 */
+export const PAPER_T2 = {
+  title: "Table 2 相關 LQKD 協定效能比較 (Performance comparison of related LQKD protocols)",
+  cols: ["", "Yang [28]", "Lin 與 Liao [29]", "Younes 等 [24]", "本研究 (This study)"],
   rows: [
-    ["Younes 等學者之協定 [14]", "三方架構,使用叢集態", "依據各方操作與量測關聯建立金鑰", "作為兩方架構調整與編碼表改良的比較對象"],
-    ["Yang 之協定 [15]", "兩方架構,使用貝爾態", "以前一次量測結果決定後續操作", "提供量測結果驅動之鏈式編碼設計依據"],
-    ["Lin 與 Liao 之協定 [16]", "兩方架構,使用單光子", "透過編碼與解碼鏈建立金鑰", "提供輕量化鏈式流程與公開資訊安排的比較依據"],
-    ["本研究之非鏈式協定", "兩方架構,使用四粒子叢集態", "根據操作紀錄、編碼表與量測結果建立金鑰", "著重粒子分配調整與量測結果的利用"],
-    ["本研究之鏈式協定", "兩方架構,使用四粒子叢集態", "結合前次量測結果、操作選擇與古典結果轉換", "探討叢集態量測關聯於鏈式編碼的應用"],
+    ["通訊架構", "兩方", "兩方", "三方", "兩方"],
+    ["量子資源", "貝爾態", "單光子", "四粒子叢集態", "四粒子叢集態"],
+    ["量子傳輸方向", "單向", "單向", "單向", "單向"],
+    ["受限端的操作", "① I/H 操作 ② Z 基底量測", "① I/H 操作 ② Z 基底製備", "① I/H 操作 ② Z 基底量測", "① I/H 操作 ② Z 基底量測"],
+    ["受限端需儲存或重排量子序列", "不需要", "需要", "不需要", "不需要"],
+    ["量子位元效率", "12.5%", "50%", "12.5%", "25%"],
   ],
+  oursCol: 4,
+  note: "量子位元效率 = 抽樣後保留的原始位元 ÷ Alice 製備的全部量子位元;一半回合用於檢查時本協定為 25%,約為 Yang 的兩倍",
+  src: "論文 Yang, Liu, Kuo, A two-party lightweight QKD protocol based on cluster states(EPJ Quantum Technology 投稿版 2026-11-26)§5 Table 2",
 };
+const PAPER_CMP = { title: PAPER_T2.title, cols: PAPER_T2.cols, rows: PAPER_T2.rows, ours: -1, oursCol: PAPER_T2.oursCol, note: PAPER_T2.note };
 
 export const S = {
   app: "輕量級量子金鑰分配 LQKD",
@@ -495,22 +501,6 @@ export const S = {
     cmp: {
       titleA: "鏈式協定:與現有協定比較",
       titleB: "編碼表協定:與現有協定比較",
-      colsA: ["比較對象", "量子資源", "編碼方式", "比較設定", "檢查後效率"],
-      rowsA: [
-        { who: "Yang [15]", res: "貝爾態", how: "前一次量測結果決定後續操作", set: "兩階段各保留一半", eta: "1/8" },
-        { who: "Lin 與 Liao [16]", res: "單光子", how: "編碼與解碼鏈", set: "每顆發送光子計入、一半用於檢查", eta: "1/2" },
-      ],
-      oursA: { who: "本研究 · 鏈式(協定 A)", res: "四粒子叢集態", how: "前次結果 + 操作選擇 + 古典結果轉換", set: "全部製備粒子計入、兩階段各保留一半", eta: "1/8" },
-      noteA: "叢集態每回合 2 位元、用 4 顆;貝爾態每回合 1 位元、用 2 顆 → 位元與粒子比都是 ½。各列抽樣條件不同,不能直接視為相同安全參數下的最終金鑰率",
-      colsB: ["比較對象", "通訊架構與量子資源", "編碼或金鑰建立方式", "與本研究的關係"],
-      rowsB: [
-        { who: "Younes 等 [14]", res: "三方架構,叢集態", how: "依各方操作與量測關聯建立金鑰", rel: "兩方架構調整與編碼表改良的比較對象" },
-        { who: "Yang [15]", res: "兩方架構,貝爾態", how: "以前一次量測結果決定後續操作", rel: "量測結果驅動的鏈式編碼設計依據" },
-        { who: "Lin 與 Liao [16]", res: "兩方架構,單光子", how: "透過編碼與解碼鏈建立金鑰", rel: "輕量化鏈式流程與公開資訊安排的比較依據" },
-      ],
-      oursB: { who: "本研究 · 案例表(協定 B)", res: "兩方架構,四粒子叢集態", how: "依操作紀錄、編碼表與量測結果建立金鑰", rel: "粒子分配調整與量測結果的利用" },
-      noteB: "把三方架構改成 Alice、Bob 兩方,並用編碼表整理可用的量測關聯;若要量化效率增益,須在相同資源分母與抽樣條件下比較",
-      src: "專題書面報告 §2.5(表 2.2)、§4.4.3(表 4.7)",
     },
     // 總結(內容同海報的三種攻擊結論、資源效率與結論列,posters/poster_layout.py)
     sum: {
@@ -653,7 +643,6 @@ export const S = {
       caveat: "尚未扣除資訊協調與隱私放大損耗,不等於最終安全金鑰率",
       src: "專題書面報告 §4.4.1(Eq. 2、24,表 4.5)",
     },
-    cmpSrc: "專題書面報告 §2.5 表 2.2、§4.4.3 表 4.7(原表照錄)",
     byProtocol: {
       cluster_dual_chain: {
         sec: {
@@ -684,20 +673,8 @@ export const S = {
           ],
           note: "鏈式先公開一半回合檢查,再公開剩餘候選金鑰的一半 → N/2 位元 ÷ 4N 量子位元",
         },
-        cmp: [
-          { ...T22, ours: 4, note: null },
-          {
-            title: "表 4.7 鏈式相關協定的條件式資源比較",
-            cols: ["比較對象", "量子資源", "比較設定", "檢查後效率"],
-            rows: [
-              ["本研究鏈式協定", "四粒子叢集態", "全數製備粒子計入;兩階段各保留一半", "1/8"],
-              ["Yang 之鏈式協定", "貝爾態", "在此比較設定下,兩階段各保留一半", "1/8"],
-              ["Lin 與 Liao 之鏈式協定", "單光子", "每顆發送光子計入;一半用於檢查", "1/2"],
-            ],
-            ours: 0,
-            note: "這些數值反映各列所示的不同抽樣與資源條件,不能直接視為相同安全參數下的最終金鑰率",
-          },
-        ],
+        cmp: [PAPER_CMP],
+        cmpSrc: PAPER_T2.src,
       },
       case_chart: {
         sec: {
@@ -728,9 +705,8 @@ export const S = {
           ],
           note: "非鏈式以一半回合做一次檢查;1/4 與 1/8 的差異來自抽樣安排,α、β 相同時兩者效率相同",
         },
-        cmp: [
-          { ...T22, ours: 3, note: null },
-        ],
+        cmp: [PAPER_CMP],
+        cmpSrc: PAPER_T2.src,
       },
     } as Record<string, ProtocolAnalysis>,
   },

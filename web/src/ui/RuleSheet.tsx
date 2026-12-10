@@ -98,7 +98,7 @@ export function RuleSheet({ open, onToggle, focus = NONE, nowLabel = S.sheet.now
 
   if (names.length === 0) return null;
   const kind = tab < nRules ? tab : tab - nRules + 4;   // 0–3 規則與表、4 安全性、5 效率、6 比較
-  const note = !an || kind < 4 ? S.sheet.note : kind === 4 ? an.sec.src : kind === 5 ? S.analysis.eff.src : S.analysis.cmpSrc;
+  const note = !an || kind < 4 ? S.sheet.note : kind === 4 ? an.sec.src : kind === 5 ? S.analysis.eff.src : an.cmpSrc;
   return (
     <div className={`${fixed ? "fixed inset-x-3 z-30" : "absolute inset-x-6 z-10"} bottom-0 flex flex-col items-center transition-transform duration-[var(--tk-motion-slow)] ease-[var(--tk-ease-settle)] motion-reduce:transition-none ${
       open ? "translate-y-0" : "translate-y-[calc(100%-2.25rem)]"}`}>
@@ -299,7 +299,8 @@ function Compare({ a }: { a: ProtocolAnalysis }) {
         <div key={t.title} className="flex flex-col gap-2">
           <span className="text-base font-bold text-fg-muted">{t.title}</span>
           <table className="w-full border-collapse text-left text-lg">
-            <thead><tr className="text-sm text-fg-faint">{t.cols.map((c) => <th key={c} className="px-3 py-1">{c}</th>)}</tr></thead>
+            <thead><tr className="text-sm text-fg-faint">{t.cols.map((c, i) => (
+              <th key={i} className={`px-3 py-1 ${i === t.oursCol ? "bg-accent/15 font-bold text-accent" : ""}`}>{c}</th>))}</tr></thead>
             <tbody>
               {t.rows.map((r, k) => k === t.ours ? (
                 <tr key={r[0]} className="border-y-2 border-y-accent/40 bg-accent/15">
@@ -307,7 +308,8 @@ function Compare({ a }: { a: ProtocolAnalysis }) {
                 </tr>
               ) : (
                 <tr key={r[0]} className="border-t border-line">
-                  {r.map((v, i) => <td key={i} className={`${cell} ${i === 0 ? "font-bold" : "text-fg-muted"}`}>{v}</td>)}
+                  {r.map((v, i) => <td key={i} className={`${cell} ${i === 0 ? "font-bold"
+                    : i === t.oursCol ? "bg-accent/15 font-bold" : "text-fg-muted"}`}>{v}</td>)}
                 </tr>
               ))}
             </tbody>
