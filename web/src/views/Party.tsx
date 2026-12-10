@@ -85,7 +85,7 @@ export function StartControl({ status, transmitting, protocol, latest = 0, viewi
   viewing?: ViewRound;      // 暫停時回看哪一輪
   className?: string;
 }) {
-  const [n, setN] = useState("1024");
+  const [n, setN] = useState("10");
   const [delay, setDelay] = useState<number>(S.control.speeds[1].ms);
   // 伺服器目前的節奏:POST 回應立刻更新,輪詢 /api/status 補上別的分頁改的
   const [live, setLive] = useState<Pace | null>(null);
