@@ -90,7 +90,7 @@ export function StartControl({ status, transmitting, protocol, latest = 0, viewi
   // 伺服器目前的節奏:POST 回應立刻更新,輪詢 /api/status 補上別的分頁改的
   const [live, setLive] = useState<Pace | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  // 「初次示範」:開始時就帶暫停,每送完一輪停住
+  // 「初次示範」:開始時就帶暫停,第 1 輪之前就停住,之後每送完一輪停住
   const [stepMode, setStepMode] = useState(false);
   const running = !!status?.running;
   useEffect(() => { if (status?.pace) setLive(status.pace); }, [status?.pace?.delay_ms, status?.pace?.paused]);
@@ -177,7 +177,7 @@ export function StartControl({ status, transmitting, protocol, latest = 0, viewi
           <button type="button" disabled={at <= 1}
                   className="rounded-full border border-line px-3 py-1 text-sm font-bold text-fg-muted hover:text-fg-primary disabled:opacity-40"
                   onClick={prev}><span aria-hidden className="mr-1">◀</span>{S.control.prevRound}</button>
-          <span className="min-w-24 text-center font-mono text-sm text-state-warn">{fmt(S.control.roundOf, { i: at, n: latest })}</span>
+          <span className="min-w-24 text-center font-mono text-sm text-state-warn">{latest === 0 ? S.control.roundNone : fmt(S.control.roundOf, { i: at, n: latest })}</span>
           <button type="button"
                   className="rounded-full border border-line px-3 py-1 text-sm font-bold text-fg-muted hover:text-fg-primary"
                   onClick={next}>{S.control.nextRound}<span aria-hidden className="ml-1">▶</span></button>

@@ -1,6 +1,6 @@
 # 契約:封包 / 事件 / 協定介面
 
-> 狀態:**草案 v0.9.7** — 2026-12-10 拿掉後處理安全界限(最終長度 = raw key 長度)、暫停時可逐輪送與回看；KEY 抽樣輪號進公開事件 extra；待 LJLiu review
+> 狀態:**草案 v0.9.8** — 2026-12-10 拿掉後處理安全界限(最終長度 = raw key 長度)、暫停時可逐輪送與回看；KEY 抽樣輪號進公開事件 extra；待 LJLiu review
 > 架構決定:**採用 Substrate 版**。理由見 [`40-decisions.md`](40-decisions.md) ADR-001。
 > **凍結後任何改動都必須兩人同意並開 PR。** 這份檔案是兩人程式能對接的唯一依據。
 
@@ -403,7 +403,7 @@ function canonical(msg: Record<string, unknown>): string {
 |---|---|---|
 | `run.params` | alice | 開跑前公布 N、門檻值等參數 |
 | `run.ack` | bob | 確認接受這個 run,Alice 收到才開始量子傳輸 |
-| `run.pace` | alice | 只在量子傳輸期間、兩輪之間:`{paused: true\|false}`。demo 暫停/繼續用,不是協定步驟:收方**不放進協定訊息佇列**;Bob 收到 `paused: true` 後停止倒數封包逾時(暫停上限 30 分鐘,超過以 `transport_timeout` 中止),收到 `false` 重新倒數。改速度不送訊息 |
+| `run.pace` | alice | 只在量子傳輸期間(第 1 輪之前或兩輪之間):`{paused: true\|false}`。demo 暫停/繼續用,不是協定步驟:收方**不放進協定訊息佇列**;Bob 收到 `paused: true` 後停止倒數封包逾時(暫停上限 30 分鐘,超過以 `transport_timeout` 中止),收到 `false` 重新倒數。改速度不送訊息 |
 | `transmission.complete` | bob | 全部輪次收完;`{rounds, announcements}`,`announcements` 是緊接著要送的公布訊息數 |
 | `announce.initial_settings` | bob | 公布初始 control bit |
 | `announce.chains` | bob | 公布鏈分配 |
@@ -486,6 +486,10 @@ function canonical(msg: Record<string, unknown>): string {
 也不重送 `run.pace`(Bob 維持暫停狀態、不倒數逾時)。回看哪一輪只是畫面:Alice `POST /api/view {run_id, round|null}`
 轉給 Channel 的同名端點,Channel `GET /api/info` 帶 `view_round`(run_id 不符時為 `null`),Alice `/api/status` 帶 `view`。
 不是協定步驟、不進事件串流。
+
+**初次示範(v0.9.8)**:Alice `POST /api/run` 帶 `paused: true` → run 一開始就是暫停狀態,**第 1 輪之前就停住**
+(`run.ack` 之後、準備第 1 輪之前送 `run.pace {paused:true}`),每次 `/api/pace {step:true}` 送一輪,送完繼續停;
+傳輸結束後的檢查與後處理不停。
 
 **說明進行中(v0.9.5)**:任一台 Demo 畫面(監控、Alice、Bob、Stage)按 D → `POST /api/briefing {"on": bool}`
 (Channel,不用認證,與 `/api/protocol` 同級;Alice / Bob 程式有同名端點轉送,連不到 Channel 回 502)。狀態留在 Channel
@@ -822,6 +826,7 @@ r-<YYYYMMDD>T<hhmmss>Z-<6 位小寫 hex>
 | 2026-12-03 | v0.5 | §1.0 Substrate 認證（Bearer token）、角色與保管權；§1.7 `/handoff`；§1.8 `/run/start`、`/run/end`；統一錯誤格式與狀態碼 | 待 LJLiu review |
 | 2026-12-03 | v0.6 | §2.1 Channel `/ws/peer` 部署協定；§3.4 補 `verify.result`、`run.complete` 與欄位；§4、§5 訂閱端點；§6 介面與共用型別依實作定稿、§6.1 後處理（安全界限暫定）；§7 逾時 | 待 LJLiu review |
 | 2026-12-03 | v0.7 | §3.4 新增 `run.pace`(傳輸中暫停/繼續,收方不放進協定佇列、暫停期間不計封包逾時) | 待 LJLiu review |
+| 2026-12-11 | v0.9.8 | §3.4 `run.pace` 也可在第 1 輪之前送;§4.5 補「初次示範」:`paused: true` 開始時第 1 輪之前就停住,第 1 輪也要 `/api/pace {step:true}` 才送 | 待 ryanchiang review |
 | 2026-12-11 | v0.9.7 | §4.5 `POST /api/run` 可帶 `paused: bool`(「初次示範」模式):run 一開始就是暫停狀態,每送完一輪停住,`/api/pace {step:true}` 才送下一輪;傳輸結束後的檢查與後處理不停 | 待 ryanchiang review |
 | 2026-12-11 | v0.9.6 | `THRESHOLD_CHECK` 預設 0 → 0.25(CHECK 錯誤率**超過** 25% 才中止,兩個協定都適用);協定類別可寫 `key_sampling = False`,runtime 跳過 `key_sample` / `key_sampling_test`(不送 `disclose.key_sample`、`test.key_result`,沒有 `key_sample` 的 `test.result`,KEY 輪全部留作金鑰)。目前只有 `case_chart` 關掉,`cluster_dual_chain` 照舊抽一半 | 待 ryanchiang review |
 | 2026-12-11 | v0.9.5 | §4.5「說明進行中」改成任一畫面按 D 切換、所有畫面一起蓋住;Alice / Bob 程式新增轉送用的 `POST /api/briefing`;監控畫面不再進來就報 `briefing:false` | 待 ryanchiang review |
