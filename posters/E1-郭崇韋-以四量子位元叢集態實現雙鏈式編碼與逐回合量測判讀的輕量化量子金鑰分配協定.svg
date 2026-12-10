@@ -25,6 +25,14 @@
 <circle cx="1100" cy="96" r="16" fill="#7FC4CB" stroke="#7FC4CB" stroke-width="3"/>
 <circle cx="1000" cy="176" r="16" fill="#13324B" stroke="#7FC4CB" stroke-width="3"/>
 <circle cx="1100" cy="176" r="16" fill="#13324B" stroke="#7FC4CB" stroke-width="3"/>
+<line x1="700" y1="182" x2="700" y2="258" stroke="#3E6A86" stroke-width="2" stroke-linecap="round"/>
+<text y="192.08" font-size="16" fill="#7FC4CB"><tspan x="716.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">研究成果</tspan></text>
+<text y="214.20" font-size="15" fill="#9CC3D0"><tspan x="716.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">期刊</tspan></text>
+<text y="214.20" font-size="15" fill="#FFFFFF"><tspan x="774.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">EPJ Quantum Technology（投稿中）</tspan></text>
+<text y="235.20" font-size="15" fill="#9CC3D0"><tspan x="716.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">研討會</tspan></text>
+<text y="235.20" font-size="15" fill="#FFFFFF"><tspan x="774.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">CISC 2026 全國資訊安全會議（論文獲獎）</tspan></text>
+<text y="256.20" font-size="15" fill="#9CC3D0"><tspan x="716.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">計畫</tspan></text>
+<text y="256.20" font-size="15" fill="#FFFFFF"><tspan x="774.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">國科會大專學生研究計畫 115-2813-C-035-157-E</tspan></text>
 <rect x="60" y="298" width="36" height="36" rx="6" fill="#0B7A85" stroke="none" stroke-width="1.2"/>
 <text y="322.60" font-size="20" fill="#FFFFFF"><tspan x="72.04" font-family="Microsoft JhengHei, sans-serif" font-weight="700">1</tspan></text>
 <text y="324.64" font-size="28" fill="#13324B"><tspan x="110.00" font-family="Microsoft JhengHei, sans-serif" font-weight="700">摘要</tspan></text>

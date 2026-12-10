@@ -79,6 +79,17 @@ def draw(p):
     for i, (cx, cy) in enumerate(pts):
         p.circle(cx, cy, 16, '#7FC4CB' if i < 2 else NAVY, '#7FC4CB', 3)
 
+    # Research outputs (v11): journal submission, conference paper, NSTC project.
+    OX = 716
+    p.line(OX-16, 182, OX-16, 258, '#3E6A86', 2)
+    p.text(OX, 178, '研究成果', 16, '#7FC4CB', True)
+    for i, (key, val) in enumerate([('期刊', 'EPJ Quantum Technology（投稿中）'),
+                                    ('研討會', 'CISC 2026 全國資訊安全會議（論文獲獎）'),
+                                    ('計畫', '國科會大專學生研究計畫 115-2813-C-035-157-E')]):
+        yy = 201+i*21
+        p.text(OX, yy, key, 15, '#9CC3D0', True)
+        p.text(OX+58, yy, val, 15, WHITE, True, max_width=R-OX-58)
+
     # ── 01 摘要 + 02 核心資源 ─────────────────────────────────────────────
     y0 = 298
     y = section(p, y0, '1', '摘要', L, 500)
