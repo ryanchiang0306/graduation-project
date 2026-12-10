@@ -14,16 +14,21 @@ import { screenLines, usePartyBeats } from "./pixelBeats";
 
 /** 「現在」大字 + 五個階段 */
 /** chained = false:非鏈式協定,第三格寫「公布回合用途」 */
-export function NowBox({ view, viewer, large = false, chained = true }: { view: RunView; viewer: "alice" | "bob" | "public"; large?: boolean; chained?: boolean }) {
-  const n = narrate(view, viewer);
+export function NowBox({ view, viewer, large = false, chained = true, chips = true }: {
+  view: RunView; viewer: "alice" | "bob" | "public"; large?: boolean; chained?: boolean;
+  /** false:五個階段由外面自己排(監控畫面排成整行) */
+  chips?: boolean;
+}) {
+  const n = narrate(view, viewer, chained);
   const tone = n.tone === "danger" ? "text-state-danger" : n.tone === "ok" ? "text-state-ok"
     : n.tone === "warn" ? "text-state-warn" : "text-fg-primary";
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <StepChips step={n.step} large={large} flat={!chained} />
+      {chips && <StepChips step={n.step} large={large} flat={!chained} />}
       <div className="flex items-baseline gap-3">
         <span className={`shrink-0 font-pixel-zh ${large ? "text-2xl" : "text-xl"} ${actorText(n.actor)}`}>▶ {S.px.now}</span>
-        <h2 key={n.title} className={`anim-pop font-pixel-zh leading-tight ${large ? "text-5xl" : "text-3xl"} ${tone}`}>{n.title}</h2>
+        {/* key 去掉數字:輪次每輪都變,用整句當 key 會讓進場動畫一直重來,快速模式下標題永遠是透明的 */}
+        <h2 key={`${n.step}:${n.tone}:${n.title.replace(/\d+/g, "#")}`} className={`anim-pop font-pixel-zh leading-tight ${large ? "text-5xl" : "text-3xl"} ${tone}`}>{n.title}</h2>
       </div>
       {/* 固定兩行高:說明長短不同時,下面的動畫不會跟著跳 */}
       <p className={`min-h-[2.6em] font-pixel-zh leading-snug ${n.tone === "danger" ? "text-state-danger" : "text-fg-muted"} ${large ? "text-xl" : "text-lg"} line-clamp-2`}>{n.detail}</p>

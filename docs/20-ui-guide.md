@@ -1,6 +1,6 @@
 # UI 規則
 
-> 狀態:**草案 v0.7.5**（2026-12-10 監控畫面取代 Stage 成為投影畫面）;原 **v0.5**（2026-12-03 §3 元件已實作於 `web/src/ui/`；§4 放寬動畫規則，待 LJLiu review）
+> 狀態:**草案 v0.7.6**（2026-12-10 監控畫面加每一輪的位元對照）;原 **v0.5**（2026-12-03 §3 元件已實作於 `web/src/ui/`；§4 放寬動畫規則，待 LJLiu review）
 > 目標:兩個協定做出來的畫面必須**看起來是同一個系統**,而且在投影機上好看。
 
 ---
@@ -112,6 +112,7 @@ accent 是藍色，所以 Bob 用天青色、CHECK 鏈用萊姆綠，避免撞�
 | `<PacketInspector>` | 暫停時「打開封包」:顯示最新一個量子封包的公開欄位(信封、handles、gates、ρ = I/4、Eve 動作、原始 JSON)與「封包裡沒有」清單。只用 `packet.sent` / `round.prepared` / `packet.tapped` 事件既有欄位,不呼叫 Substrate |
 | `<StationScene>` / `<MonitorScene>` | 8-bit 像素場景(`PixelScene.tsx`)。Alice:電腦 ← 輸送帶 ← 叢集態工廠 → 量子通道;Bob 是鏡像(量子通道 → 測量站 → 輸送帶 → 電腦);監控畫面把兩站接起來,中間是量子通道(Eve 站在上面)與古典通道(信封)。全部用 SVG 方塊畫,顏色只用 `tokens.ts` 的 `pixel`(`--px-*`)與語意色;字體 Press Start 2P + 俐方體 11 號(npm 打包)。看不到的閘或位元畫成「?」 |
 | `<PxBox>` / `<StepChips>` / `narrate()` | 8-bit 版面上半部:像素粗框(參考 NES.css)、五個階段格、把 RunView 翻成「現在在做什麼」的一句大字 + 一句說明(`PixelPanel.tsx`) |
+| `<RoundLedger>` | 監控畫面的「每一輪的位元對照」(`views/RoundLedger.tsx`):一輪一欄,由上而下是鏈別(KEY 方塊 / CHECK 菱形;公布 KEY 抽樣後 KEY 輪標「抽」或「留」)、Bob 位元、Alice 解出的位元、一致 ✓ / 不一致 ✗;Eve 動過的輪整欄紅框;標題列有進度、Eve 輪數、一致 / 不一致總數。框的下半部是「這一輪在做什麼」(鏈式 `<ChainExplain bare>`、案例表 `<CaseExplain>`),亮起來的那一欄就是正在說明的那一輪;點任一欄鎖定看那一輪,再點一次或按「回到最新一輪」放開。輪數 > 24 改成小格子總覽。位元與私有鏈別來自 teach 串流(只給 Channel 本機),公開串流只畫公布後的鏈別與 Eve 標記 |
 | `<Panel>` / `<PanelSection>` | 面板外框 |
 | `<StatTile>` | 單一數據格(效率、輪數、金鑰長度) |
 
@@ -212,6 +213,7 @@ accent 是藍色，所以 Bob 用天青色、CHECK 鏈用萊姆綠，避免撞�
 |---|---|---|---|
 | 2026-11-28 | v0.1 | 初版草案 | — |
 | 2026-11-29 | v0.2 | 校正角色資料權限、教學態顯示、字體與靜態檢查範圍；固定數值改為示例 | 待 ryanchiang、LJLiu review |
+| 2026-12-10 | v0.7.6 | 監控畫面加 `<RoundLedger>`(每一輪的位元對照,§3),逐步說明併進同一框、案例表也有 `<CaseExplain>`;拿掉重複的進度 / Eve / 結果三格(資訊改在對照表標題與「現在」大字);五個階段排一行、錯誤率門檻寫在條旁邊(`<ErrorRateGauge compact>`) | 待 LJLiu review |
 | 2026-12-10 | v0.7.5 | 監控畫面停在說明頁時,Alice / Bob / 手機 Eve 整個畫面蓋上「Demo 說明進行中」(`<BriefingOverlay>`,`views/common.tsx`;契約 §4.5 v0.9.1);走到 Demo 步驟後自動消失;遮罩右下角有不起眼的「先關掉」(監控畫面當掉時這台自己收起來) | 待 ryanchiang review |
 | 2026-12-10 | v0.7.4 | 非鏈式協定(案例表)畫面上的「鏈」改成「回合用途:金鑰位元 / 檢查位元」(`<ChainBadge flat>`、`<StepChips flat>`、古典訊息字幕);版面與資料不變 | 待 ryanchiang review |
 | 2026-12-10 | v0.7.3 | 監控畫面依序走七步:整頁說明(協定介紹、效能與安全性、總結;頁內上一頁 / 下一頁),Demo 步驟才顯示監控內容,run 跑完才淡出小小的下一頁;**所有畫面的 `<RuleSheet>` 抽屜都拿掉**(監控畫面、Stage、Alice / Bob 兩種版面、待機展示;元件檔 `RuleSheet.tsx` 也刪了);`<RuleSheet>` v0.7.2 加的三個分析分頁拿掉(內容改放流程頁),抽屜回到規則與表 1–3、只在鏈式協定出現 | 待 ryanchiang review |

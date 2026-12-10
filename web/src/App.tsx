@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Eve } from "./views/Eve";
+import { FitScreen } from "./views/FitScreen";
 import { Monitor } from "./views/Monitor";
 import { Party } from "./views/Party";
 import { Stage } from "./views/Stage";
@@ -27,7 +28,8 @@ export function App() {
 
   if (route === "eve") return <Eve />;
   if (route === "stage") return <Stage />;
-  if (route === "monitor") return <Monitor />;
+  // 監控畫面給投影機:以 1920×1080 為基準等比縮放,解析度不同看起來都一樣
+  if (route === "monitor") return <FitScreen><Monitor /></FitScreen>;
   if (route === "alice" || route === "bob") return <Party role={route} />;
   return null;
 }

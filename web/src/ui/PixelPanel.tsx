@@ -33,7 +33,8 @@ function progressStep(v: RunView): number {
 const who = (a: string) => (a === "alice" || a === "bob" ? S.role[a] : S.role.system);
 const other = (a: string) => (a === "alice" ? S.role.bob : a === "bob" ? S.role.alice : "—");
 
-export function narrate(v: RunView, viewer: Viewer): Narration {
+/** chained = false:非鏈式協定(案例表)沒有 control bit,說明改成「Bob 隨機選閘」 */
+export function narrate(v: RunView, viewer: Viewer, chained = true): Narration {
   const ph = phase(v);
   const step = progressStep(v);
   if (ph === "aborted" && v.aborted) {
@@ -75,7 +76,7 @@ export function narrate(v: RunView, viewer: Viewer): Narration {
         return { step, title, tone: "danger", actor: "eve",
                  detail: fmt(S.px.eveHit, { i, act: act === "block" ? S.tap.block : S.tap.measure }) };
       }
-      return { step, title, tone: "default", actor: "alice", detail: S.px.doMonitor };
+      return { step, title, tone: "default", actor: "alice", detail: chained ? S.px.doMonitor : S.px.doMonitorFlat };
     }
     if (viewer === "alice") return { step, title, tone: "default", actor: "alice", detail: S.px.doAlice };
     // Bob:最近一次自己測量的那一輪
@@ -84,7 +85,7 @@ export function narrate(v: RunView, viewer: Viewer): Narration {
     return {
       step, title, tone: "default", actor: "bob",
       detail: mine?.matrix
-        ? fmt(S.px.doBob, { g: mine.matrix.label, b: (mine.outcome ?? []).join("") || "—" })
+        ? fmt(chained ? S.px.doBob : S.px.doBobFlat, { g: mine.matrix.label, b: (mine.outcome ?? []).join("") || "—" })
         : S.px.doBobWait,
     };
   }

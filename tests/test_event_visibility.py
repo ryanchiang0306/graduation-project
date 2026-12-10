@@ -76,6 +76,20 @@ def test_chain_assignment_public_only_after_announcement(ideal):
     assert not any("KC" in repr(e["data"].get("extra")) for e in before)
 
 
+def test_key_sample_public_has_indices_but_no_bits(ideal):
+    """KEY 抽樣公布後,公開事件只帶抽到的輪號(UI 標「抽 / 留」),不帶位元"""
+    pub = ideal.hub.history("public")
+    ev = next(e for e in pub if e["event"] == "announce.published"
+              and e["data"]["kind"] == "disclose.key_sample")
+    extra = ev["data"]["extra"]
+    assert set(extra) == {"indices"}
+    chains = next(e["data"]["extra"]["chains"] for e in pub
+                  if e["event"] == "announce.published" and e["data"]["kind"] == "announce.chains")
+    key_rounds = {i + 1 for i, c in enumerate(chains) if c == "K"}
+    assert extra["indices"] and set(extra["indices"]) <= key_rounds
+    assert len(extra["indices"]) == len(key_rounds) // 2
+
+
 def test_resubscribe_other_run_gets_reset(ideal):
     backlog, cancel = ideal.hub.subscribe("public", lambda e: None,
                                           run_id="r-20200101T000000Z-000000")

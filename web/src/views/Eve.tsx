@@ -169,9 +169,17 @@ export function Eve() {
         </div>
       )}
 
+      {view.eveRounds > 0 && !failed && ph !== "done" && (
+        <div className="text-center text-base text-actor-eve">{fmt(S.eve.tally, { n: view.eveRounds })}</div>
+      )}
+
       {failed && (
-        <div className="rounded-lg bg-state-danger p-4 text-center text-2xl font-bold text-bg-base">
-          {fmt(S.eve.caught, { test: S.test[failed.test], rate: percent(failed.rate) })}
+        <div className="flex flex-col gap-2 rounded-lg bg-state-danger p-4 text-center text-bg-base">
+          <div className="text-2xl font-bold">{fmt(S.eve.caught, { test: S.test[failed.test], rate: percent(failed.rate) })}</div>
+          {/* 為什麼被抓:數字都是公開的測試結果(errors / samples),不是私有位元 */}
+          <div className="text-base font-bold">
+            {fmt(S.eve.why, { n: view.eveRounds, e: failed.errors, s: failed.samples, test: S.test[failed.test] })}
+          </div>
         </div>
       )}
       {!failed && ph === "done" && view.keyFinal && (
