@@ -3,13 +3,13 @@
 /** 抽屜「安全性 / 效率 / 比較」分頁的資料形狀:兩個協定同一個版面,差異只來自這份資料 */
 export interface ProtocolAnalysis {
   sec: { cards: { title: string; lines: { k: "note" | "formula" | "faint" | "result"; v: string }[] }[]; src: string };
-  eff: { steps: { label: string; set: string; value: string }[]; note: string };
+  eff: { defs: { f: string; note: string }[]; steps: { label: string; set: string; value: string }[]; note: string; src: string };
   /** 原表照錄;ours = 本協定在 rows 的索引、oursCol = 在欄的索引(表格轉置時用),-1 = 不標 */
   cmp: { title: string; cols: string[]; rows: string[][]; ours: number; oursCol?: number; note: string | null }[];
   cmpSrc: string;
 }
 
-/** 論文 Table 2(原表照錄,協定當欄):抽屜兩個協定與 Demo 流程頁共用這一份 */
+/** 兩方協定論文 Table 2(原表照錄,協定當欄):抽屜與 Demo 流程頁的案例表比較共用這一份 */
 export const PAPER_T2 = {
   title: "Table 2 相關 LQKD 協定效能比較 (Performance comparison of related LQKD protocols)",
   cols: ["", "Yang [28]", "Lin 與 Liao [29]", "Younes 等 [24]", "本研究 (This study)"],
@@ -25,7 +25,29 @@ export const PAPER_T2 = {
   note: "量子位元效率 = 抽樣後保留的原始位元 ÷ Alice 製備的全部量子位元;一半回合用於檢查時本協定為 25%,約為 Yang 的兩倍",
   src: "論文 Yang, Liu, Kuo, A two-party lightweight QKD protocol based on cluster states(EPJ Quantum Technology 投稿版 2026-11-26)§5 Table 2",
 };
-const PAPER_CMP = { title: PAPER_T2.title, cols: PAPER_T2.cols, rows: PAPER_T2.rows, ours: -1, oursCol: PAPER_T2.oursCol, note: PAPER_T2.note };
+/** 鏈式論文 Table 5(原表照錄,協定當欄):抽屜與 Demo 流程頁的鏈式比較共用這一份 */
+export const PAPER_T5 = {
+  title: "Table 5 本協定與相關 LQKD 協定比較 (Comparison of the proposed and related LQKD protocols)",
+  cols: ["比較項目", "Lin 與 Liao (2025) [29]", "Yang (2022) [27]", "本協定 (Proposed)"],
+  rows: [
+    ["量子資源", "單光子", "貝爾態", "四粒子叢集態"],
+    ["輕量端的量子能力", "I/H 操作;Z 基底製備", "I/H 操作;Z 基底量測", "I/H 操作;Z 基底量測"],
+    ["輕量端需重排量子位元", "需要", "不需要", "不需要"],
+    ["輕量端需批次儲存量子態", "需要:N 個儲存位置", "協定不需要", "協定不需要"],
+    ["每輪製備的量子位元", "1", "2", "4"],
+    ["每輪傳送的量子位元", "1", "1", "2"],
+    ["控制鏈結構", "沿單一序列編碼與解碼", "KEY 與 CHECK 分別更新", "KEY 與 CHECK 分別更新"],
+    ["量子傳輸方向", "單向,Alice → Bob", "單向,Alice → Bob", "單向,Alice → Bob"],
+    ["公布的初始設定", "第一顆光子的基底", "兩個 control bit", "兩個 control bit"],
+    ["原始位元效率 η_prep", "50%", "12.5%", "12.5%"],
+    ["原始位元效率 η_tx", "50%", "25%", "25%"],
+  ],
+  oursCol: 3,
+  note: "同樣的保留比例下,叢集態與貝爾態的原始位元效率相同;本協定的 Bob 依到達順序處理,不需儲存整串量子位元來重排",
+  src: "論文 Yang, Chiang, Kuo, A dual-chain LQKD protocol based on cluster states(EPJ Quantum Technology 投稿版 2026-11-28)§5 Table 5",
+};
+const asCmp = (t: typeof PAPER_T2 | typeof PAPER_T5) =>
+  ({ title: t.title, cols: t.cols, rows: t.rows, ours: -1, oursCol: t.oursCol, note: t.note });
 
 export const S = {
   app: "輕量級量子金鑰分配 LQKD",
@@ -449,17 +471,17 @@ export const S = {
       fig: "Eve 攔下 qB1、qB2 做 Z 量測再重送:區塊對不上的機率 D_ZZ",
       axis: "(s_A, s_B)",
       legend: ["D_ZZ", "Q_ZZ"],
-      claim: "任何設定下 D_ZZ ≥ ½ → 竊聽一定在 CHECK 鏈留下錯誤",
+      claim: "含失步情況,每輪一致機率都 ≤ ½ → 每檢查一輪,逃過的機率至少減半",
       ir: "攔截重送 (intercept-resend)",
       irTwo: "兩顆都攔、Z 量測後重送:每個 Check 回合偵測機率 ½",
       irOne: "只攔一顆:平均每個 Check 回合 ¼",
       irNote: "c = 受攻擊且被檢查的回合數;c = 10 時 1 − (1/2)ᶜ ≈ 99.9%",
       ca: "集體攻擊 (collective attack)",
-      caOp: "U_E|0,E⟩ = a|0,e₀₀⟩ + b|1,e₀₁⟩    U_E|1,E⟩ = c|0,e₁₀⟩ + d|1,e₁₁⟩",
-      caStep1: "直接量測檢查的錯誤率 (|b|² + |c|²)/2 → 不被發現要 b = c = 0",
-      caStep2: "H 後量測的表外機率 P_e = ‖a|e₀₀⟩ − d|e₁₁⟩‖²/4 → 還要 a|e₀₀⟩ = d|e₁₁⟩",
-      caEnd: "輔助態與叢集態完全解耦 → I(K:E) = 0",
-      src: "專題書面報告 §4.3(Eq. 14–20、22–23);表 3 數值與 tests/test_cluster_dual_chain_intercept.py 一致",
+      caOp: "V|x⟩_B|0⟩_E = Σ_y |y⟩_B |e_yx⟩_E",
+      caStep1: "Z 量測的相關不出錯 → |e_yx⟩ = 0(y ≠ x)",
+      caStep2: "兩種設定 D₀ = D₁ = 0 ⇔ |F₀₀⟩ = |F₀₁⟩ = |F₁₀⟩ = |F₁₁⟩",
+      caEnd: "|Φ⟩ = |C⟩ ⊗ |F⟩ → Eve 拿不到任何結果資訊",
+      src: "論文 §4(Eq. 34–45、Table 3–4);Table 3 數值與 tests/test_cluster_dual_chain_intercept.py 一致",
     },
     secB: {
       title: "編碼表協定:安全分析",
@@ -481,22 +503,6 @@ export const S = {
     eff: {
       titleA: "鏈式協定:效率分析",
       titleB: "編碼表協定:效率分析",
-      def: "η = b / q",
-      defNote: "b = 扣除公開檢查後保留的共享位元;q = 全部使用的量子位元(Alice 保留 + 傳給 Bob)",
-      general: "η = (1 − α)(1 − β) / 2",
-      generalNote: "每組四粒子產生兩個候選位元;α = 第一次檢查公開的比例,β = 第二次檢查再公開的比例",
-      raw: "原始候選位元",
-      rawSet: "每組 4 顆 → 2 位元",
-      afterA1: "第一次檢查後",
-      afterA1Set: "α = ½",
-      afterA2: "兩階段檢查後",
-      afterA2Set: "α = β = ½",
-      afterB: "一次檢查後",
-      afterBSet: "α = ½、β = 0",
-      noteA: "鏈式先公開一半回合檢查,再公開剩餘候選金鑰的一半 → N/2 位元 ÷ 4N 量子位元",
-      noteB: "非鏈式以一半回合做一次檢查;1/4 與 1/8 的差異來自抽樣安排,α、β 相同時兩者效率相同",
-      caveat: "尚未扣除資訊協調與隱私放大損耗,不等於最終安全金鑰率",
-      src: "專題書面報告 §4.4.1(Eq. 2、24,表 4.5)",
     },
     cmp: {
       titleA: "鏈式協定:與現有協定比較",
@@ -627,7 +633,7 @@ export const S = {
     // 表 3
     t3: "表 3 · Eve 攔下 qB1、qB2 做 Z 測量再重送",
     t3Cols: ["(s_A, s_B)", "D_ZZ", "Q_ZZ", "D_Z,B1", "D_Z,B2"],
-    t3Note: "D = 區塊對不上的機率、Q = 位元錯誤率;ZZ = 兩顆都量,Z,B1 / Z,B2 = 只量一顆。任何設定下一致機率都 ≤ ½,所以一定被抓到",
+    t3Note: "D = 區塊對不上的機率、Q = 位元錯誤率;ZZ = 兩顆都量,Z,B1 / Z,B2 = 只量一顆。含失步情況,每輪一致機率都 ≤ ½;門檻為 0 時偵測機率 ≥ 1 − 2^−(n_C+m_K)(Eq. 42)",
   },
   // 抽屜後三個分頁:安全性、效率、與現有協定比較(專題書面報告 §2.5、§4.3、§4.4;原本在開場簡報 05dc321)
   analysis: {
@@ -635,46 +641,53 @@ export const S = {
     handleAll: "規則 · 安全性 · 效率",
     open: "拉出安全性與效率分析",
     tabs: ["安全性分析", "效率分析", "與現有協定比較"],
-    eff: {
-      def: "η = b / q",
-      defNote: "b = 扣除公開檢查後保留的共享位元;q = 全部使用的量子位元(Alice 保留 + 傳給 Bob)",
-      general: "η = (1 − α)(1 − β) / 2",
-      generalNote: "每組四粒子產生兩個候選位元;α = 第一次檢查公開的比例,β = 第二次檢查再公開的比例",
-      caveat: "尚未扣除資訊協調與隱私放大損耗,不等於最終安全金鑰率",
-      src: "專題書面報告 §4.4.1(Eq. 2、24,表 4.5)",
-    },
+    eff: { caveat: "尚未扣除資訊協調、隱私放大與通道認證的成本,不等於最終安全金鑰率" },
     byProtocol: {
       cluster_dual_chain: {
         sec: {
           cards: [
             { title: "攔截重送 (intercept-resend)", lines: [
-              { k: "note", v: "兩顆都攔、Z 量測後重送:每個 Check 回合偵測機率 1/2" },
-              { k: "formula", v: "P_D = 1 − (1/2)^c" },
-              { k: "note", v: "只攔一顆:平均每個 Check 回合 1/4" },
-              { k: "formula", v: "P_D = 1 − (3/4)^c" },
-              { k: "faint", v: "c = 受攻擊且被檢查的回合數;c = 10 時 1 − (1/2)^c ≈ 99.9%" },
-              { k: "result", v: "任何設定下 D_ZZ ≥ 1/2(見表 3)→ 竊聽一定在 CHECK 鏈留下錯誤" },
+              { k: "note", v: "Eve 每輪攔下兩顆、Z 量測後重送:不論先前歷史或選到哪條鏈,該輪雙方一致的機率 ≤ 1/2(Table 3,含失步情況)" },
+              { k: "formula", v: "Pr[偵測] ≥ 1 − 2^−(n_C + m_K)" },
+              { k: "faint", v: "n_C = CHECK 輪數、m_K = ⌊n_K/2⌋ = 抽樣的 KEY 輪數;錯誤門檻 δ_C = δ_K = 0(Eq. 42)" },
+              { k: "result", v: "每多檢查一輪,Eve 逃過的機率至少再減半" },
+            ] },
+            { title: "追蹤兩條鏈 (tracking strategy)", lines: [
+              { k: "note", v: "Eve 先猜兩條鏈的初始 control bit,再用自己的量測結果更新;兩個值不同時,下一輪只能用猜的" },
+              { k: "formula", v: "Pr(全程追對) = ¼ · (3/4)^N" },
+              { k: "faint", v: "單鏈時猜中初始值就能一路同步;雙鏈下這個機率隨 N 指數下降(Eq. 44–45、Table 4)" },
+              { k: "result", v: "雙鏈讓 Eve 無法用上一輪的結果鎖定下一輪的設定" },
             ] },
             { title: "集體攻擊 (collective attack)", lines: [
-              { k: "formula", v: "U_E|0,E⟩ = a|0,e₀₀⟩ + b|1,e₀₁⟩" },
-              { k: "formula", v: "U_E|1,E⟩ = c|0,e₁₀⟩ + d|1,e₁₁⟩" },
-              { k: "note", v: "① 直接量測檢查的錯誤率 (|b|² + |c|²)/2 → 不被發現要 b = c = 0" },
-              { k: "note", v: "② H 後量測的表外機率 P_e = ‖a|e₀₀⟩ − d|e₁₁⟩‖²/4 → 還要 a|e₀₀⟩ = d|e₁₁⟩" },
-              { k: "result", v: "輔助態與叢集態完全解耦 → I(K:E) = 0" },
+              { k: "formula", v: "V|x⟩_B|0⟩_E = Σ_y |y⟩_B |e_yx⟩_E" },
+              { k: "note", v: "① Z 量測的相關不出錯 → |e_yx⟩ = 0(y ≠ x),記 |F_x⟩ = |e_xx⟩(Eq. 34–37)" },
+              { k: "formula", v: "D₀ = (‖F₀₀ − F₁₀‖² + ‖F₀₁ − F₁₁‖²) / 8" },
+              { k: "formula", v: "D₁ = (‖F₀₀ − F₀₁‖² + ‖F₁₀ − F₁₁‖²) / 8" },
+              { k: "note", v: "② 兩種設定都不出錯 ⇔ |F₀₀⟩ = |F₀₁⟩ = |F₁₀⟩ = |F₁₁⟩(Eq. 38–39)" },
+              { k: "result", v: "|Φ⟩ = |C⟩ ⊗ |F⟩ → Eve 的輔助系統拿不到任何結果資訊(Eq. 40)" },
+            ] },
+            { title: "木馬攻擊 (Trojan horse)", lines: [
+              { k: "note", v: "單向傳輸:Bob 操作後立刻量測,不回傳任何量子訊號" },
+              { k: "result", v: "沒有讓 Eve 從回傳光子讀出操作的路徑(§4.3)" },
             ] },
           ],
-          src: "專題書面報告 §4.3(Eq. 14–20、22–23);表 3 數值與 tests/test_cluster_dual_chain_intercept.py 一致",
+          src: "論文 §4(Eq. 34–45、Table 3–4);Table 3 數值與 tests/test_cluster_dual_chain_intercept.py 一致",
         },
         eff: {
-          steps: [
-            { label: "原始候選位元", set: "每組 4 顆 → 2 位元", value: "1/2" },
-            { label: "第一次檢查後", set: "α = 1/2", value: "1/4" },
-            { label: "兩階段檢查後", set: "α = β = 1/2", value: "1/8" },
+          defs: [
+            { f: "η_prep = n_raw / q_prep", note: "n_raw = 扣掉全部 CHECK 輪與抽樣 KEY 輪後保留的位元;q_prep = Alice 製備的全部量子位元(含自己保留的)= 4N(Eq. 47–48)" },
+            { f: "η_tx = n_raw / q_tx", note: "q_tx = 傳給 Bob 的量子位元 = 2N;n_raw = 2⌈n_K/2⌉(Eq. 31、48)" },
           ],
-          note: "鏈式先公開一半回合檢查,再公開剩餘候選金鑰的一半 → N/2 位元 ÷ 4N 量子位元",
+          steps: [
+            { label: "測量完、尚未檢查", set: "b₀ = 2N 位元 ÷ 4N 顆", value: "1/2" },
+            { label: "公開全部 CHECK 輪", set: "n_K ≈ N/2", value: "1/4" },
+            { label: "再抽樣公開一半 KEY 輪", set: "n_raw = 2⌈n_K/2⌉", value: "1/8" },
+          ],
+          note: "每輪隨機分到 KEY 或 CHECK,n_K 是二項分布、不是固定 N/2;N 夠大時 η_prep → 1/8、η_tx → 1/4,與 Yang 的貝爾態協定相同(Eq. 49)",
+          src: "論文 §5(Eq. 47–49)",
         },
-        cmp: [PAPER_CMP],
-        cmpSrc: PAPER_T2.src,
+        cmp: [asCmp(PAPER_T5)],
+        cmpSrc: PAPER_T5.src,
       },
       case_chart: {
         sec: {
@@ -699,13 +712,18 @@ export const S = {
           src: "專題書面報告 §4.3.1–4.3.3(Eq. 4–13、21);references/submitt.docx",
         },
         eff: {
+          defs: [
+            { f: "η_raw = c_raw / Q", note: "c_raw = 抽樣後每方保留的原始位元;Q = Alice 製備的全部量子位元(含自己保留的)(Eq. 9)" },
+            { f: "η_raw = ½ (1 − t/n)", note: "n 組叢集態、t 組拿來檢查:Q = 4n、c_raw = 2(n − t)(Eq. 10)" },
+          ],
           steps: [
             { label: "原始候選位元", set: "每組 4 顆 → 2 位元", value: "1/2" },
-            { label: "一次檢查後", set: "α = 1/2、β = 0", value: "1/4" },
+            { label: "一半回合用於檢查", set: "t = n/2", value: "1/4" },
           ],
-          note: "非鏈式以一半回合做一次檢查;1/4 與 1/8 的差異來自抽樣安排,α、β 相同時兩者效率相同",
+          note: "一半回合抽樣時 η_raw = 1/4,約為 Yang 的貝爾態協定(12.5%)的兩倍",
+          src: "兩方協定論文 §5(Eq. 9–10)",
         },
-        cmp: [PAPER_CMP],
+        cmp: [asCmp(PAPER_T2)],
         cmpSrc: PAPER_T2.src,
       },
     } as Record<string, ProtocolAnalysis>,
