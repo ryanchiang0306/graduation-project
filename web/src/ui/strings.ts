@@ -137,6 +137,7 @@ export const S = {
     prevRound: "上一輪",
     nextRound: "下一輪",
     roundOf: "第 {i} / {n} 輪",
+    roundNone: "尚未送出",   // 初次示範剛開始:第 1 輪還沒送
     viewing: "回看第 {i} 輪",
     stepHint: "暫停時可以一輪一輪看:上一輪回放,下一輪在最新一輪時會多送一輪",
     paceFailed: "改速度失敗",
@@ -146,9 +147,9 @@ export const S = {
     lastKey: "上次金鑰長度",
     // 一鍵模式:同時設好輪數、速度、Eve 開關
     modes: "一鍵模式",
-    // 初次示範:輪數少,而且每送完一輪自動暫停,主持人按「下一輪」才繼續
+    // 初次示範:輪數少,而且一開始就暫停(第 1 輪也不送),主持人每按一次「下一輪」送一輪
     modeFirst: "初次示範",
-    modeFirstHint: "8 輪・每一輪送完自動暫停(按「下一輪」繼續)・Eve 開",
+    modeFirstHint: "8 輪・一開始就暫停,每按「下一輪」送一輪・Eve 開",
     modeTeach: "教學",
     modeTeachHint: "16 輪・慢速・Eve 開",
     modeKey: "出金鑰",

@@ -216,7 +216,7 @@ def test_api_pace_validates_and_reports(deployment):
 
 
 def test_run_can_start_paused_and_step_round_by_round(deployment):
-    """「初次示範」:/api/run 帶 paused → 送完第 1 輪就停;每次 step 只多送一輪;繼續後跑完。"""
+    """「初次示範」:/api/run 帶 paused → 一開始就停(第 1 輪也不送);每次 step 只多送一輪;繼續後跑完。"""
     alice = deployment["alice"]
     base = f"http://127.0.0.1:{deployment['alice_port']}"
     post = lambda path, body: httpx.post(f"{base}{path}", json=body, trust_env=False)   # noqa: E731
@@ -231,7 +231,10 @@ def test_run_can_start_paused_and_step_round_by_round(deployment):
         time.sleep(0.4)          # 停住了就不會再往前
         return alice.progress
 
-    assert settle(1) == 1 and alice.pacer.to_json()["paused"] is True
+    time.sleep(0.6)          # 一開始就停住:第 1 輪也還沒送
+    assert alice.progress == 0 and alice.pacer.to_json()["paused"] is True
+    assert post("/api/pace", {"step": True}).status_code == 200
+    assert settle(1) == 1
     assert post("/api/pace", {"step": True}).status_code == 200
     assert settle(2) == 2
     assert post("/api/pace", {"paused": False}).status_code == 200

@@ -219,7 +219,8 @@ class _Party:
 
 
 def _pace(party: _Party, pacer: Pacer) -> None:
-    """兩輪之間依 Pacer 停頓。暫停 / 繼續時通知 Bob(run.pace),等待中持續收訊息以及早發現中止。"""
+    """第 1 輪之前(一開始就暫停時)或兩輪之間依 Pacer 停頓。
+    暫停 / 繼續時通知 Bob(run.pace),等待中持續收訊息以及早發現中止。"""
     start = time.monotonic()
     while True:
         delay, paused = pacer.snapshot()
@@ -303,6 +304,8 @@ def run_alice(
         party.expect("run.ack")
 
         rho = public_rho_json(registry, spec.quantum_resource)
+        if pacer.snapshot()[1]:
+            _pace(party, pacer)   # 「初次示範」:一開始就停住,按「下一輪」才送第 1 輪
         for i in range(1, params.rounds_n + 1):
             at_round = i
             res = protocol.prepare_round(ctx, i)

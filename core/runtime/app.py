@@ -80,7 +80,7 @@ class PartyService:
     # ---- Alice
     def start_run(self, protocol_id: str, rounds_n: int | None, delay_ms: int | None = None,
                   paused: bool = False) -> bool:
-        """paused=True(「初次示範」模式):一開始就是暫停狀態,每送完一輪停住,按「下一輪」才送下一輪。"""
+        """paused=True(「初次示範」模式):一開始就暫停,第 1 輪也要按「下一輪」才送;之後每送完一輪停住。"""
         if not self.busy.acquire(blocking=False):
             return False
         proto = self.protocols[protocol_id]
